@@ -433,6 +433,9 @@ ol.steps{margin:0;padding:4px 16px 14px 36px;font-size:15px;line-height:1.5;colo
   .vin,.pv,.done .chk,.ai-out .think{animation:none!important}
   .sheet,.sw-fg,.sw.out,.toast,.topbar,.chev,.tab-ind,.btn,.chip,.st,.isl,.icon-btn,.fab,.tab,.switch::after,.ac button{transition:none!important}
 }
+/* Reduce Transparency (Settings › Accessibility) and browsers without blur: solid materials */
+@media (prefers-reduced-transparency: reduce){.atmo{display:none}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
 </style>
 </head>
 <body>
@@ -767,11 +770,10 @@ function vToday(){
   /* Now: 8:30 agenda in the morning, 4 PM brief in the afternoon, morning brief otherwise */
   const briefs=latestBrief();let now='',shown='';
   const mt=S.meetings[t],lb=briefs.find(b=>b.date===t&&b.kind!=='morning'),mb=briefs.find(b=>b.date===t&&b.kind==='morning');
-  if(hr<9&&mt)now=meetCard(Object.assign({},mt,{id:t}),'o1','Now');
-  else if(hr>=15&&hr<17){
-    if(lb){now=briefCard(lb,true,'o1');shown=lb.id}
-    else if(sample)now=card('4 PM brief','Now','<div class="empty">Not written yet for today.</div><div class="card-f"><button class="btn sm primary" data-act="ai-brief">Write it now</button></div>','o1');
-  }else if(mb){now=briefCard(mb,true,'o1');shown=mb.id}
+  if(hr>=15&&hr<17&&lb){now=briefCard(lb,true,'o1');shown=lb.id}
+  if(mb){now+=briefCard(mb,true,'o1');shown=shown||mb.id}
+  else now+=card('Morning brief',hr<7?'7:00 AM':'','<div class="empty">'+(hr<7?'Your brief is made automatically at 7:00 AM from everything in this app.':'Not made yet today.')+'</div><div class="card-f"><button class="btn sm primary" data-act="mkbrief">Make it now</button></div>','o1');
+  if(hr<9&&mt)now+=meetCard(Object.assign({},mt,{id:t}),'o1','Now');
 
   let ban='';
   const ret=S.meta.app&&S.meta.app.returnDate;
@@ -831,6 +833,37 @@ function vToday(){
   h+='<div class="cols" id="feed"><div class="col">'+focus+inboxC+'</div><div class="col">'+now+ban+briefC+(sample?aiCard('o9'):'')+'</div><div class="col">'+decC+soonC+waitC+'</div></div>';
   return h;
 }
+/* ---------- offline morning brief: built from this device's data, no internet ---------- */
+function buildBrief(t){
+  const all=its(),open=all.filter(i=>!isDone(i)),L=[];
+  const sec=(h,arr)=>{if(!arr.length)return;L.push('#### '+h+' ('+arr.length+')');arr.slice(0,8).forEach(x=>L.push('- '+x));if(arr.length>8)L.push('- +'+(arr.length-8)+' more in the app')};
+  const tag=i=>(i.prop?'**'+i.prop+'** ':'')+i.text+(i.who?' – '+i.who:'')+(i.due&&i.due!==t?' ('+fmtDue(i.due).toLowerCase()+')':'');
+  const line=x=>(x.p&&x.p!=='Gen'?'**'+x.p+'** ':'')+x.x;
+  const F=open.filter(i=>FOCUS_T.includes(i.t)).sort(sortItems);
+  sec('Overdue',F.filter(i=>i.due&&i.due<t).map(tag));
+  sec('Due today',F.filter(i=>i.due===t).map(tag));
+  sec('Pinned',F.filter(i=>i.pin&&!(i.due&&i.due<=t)).map(tag));
+  const mt=S.meetings[t];if(mt&&(mt.agenda||[]).length)sec('Meeting agenda',mt.agenda.map(String));
+  const logs=Object.values(S.logs).filter(x=>x&&x.date&&x.date<t).sort((a,b)=>a.date<b.date?1:-1);const last=logs[0];
+  if(last){const ln=last.lines||[];const lab=dDiff(t,last.date)===1?'Yesterday':fmtDay(last.date);
+    sec('Today\'s plan',ln.filter(x=>x.s==='plan').map(line));
+    sec(lab+' – done',ln.filter(x=>x.s==='done').map(line));
+    sec(lab+' – ongoing',ln.filter(x=>x.s==='ongoing'||!x.s).map(line));}
+  sec('Waiting on others',open.filter(i=>i.t==='walk'?(i.st==='wait'||!!i.who):!!i.who).map(i=>(i.who?i.who+' – ':'')+(i.loc?i.loc+': ':'')+i.text));
+  sec('Needs your decision',open.filter(i=>i.t==='walk'&&i.st==='dec').map(i=>(i.loc?i.loc+': ':'')+i.text));
+  sec('Documents due',docsDue().map(i=>i.text+' ('+fmtDue(i.due).toLowerCase()+')'));
+  sec('Off today',offOn(pYmd(t).getDay()).map(o=>(o.vendor?o.vendor+': ':'')+o.text));
+  const buy=open.filter(i=>i.t==='buy');if(buy.length)sec('Purchasing open',buy.map(i=>i.text));
+  const nb=open.filter(i=>i.t==='inbox').length;if(nb)sec('Inbox',[nb+' line'+(nb>1?'s':'')+' to sort']);
+  if(!L.length)L.push('Nothing overdue, due or waiting. Clear day.');
+  return L.join('\n');
+}
+function makeBrief(force){
+  const t=todayStr(),id=t+'-morning';
+  if(!force&&(S.briefs[id]||new Date().getHours()<7))return false;
+  const now=Date.now();write('briefs',id,{date:t,kind:'morning',title:'Morning brief',md:buildBrief(t),ts:now,up:now,src:'device'});return true;
+}
+function briefText(b){return 'Morning brief · '+fmtLong(b.date)+'\n\n'+String(b.md||'').split('\n').map(l=>l.replace(/^#{1,4}\s+(.*)$/,(m,h)=>'\n'+h.toUpperCase()).replace(/^[-*]\s+/,'• ').replace(/\*\*/g,'')).join('\n').trim()}
 function briefCard(b,onToday,cls){
   const isToday=b.date===todayStr();
   const title=b.kind==='morning'?'Morning brief':'4 PM brief';
@@ -838,7 +871,8 @@ function briefCard(b,onToday,cls){
   const clip=onToday&&!S.ui.briefOpen;
   let body='<div class="card-b">'+(b.title&&!isToday?'<div class="hint" style="margin-bottom:6px">'+esc(b.title)+'</div>':'')+'<div class="md'+(clip?' clip':'')+'">'+md(b.md)+'</div>';
   if(onToday)body+='<button class="btn ghost sm" data-act="briefopen" style="margin:4px -10px 0">'+(clip?'Show full brief':'Show less')+'</button>';
-  if(b.kind!=='morning')body+='<div class="notes-lb"><span>Leaders meeting notes</span><span class="saved" data-saved="briefs/'+b.id+'">Saved</span></div><textarea class="field" rows="3" id="n-'+b.id+'" data-note="briefs/'+b.id+'" placeholder="Decisions from the 4 PM meeting. Claude turns them into follow-ups next morning.">'+esc(b.notes||'')+'</textarea>';
+  if(b.kind==='morning'&&isToday)body+='<div class="form-row" style="margin-top:10px"><button class="btn sm primary" data-act="bcopy" data-b="'+esc(b.id)+'">Copy</button><button class="btn sm" data-act="mkbrief">Refresh</button></div>';
+  if(b.kind!=='morning')body+='<div class="notes-lb"><span>Leaders meeting notes</span><span class="saved" data-saved="briefs/'+b.id+'">Saved</span></div><textarea class="field" rows="3" id="n-'+b.id+'" data-note="briefs/'+b.id+'" placeholder="Decisions from the 4 PM meeting.">'+esc(b.notes||'')+'</textarea>';
   return card(title,meta,body+'</div>',cls);
 }
 function aiCard(cls){
@@ -912,12 +946,12 @@ function vLog(){
   }else if(S.ui.log==='meet'){
     const ms=Object.entries(S.meetings).map(([id,v])=>Object.assign({},v,{id})).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     h+='<div style="margin:-4px 0 12px"><button class="btn sm" data-act="capture" data-p="M ">Add a meeting note</button></div>';
-    if(!ms.length)h+=card('No meetings yet','','<div class="empty">Claude adds the 8:30 team agenda here each morning.</div>');
+    if(!ms.length)h+=card('No meetings yet','','<div class="empty">Meeting notes you capture with M appear here.</div>');
     h+='<div class="flow">';for(const m of ms)h+=meetCard(m);h+='</div>';
   }else{
     const bs=latestBrief();
     if(sample)h+='<div style="margin:-4px 0 12px"><button class="btn sm primary" data-act="ai-brief"><span class="spark" style="color:inherit">'+ic.spark+'</span>Write today\'s 4 PM brief</button></div>';
-    if(!bs.length)h+=card('No briefs yet','','<div class="empty">Claude writes the 4 PM leaders brief here at about 3:20 PM.</div>');
+    if(!bs.length)h+=card('No briefs yet','','<div class="empty">Your morning brief appears here every day from 7:00 AM.</div>');
     h+='<div class="flow">';for(const b of bs)h+=briefCard(b,false);h+='</div>';
   }
   return h;
@@ -942,7 +976,7 @@ function logCard(L,ix){
 }
 function meetCard(m,cls,meta){
   let b='<div class="card-b">';
-  if(m.agenda&&m.agenda.length)b+='<div class="md"><h4>Agenda (Claude)</h4><ul>'+m.agenda.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>';
+  if(m.agenda&&m.agenda.length)b+='<div class="md"><h4>Agenda</h4><ul>'+m.agenda.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></div>';
   b+='</div>';
   if(m.items&&m.items.length)b+=m.items.map((x,ix)=>'<div class="sw'+(x.done?' done':'')+'"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(m.id)+'" data-ix="'+ix+'" aria-label="Toggle">'+ic.tick+'</button><div class="rt"><div class="tx">'+esc(x.x)+'</div></div></div></div>').join('');
   b+='<div class="card-b"><div class="notes-lb"><span>Notes</span><span class="saved" data-saved="meetings/'+esc(m.id)+'">Saved</span></div><textarea class="field" rows="3" id="n-m-'+esc(m.id)+'" data-note="meetings/'+esc(m.id)+'" placeholder="Type meeting notes. Actions with an owner or date become follow-ups next morning.">'+esc(m.notes||'')+'</textarea></div>';
@@ -1335,11 +1369,15 @@ const ACT={
     const old=its().filter(i=>['task','fu','buy','pers','mail','inbox'].includes(i.t)&&i.done);old.forEach(i=>write('items',i.id,null));lastUndo=null;toast('Cleared '+old.length+' done items');
   },
   'ai-brief':()=>{},'ai-save':()=>{},'ai-sort':()=>{},'ai-ask':()=>{},'ai-go':()=>{},
+  mkbrief:()=>{makeBrief(true);haptic();toast('Morning brief ready')},
+  bcopy:(id,a)=>{const b=S.briefs[a.dataset.b];if(!b)return;const txt=briefText(b);
+    try{navigator.clipboard.writeText(txt).then(()=>toast('Copied · paste in WhatsApp or email'),()=>fallbackCopy(txt))}catch(e){fallbackCopy(txt)}},
   bexport:()=>{const o={app:'workhub',v:1,at:Date.now()};for(const k of COLS)o[k]=S[k];saveFile('OXA-OSL_WorkHubBackup_'+todayStr()+'.json',JSON.stringify(o),'application/json');toast('Backup saved')},
   bimport:()=>pickFile('.json,application/json',txt=>{let o;try{o=JSON.parse(txt)}catch(e){toast('That file is not a backup');return}if(!o||typeof o!=='object'||!o.items){toast('That file is not a Work Hub backup');return}
     let n=0;for(const k of COLS){const src=o[k]||{};for(const id of Object.keys(src)){const a=S[k][id],b=src[id];if(!a||((b&&(b.up||b.ts||0))>(a.up||a.ts||0))){S[k][id]=b;n++}}}
     cacheSave();render();toast('Restored · '+n+' records updated')})
 };
+function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Copied':'Copy blocked · select the text instead')}
 function saveFile(name,text,type){const blob=new Blob([text],{type:type||'application/octet-stream'});const nav=window.navigator;
   try{const f=new File([blob],name,{type:blob.type});if(nav.canShare&&nav.canShare({files:[f]})&&/iPhone|iPad/.test(nav.userAgent)){nav.share({files:[f]}).catch(()=>{});return}}catch(e){}
   const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)}
@@ -1416,6 +1454,9 @@ function start(data){
   render();
   capHash();
   dbWait=false;db=null;sample=null;S.mode='local';render();
+  makeBrief();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){makeBrief();render()}});
+  setInterval(()=>{if(makeBrief())render()},60000);
 }
 start({});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));

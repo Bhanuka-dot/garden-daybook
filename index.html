@@ -71,6 +71,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)
 .warn{border-radius:16px;background:rgba(255,149,0,.14);color:var(--warn);padding:12px 14px;font-size:14.5px;line-height:1.45;margin:12px 0}
 .foot{text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:22px}
 @media (min-width:720px){.tiles{grid-template-columns:1fr 1fr 1fr}.tile{flex-direction:column;align-items:flex-start;min-height:190px}.tile .chev{display:none}}
+/* Reduce Transparency (Settings › Accessibility) and browsers without blur: solid materials */
+@media (prefers-reduced-transparency: reduce){.atmo{display:none}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
 </style>
 </head>
 <body>

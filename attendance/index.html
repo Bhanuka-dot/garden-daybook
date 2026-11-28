@@ -259,6 +259,9 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 .sheet{animation:up .26s cubic-bezier(.2,.9,.3,1)} .scrim{animation:fade .2s ease-out}
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
 @media (max-width:380px){ .f label{width:96px} .stats{gap:6px} .trail small{display:none} }
+/* Reduce Transparency (Settings › Accessibility) and browsers without blur: solid materials */
+@media (prefers-reduced-transparency: reduce){.atmo{display:none}}
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
 </style>
 </head>
 <body>
