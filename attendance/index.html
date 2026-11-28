@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Attendance">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<title>G&amp;L Attendance</title>
+<style>
+/* Plan: iOS system look. A soft colour wash sits behind translucent materials; content lives in
+   inset grouped lists; a floating glass tab bar carries navigation. Type follows the iOS text styles
+   in rem, so the device's Dynamic Type setting scales the whole page. */
+:root{
+  color-scheme: light;
+  --bg:#F2F2F7;--bg-rgb:242,242,247; --amb1:rgba(0,122,255,.20);--amb1-rgb:0,122,255; --amb2:rgba(88,86,214,.17);--amb2-rgb:88,86,214; --amb3:rgba(52,199,89,.16);--amb3-rgb:52,199,89;
+  --mat:rgba(255,255,255,.62);--mat-rgb:255,255,255; --mat-thick:rgba(250,250,252,.88);--mat-thick-rgb:250,250,252; --mat-solid:rgba(247,247,250,.97);--mat-solid-rgb:247,247,250;
+  --hi:rgba(255,255,255,.95);--hi-rgb:255,255,255; --edge:rgba(0,0,0,.06);--edge-rgb:0,0,0; --sep:rgba(60,60,67,.20);--sep-rgb:60,60,67;
+  --label:#000000;--label-rgb:0,0,0; --label2:rgba(60,60,67,.74);--label2-rgb:60,60,67; --label3:rgba(60,60,67,.36);--label3-rgb:60,60,67;
+  --fill:rgba(118,118,128,.14);--fill-rgb:118,118,128; --fill2:rgba(118,118,128,.22);--fill2-rgb:118,118,128; --thumb:#FFFFFF;--thumb-rgb:255,255,255;
+  --shadow:0 1px 2px rgba(20,24,60,.05), 0 10px 30px rgba(20,24,60,.09);
+  --blue:#007AFF;--blue-rgb:0,122,255; --green:#34C759;--green-rgb:52,199,89; --indigo:#5856D6;--indigo-rgb:88,86,214; --orange:#FF9500;--orange-rgb:255,149,0; --red:#FF3B30;--red-rgb:255,59,48; --gray:#8E8E93;--gray-rgb:142,142,147;
+  --blue-ink:#0062CC;--blue-ink-rgb:0,98,204; --green-ink:#1F7A37;--green-ink-rgb:31,122,55; --indigo-ink:#4240B8;--indigo-ink-rgb:66,64,184; --orange-ink:#B25000;--orange-ink-rgb:178,80,0; --red-ink:#D70015;--red-ink-rgb:215,0,21; --gray-ink:#636366;--gray-ink-rgb:99,99,102;
+  --tint:var(--blue);--tint-rgb:var(--blue-rgb); --tint-ink:var(--blue-ink);--tint-ink-rgb:var(--blue-ink-rgb);
+  --font:-apple-system, "SF Pro Text", "SF Pro Display", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --t-large:2rem; --t-title2:1.294rem; --t-title3:1.176rem; --t-body:1rem; --t-sub:.882rem; --t-foot:.765rem; --t-cap:.706rem; --t-cap2:.647rem;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#000000;--bg-rgb:0,0,0; --amb1:rgba(10,132,255,.30);--amb1-rgb:10,132,255; --amb2:rgba(94,92,230,.26);--amb2-rgb:94,92,230; --amb3:rgba(48,209,88,.17);--amb3-rgb:48,209,88;
+    --mat:rgba(58,58,64,.46);--mat-rgb:58,58,64; --mat-thick:rgba(36,36,40,.86);--mat-thick-rgb:36,36,40; --mat-solid:rgba(28,28,31,.97);--mat-solid-rgb:28,28,31;
+    --hi:rgba(255,255,255,.17);--hi-rgb:255,255,255; --edge:rgba(255,255,255,.07);--edge-rgb:255,255,255; --sep:rgba(120,120,128,.40);--sep-rgb:120,120,128;
+    --label:#FFFFFF;--label-rgb:255,255,255; --label2:rgba(235,235,245,.66);--label2-rgb:235,235,245; --label3:rgba(235,235,245,.32);--label3-rgb:235,235,245;
+    --fill:rgba(118,118,128,.26);--fill-rgb:118,118,128; --fill2:rgba(118,118,128,.38);--fill2-rgb:118,118,128; --thumb:#6C6C72;--thumb-rgb:108,108,114;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.5);
+    --blue:#0A84FF;--blue-rgb:10,132,255; --green:#30D158;--green-rgb:48,209,88; --indigo:#5E5CE6;--indigo-rgb:94,92,230; --orange:#FF9F0A;--orange-rgb:255,159,10; --red:#FF453A;--red-rgb:255,69,58; --gray:#8E8E93;--gray-rgb:142,142,147;
+    --blue-ink:#409CFF;--blue-ink-rgb:64,156,255; --green-ink:#30D158;--green-ink-rgb:48,209,88; --indigo-ink:#8E8CFF;--indigo-ink-rgb:142,140,255; --orange-ink:#FF9F0A;--orange-ink-rgb:255,159,10; --red-ink:#FF6961;--red-ink-rgb:255,105,97; --gray-ink:#AEAEB2;--gray-ink-rgb:174,174,178;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#000000;--bg-rgb:0,0,0; --amb1:rgba(10,132,255,.30);--amb1-rgb:10,132,255; --amb2:rgba(94,92,230,.26);--amb2-rgb:94,92,230; --amb3:rgba(48,209,88,.17);--amb3-rgb:48,209,88;
+  --mat:rgba(58,58,64,.46);--mat-rgb:58,58,64; --mat-thick:rgba(36,36,40,.86);--mat-thick-rgb:36,36,40; --mat-solid:rgba(28,28,31,.97);--mat-solid-rgb:28,28,31;
+  --hi:rgba(255,255,255,.17);--hi-rgb:255,255,255; --edge:rgba(255,255,255,.07);--edge-rgb:255,255,255; --sep:rgba(120,120,128,.40);--sep-rgb:120,120,128;
+  --label:#FFFFFF;--label-rgb:255,255,255; --label2:rgba(235,235,245,.66);--label2-rgb:235,235,245; --label3:rgba(235,235,245,.32);--label3-rgb:235,235,245;
+  --fill:rgba(118,118,128,.26);--fill-rgb:118,118,128; --fill2:rgba(118,118,128,.38);--fill2-rgb:118,118,128; --thumb:#6C6C72;--thumb-rgb:108,108,114;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.5);
+  --blue:#0A84FF;--blue-rgb:10,132,255; --green:#30D158;--green-rgb:48,209,88; --indigo:#5E5CE6;--indigo-rgb:94,92,230; --orange:#FF9F0A;--orange-rgb:255,159,10; --red:#FF453A;--red-rgb:255,69,58; --gray:#8E8E93;--gray-rgb:142,142,147;
+  --blue-ink:#409CFF;--blue-ink-rgb:64,156,255; --green-ink:#30D158;--green-ink-rgb:48,209,88; --indigo-ink:#8E8CFF;--indigo-ink-rgb:142,140,255; --orange-ink:#FF9F0A;--orange-ink-rgb:255,159,10; --red-ink:#FF6961;--red-ink-rgb:255,105,97; --gray-ink:#AEAEB2;--gray-ink-rgb:174,174,178;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{font-size:17px; height:100%}
+@supports (font:-apple-system-body){ html{font:-apple-system-body} }
+body{height:100%; margin:0; background:var(--bg); color:var(--label); font-family:var(--font); font-size:var(--t-body); line-height:1.3; -webkit-font-smoothing:antialiased; overscroll-behavior:none}
+button,select,input{font:inherit; color:inherit}
+button{background:none; border:0; padding:0; cursor:pointer}
+button:focus-visible, select:focus-visible, input:focus-visible{outline:2px solid var(--tint); outline-offset:2px}
+
+/* status colours: --c is the system colour, --ink the readable text colour */
+.c-P{--c:var(--green);--c-rgb:var(--green-rgb); --ink:var(--green-ink);--ink-rgb:var(--green-ink-rgb)}
+.c-O{--c:var(--gray);--c-rgb:var(--gray-rgb); --ink:var(--gray-ink);--ink-rgb:var(--gray-ink-rgb)}
+.c-SL{--c:var(--orange);--c-rgb:var(--orange-rgb); --ink:var(--orange-ink);--ink-rgb:var(--orange-ink-rgb)}
+.c-AB{--c:var(--red);--c-rgb:var(--red-rgb); --ink:var(--red-ink);--ink-rgb:var(--red-ink-rgb)}
+.c-AL{--c:var(--indigo);--c-rgb:var(--indigo-rgb); --ink:var(--indigo-ink);--ink-rgb:var(--indigo-ink-rgb)}
+.c-none{--c:var(--gray);--c-rgb:var(--gray-rgb); --ink:var(--label3);--ink-rgb:var(--label3-rgb)}
+.c-blue{--c:var(--blue);--c-rgb:var(--blue-rgb); --ink:var(--blue-ink);--ink-rgb:var(--blue-ink-rgb)}
+
+/* material */
+.list,.stat,.navbtn,.pilllink,.gridwrap,.xcard,.sumcard,.cta.ghost,.cta.done,.cta.danger,.banner,.fbar,nav{
+  background:var(--mat);
+  -webkit-backdrop-filter:blur(28px) saturate(180%); backdrop-filter:blur(28px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 .5px var(--edge), var(--shadow);
+}
+
+#app{height:100%; position:relative; display:flex; flex-direction:column; overflow:hidden;
+  background:
+    radial-gradient(70% 42% at 0% 0%, var(--amb1), transparent 70%),
+    radial-gradient(60% 38% at 100% 6%, var(--amb2), transparent 70%),
+    radial-gradient(80% 45% at 50% 100%, var(--amb3), transparent 72%),
+    var(--bg)}
+main{flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:10px 16px calc(112px + env(safe-area-inset-bottom))}
+.wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:12px}
+
+h1{font-size:var(--t-large); font-weight:700; letter-spacing:.01em; line-height:1.15; margin:0; text-wrap:balance}
+.sub{color:var(--label2); font-size:var(--t-sub); margin:2px 0 0}
+.bar{display:flex; align-items:center; gap:8px; padding:4px 0 2px}
+.bar .grow{flex:1; min-width:0}
+.ic{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none}
+.navbtn{width:44px; height:44px; border-radius:22px; color:var(--tint-ink); display:grid; place-items:center; flex:none; transition:transform .15s}
+.pilllink{color:var(--tint-ink); font-size:var(--t-sub); font-weight:600; min-height:44px; padding:0 16px; border-radius:22px; transition:transform .15s}
+.navbtn:active,.pilllink:active{transform:scale(.9)}
+
+/* segmented picker */
+.seg{display:flex; padding:2px; border-radius:999px; background:var(--fill); min-height:44px; box-shadow:inset 0 0 0 .5px var(--edge);
+  -webkit-backdrop-filter:blur(28px) saturate(180%); backdrop-filter:blur(28px) saturate(180%)}
+.seg button{flex:1; min-width:0; min-height:40px; padding:0 6px; border-radius:999px; font-size:var(--t-sub); font-weight:500; color:var(--label); transition:background .2s, transform .15s}
+.seg button[aria-pressed="true"]{background:var(--thumb); font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.14), 0 0 0 .5px var(--edge), inset 0 1px 0 var(--hi)}
+.seg button:active{transform:scale(.96)}
+
+/* stat pills */
+.stats{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+.stat{border-radius:22px; min-height:66px; padding:9px 2px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; transition:transform .15s, background .2s}
+.stat b{font-size:var(--t-title2); font-weight:700; line-height:1.1; color:var(--ink); font-variant-numeric:tabular-nums}
+.stat span{font-size:var(--t-cap2); font-weight:600; letter-spacing:.05em; color:var(--label2)}
+button.stat:active{transform:scale(.93)}
+.stat[aria-pressed="true"]{background:rgba(var(--c-rgb),0.24);background:color-mix(in srgb, var(--c) 24%, var(--mat));
+  box-shadow:inset 0 0 0 1.5px var(--c), 0 6px 20px rgba(var(--c-rgb),0.3);box-shadow:inset 0 0 0 1.5px var(--c), 0 6px 20px color-mix(in srgb, var(--c) 30%, transparent)}
+.stat[aria-pressed="true"] span{color:var(--ink)}
+.fbar{display:flex; align-items:center; gap:10px; border-radius:22px; padding:0 6px 0 16px; min-height:44px; font-size:var(--t-sub)}
+.fbar span{flex:1; min-width:0}
+.fbar i{display:inline-block; width:9px; height:9px; border-radius:5px; background:var(--c); margin-right:8px}
+.fbar button{color:var(--tint-ink); font-weight:600; min-height:44px; padding:0 10px}
+
+/* inset grouped lists */
+.sec{font-size:var(--t-foot); color:var(--label2); text-transform:uppercase; letter-spacing:.03em; margin:8px 16px -5px; display:flex; justify-content:space-between; gap:12px}
+.list{border-radius:22px; overflow:hidden}
+.li{position:relative}
+.li + .li::before{content:""; position:absolute; left:16px; right:0; top:0; height:.5px; background:var(--sep); z-index:1; pointer-events:none}
+.list.av .li + .li::before{left:68px}
+.row{display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:9px 14px 9px 16px; min-height:60px; transition:background .18s}
+button.row:active, .li.sel .row{background:var(--fill)}
+.row .t{flex:1; min-width:0}
+.row .n{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.row .d{display:block; font-size:var(--t-foot); color:var(--label2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px}
+.chev{width:14px; height:14px; stroke-width:2.8; color:var(--label3)}
+.avatar{flex:none; width:40px; height:40px; border-radius:20px; display:grid; place-items:center; font-size:var(--t-sub); font-weight:600; color:#fff; background:linear-gradient(180deg,#A9AEBA,#858B98)}
+.trail{flex:none; text-align:right; font-size:var(--t-foot); font-weight:600; color:var(--label2)}
+.trail small{display:block; font-size:var(--t-cap2); font-weight:400}
+.st{flex:none; min-width:48px; height:32px; padding:0 12px; border-radius:16px; display:grid; place-items:center; font-weight:700; font-size:var(--t-sub); color:var(--ink); background:rgba(var(--c-rgb),0.17);background:color-mix(in srgb, var(--c) 17%, transparent); transition:transform .15s}
+.st.c-none{background:transparent}
+.st.manual{box-shadow:inset 0 0 0 1.5px var(--c)}
+button.row:active .st{transform:scale(.9)}
+.row select{flex:none; max-width:46%; min-height:44px; background:transparent; border:0; color:var(--tint-ink); text-align:right; font-size:var(--t-sub); appearance:none; -webkit-appearance:none}
+.empty{padding:28px 16px; text-align:center; color:var(--label2); font-size:var(--t-sub)}
+
+/* swipe actions: the row is a sideways scroller that snaps open on its action buttons */
+.swipe{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain}
+.swipe::-webkit-scrollbar{display:none}
+.swipe > .row{flex:0 0 100%; scroll-snap-align:start}
+.acts{flex:none; display:flex; scroll-snap-align:end}
+.act{min-width:76px; padding:0 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; background:var(--c); color:#fff; font-size:var(--t-cap); font-weight:600}
+.act .ic{width:20px; height:20px}
+@media (hover:hover) and (pointer:fine) and (min-width:640px){
+  .swipe{overflow:visible}
+  .swipe > .row{flex:1 1 0; min-width:0}
+  .acts{align-items:center; gap:6px; padding-right:12px}
+  .act{flex-direction:row; gap:6px; min-width:0; height:44px; padding:0 14px; border-radius:22px; background:rgba(var(--c-rgb),0.15);background:color-mix(in srgb, var(--c) 15%, transparent); color:var(--ink)}
+}
+
+/* buttons */
+.cta{display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:52px; padding:8px 20px; border-radius:26px; background:var(--tint); color:#fff; font-weight:600; text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 8px 22px rgba(var(--tint-rgb),0.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 8px 22px color-mix(in srgb, var(--tint) 34%, transparent); transition:transform .15s, opacity .15s}
+.cta:active{transform:scale(.97); opacity:.86}
+.cta.done{color:var(--green-ink)} .cta.ghost{color:var(--tint-ink)} .cta.danger{color:var(--red-ink)}
+.cta[disabled]{opacity:.45}
+.note{font-size:var(--t-foot); color:var(--label2); margin:-2px 16px 0}
+.banner{border-radius:18px; padding:12px 16px; font-size:var(--t-sub); color:var(--orange-ink); background:rgba(var(--orange-rgb),0.16);background:color-mix(in srgb, var(--orange) 16%, var(--mat))}
+
+/* month grid */
+.gridwrap{border-radius:22px; overflow:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; max-height:62vh; max-height:max(320px, calc(100dvh - 330px))}
+table.grid{border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums}
+.grid th,.grid td{padding:0; text-align:center; min-width:40px; height:44px; border-bottom:.5px solid var(--sep)}
+.grid tbody tr:last-child > *{border-bottom:0}
+.grid thead th{position:sticky; top:0; z-index:2; height:60px; background:var(--mat-solid); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px);
+  font-size:var(--t-cap2); font-weight:600; color:var(--label2); letter-spacing:.04em}
+.grid thead th b{display:grid; place-items:center; width:28px; height:28px; margin:1px auto 0; border-radius:14px; font-size:var(--t-sub); font-weight:600; letter-spacing:0; color:var(--label)}
+.grid thead th.day::after{content:""; display:block; width:14px; height:3px; border-radius:2px; margin:3px auto 0; background:transparent}
+.grid th.conf::after{background:var(--green)}
+.grid th.open::after{background:var(--orange)}
+.grid th.fut b{color:var(--label2); font-weight:500}
+.grid th.fut::after{height:0; border-top:2px dotted var(--label3); border-radius:0; background:none}
+.grid th.today b{background:var(--tint); color:#fff}
+.grid .nm{position:sticky; left:0; z-index:1; background:var(--mat-solid); text-align:left; padding:0 10px 0 16px; min-width:132px; max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  font-size:var(--t-foot); font-weight:500; letter-spacing:0; color:var(--label); box-shadow:.5px 0 0 var(--sep)}
+.grid thead .nm{z-index:3; color:var(--label2); font-weight:600}
+.grid td button{display:grid; place-items:center; width:100%; height:44px}
+.grid td i{font-style:normal; display:grid; place-items:center; width:32px; height:30px; border-radius:10px; font-size:var(--t-cap); font-weight:700; color:var(--ink); background:rgba(var(--c-rgb),0.18);background:color-mix(in srgb, var(--c) 18%, transparent); transition:transform .12s, box-shadow .12s}
+.grid td.c-P i{background:none; font-weight:600}
+.grid td.c-none i{background:none}
+.grid td.tdy{background:rgba(var(--tint-rgb),0.09);background:color-mix(in srgb, var(--tint) 9%, transparent)}
+.grid td.fut i{background:none; border:1px dashed rgba(var(--c-rgb),0.55);border:1px dashed color-mix(in srgb, var(--c) 55%, transparent); opacity:.62}
+.grid td.fut.c-P i, .grid td.fut.c-none i{border:0; opacity:.36}
+.grid td button:active i{transform:scale(.82)}
+.grid td.sel i{box-shadow:0 0 0 2px var(--tint); opacity:1}
+.grid .sum{min-width:38px; font-size:var(--t-foot); color:var(--label2)}
+.grid thead .sum{color:var(--ink); font-size:var(--t-cap); letter-spacing:0}
+.legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin:-2px 16px 0; font-size:var(--t-cap); color:var(--label2)}
+.legend span{display:flex; align-items:center; gap:6px}
+.legend i{display:block; width:14px; height:3px; border-radius:2px}
+.legend .k-conf{background:var(--green)} .legend .k-open{background:var(--orange)} .legend .k-fut{height:0; border-top:2px dotted var(--label3); border-radius:0}
+
+/* export */
+.xcards{display:grid; gap:12px}
+@media (min-width:600px){ .xcards{grid-template-columns:1fr 1fr} }
+.xcard{display:flex; align-items:center; gap:14px; width:100%; text-align:left; padding:16px; border-radius:26px; min-height:104px; transition:transform .15s}
+.xcard:active{transform:scale(.975)}
+.xic{flex:none; position:relative; width:52px; height:64px; border-radius:12px; display:grid; place-items:center; color:var(--ink); background:rgba(var(--c-rgb),0.16);background:color-mix(in srgb, var(--c) 16%, transparent)}
+.xic .ic{width:30px; height:30px; stroke-width:1.7}
+.xic em{position:absolute; left:50%; bottom:-7px; transform:translateX(-50%); font-style:normal; font-size:.56rem; font-weight:700; letter-spacing:.05em; padding:2px 6px; border-radius:6px; background:var(--c); color:#fff}
+.xt{flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; align-items:flex-start}
+.xn{font-size:var(--t-body); font-weight:600}
+.xd{font-size:var(--t-foot); color:var(--label2)}
+.badge{display:inline-flex; align-items:center; gap:5px; margin-top:3px; padding:4px 10px 4px 8px; border-radius:999px; font-size:var(--t-cap); font-weight:600; color:var(--ink); background:rgba(var(--c-rgb),0.15);background:color-mix(in srgb, var(--c) 15%, transparent)}
+.badge .ic{width:13px; height:13px; stroke-width:2.2}
+.xgo{flex:none; width:44px; height:44px; border-radius:22px; display:grid; place-items:center; background:var(--tint); color:#fff; box-shadow:0 6px 16px rgba(var(--tint-rgb),0.36);box-shadow:0 6px 16px color-mix(in srgb, var(--tint) 36%, transparent)}
+.sumcard{border-radius:22px; padding:12px 6px 10px}
+.sumhead{display:flex; justify-content:space-between; gap:12px; padding:0 12px 10px; font-size:var(--t-sub); font-weight:600}
+.sumhead span{font-weight:400; color:var(--label2)}
+.sumgrid{display:grid; grid-template-columns:repeat(5,1fr)}
+.sumgrid div{text-align:center; padding:2px 0}
+.sumgrid div + div{box-shadow:inset .5px 0 0 var(--sep)}
+.sumgrid b{display:block; font-size:var(--t-title3); font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums}
+.sumgrid span{font-size:var(--t-cap2); font-weight:600; letter-spacing:.05em; color:var(--label2)}
+
+/* floating tab bar */
+nav{position:absolute; left:0; right:0; bottom:max(10px, env(safe-area-inset-bottom)); margin:0 auto; width:min(calc(100% - 28px), 400px); z-index:10;
+  display:flex; padding:5px; border-radius:999px; background:var(--mat-thick)}
+nav button{flex:1; min-height:54px; border-radius:999px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:var(--t-cap2); font-weight:600; color:var(--label2); transition:background .2s, color .2s, transform .15s}
+nav button:active{transform:scale(.92)}
+nav button[aria-current="page"]{color:var(--tint-ink); background:rgba(var(--tint-rgb),0.15);background:color-mix(in srgb, var(--tint) 15%, transparent)}
+nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round}
+
+/* sheet */
+.scrim{position:fixed; inset:0; background:rgba(0,0,0,.36); display:flex; align-items:flex-end; justify-content:center; z-index:20}
+.sheet{width:100%; max-width:560px; max-height:92%; overflow-y:auto; display:flex; flex-direction:column; gap:12px; background:var(--mat-thick);
+  -webkit-backdrop-filter:blur(40px) saturate(180%); backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 .5px var(--edge), 0 -10px 40px rgba(0,0,0,.22);
+  border-radius:30px 30px 0 0; padding:8px 16px max(20px, env(safe-area-inset-bottom))}
+.grab{flex:none; width:36px; height:5px; border-radius:3px; background:var(--label3); margin:0 auto 4px}
+.sheet h2{font-size:var(--t-title3); font-weight:700; margin:0}
+.sheet .sub{margin:-10px 0 2px}
+.sheet .note{margin:-4px 4px 0}
+.codes{display:grid; grid-template-columns:repeat(5,1fr); gap:8px}
+.codes button{min-height:76px; padding:12px 0 10px; border-radius:20px; background:rgba(var(--c-rgb),0.14);background:color-mix(in srgb, var(--c) 14%, transparent); color:var(--ink); font-weight:700; font-size:var(--t-title3); transition:transform .12s}
+.codes button small{display:block; font-size:var(--t-cap2); font-weight:500; color:var(--label2); margin-top:3px; padding:0 2px}
+.codes button.on{box-shadow:inset 0 0 0 2px var(--c); background:rgba(var(--c-rgb),0.26);background:color-mix(in srgb, var(--c) 26%, transparent)}
+.codes button:active{transform:scale(.9)}
+.form{flex:none; background:var(--fill); border-radius:18px; overflow:hidden}
+.f{display:flex; align-items:center; gap:10px; padding:0 16px; min-height:48px; position:relative}
+.f + .f::before{content:""; position:absolute; left:16px; right:0; top:0; height:.5px; background:var(--sep)}
+.f label{flex:none; width:112px; font-size:var(--t-sub)}
+.f input,.f select{flex:1; min-width:0; background:transparent; border:0; text-align:right; padding:10px 0; font-size:var(--t-sub); color:var(--label)}
+.f select{appearance:none; -webkit-appearance:none; color:var(--tint-ink)}
+.f input[type=checkbox]{flex:none; width:24px; height:24px; margin-left:auto; accent-color:var(--green)}
+.f input::placeholder{color:var(--label3)}
+.toast{position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:30; max-width:86%; text-align:center;
+  background:var(--mat-thick); -webkit-backdrop-filter:blur(28px) saturate(180%); backdrop-filter:blur(28px) saturate(180%);
+  box-shadow:inset 0 1px 0 var(--hi), inset 0 0 0 .5px var(--edge), var(--shadow); color:var(--label); padding:11px 18px; border-radius:22px; font-size:var(--t-sub); font-weight:500}
+
+/* tap feedback after a mark changes */
+@keyframes pop{0%{transform:scale(.78)} 45%{transform:scale(1.2); box-shadow:0 0 0 7px rgba(var(--c-rgb),0.28);box-shadow:0 0 0 7px color-mix(in srgb, var(--c) 28%, transparent)} 100%{transform:scale(1); box-shadow:0 0 0 0 transparent}}
+@keyframes up{from{transform:translateY(28px); opacity:.5}}
+@keyframes fade{from{opacity:0}}
+.grid td.flash i, .st.flash{animation:pop .5s cubic-bezier(.3,1.4,.5,1)}
+.sheet{animation:up .26s cubic-bezier(.2,.9,.3,1)} .scrim{animation:fade .2s ease-out}
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important; transition:none !important} }
+@media (max-width:380px){ .f label{width:96px} .stats{gap:6px} .trail small{display:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="main"><div class="wrap" id="view"><h1>Attendance</h1><p class="sub">Loading staff list…</p></div></main>
+  <nav id="tabs" aria-label="Sections">
+    <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.500" rx="4"/><path d="M3.500 10h17M8 3v3.500M16 3v3.500M9 15.200l2.200 2.200 4-4.200"/></svg>Today</button>
+    <button data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.500"/><path d="M3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17"/></svg>Month</button>
+    <button data-tab="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.400"/><path d="M2.800 19.500c.5-3.600 3-5.400 6.200-5.400s5.700 1.800 6.200 5.400M15.800 5.400a3.400 3.400 0 010 6.300M17.600 14.400c2 .7 3.200 2.400 3.600 5.100"/></svg>People</button>
+    <button data-tab="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14.500V3.500M8 7.200l4-3.700 4 3.700M7.500 10.500h-.7a2.300 2.300 0 00-2.300 2.300v5.400a2.300 2.300 0 002.300 2.300h10.400a2.300 2.300 0 002.300-2.300v-5.400a2.300 2.300 0 00-2.300-2.300h-.7"/></svg>Export</button>
+  </nav>
+</div>
+<div id="overlay"></div>
+<script src="../vendor/exceljs.min.js"></script>
+<script src="logic.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DSHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const now = new Date();
+const TODAY = ymd(now.getFullYear(), now.getMonth()+1, now.getDate());
+const nice = d => { const x = parse(d); return `${DSHORT[dow(d)]} ${x.d} ${MONTHS[x.m-1].slice(0,3)} ${x.y}`; };
+const uid = () => "x" + Math.random().toString(36).slice(2,9);
+const svg = (p, cls="ic") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC = {
+  left: svg('<path d="M15 5l-7 7 7 7"/>'),
+  right: svg('<path d="M9 5l7 7-7 7"/>'),
+  chev: svg('<path d="M9 5l7 7-7 7"/>', "ic chev"),
+  doc: svg('<path d="M7 3h7l5 5v10.500A2.500 2.500 0 0116.500 21h-9A2.500 2.500 0 015 18.500v-13A2.500 2.500 0 017.500 3z"/><path d="M14 3v5h5M8.500 13h7M8.500 16.500h7M12 13v3.500"/>'),
+  down: svg('<path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 19.500h14"/>'),
+  copy: svg('<rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6.500A2.500 2.500 0 0013.500 4h-7A2.500 2.500 0 004 6.500v7A2.500 2.500 0 006.500 16H8"/>'),
+  cal: svg('<rect x="3.5" y="5" width="17" height="15.500" rx="4"/><path d="M3.500 10h17M8 3v3.500M16 3v3.500"/>'),
+  edit: svg('<path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 013 3L8 18.500 4 20zM14.500 6l3.500 3.500"/>'),
+  trash: svg('<path d="M4.500 7h15M9.500 7V5a1.500 1.500 0 011.500-1.500h2A1.500 1.500 0 0114.500 5v2M6.500 7l.8 11.200A2 2 0 009.300 20h5.400a2 2 0 002-1.800L17.500 7"/>'),
+  leave: svg('<rect x="3.5" y="5" width="17" height="15.500" rx="4"/><path d="M3.500 10h17M8 3v3.500M16 3v3.500M12 12.800v5M9.500 15.300h5"/>')
+};
+
+const S = {
+  tab:"today", date:TODAY, filter:"All", code:"",
+  ym: ymOf(TODAY), grp:"TIT", ptab:"staff", xym: ymOf(TODAY),
+  cfg:null, months:{}, ready:false, storage:"loading", db:null, downloads:null, slow:false, flash:""
+};
+
+/* ---------- storage: artifact database, with this browser as a fallback ---------- */
+const queues = {};
+function ls(k, v){ try{ if(v === undefined){ const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } localStorage.setItem(k, JSON.stringify(v)); }catch(e){} return null; }
+async function readDoc(path){
+  if(S.db){ const snap = await S.db.doc(path).get(); return snap.exists ? JSON.parse(JSON.stringify(snap.data())) : null; }
+  return ls("gl-att/" + path);
+}
+function writeDoc(path, getData){
+  const q = queues[path] || (queues[path] = {busy:false, dirty:false});
+  q.dirty = true;
+  if(q.busy) return;
+  (async () => {
+    q.busy = true;
+    while(q.dirty){
+      q.dirty = false;
+      const data = JSON.parse(JSON.stringify(getData()));
+      try{
+        if(S.db) await S.db.doc(path).set(data); else ls("gl-att/" + path, data);
+      }catch(e){
+        try{ if(S.db){ await new Promise(r => setTimeout(r, 900)); await S.db.doc(path).set(data); } }
+        catch(e2){ toast("Could not save. Check the connection and mark again."); }
+      }
+    }
+    q.busy = false;
+  })();
+}
+const saveCfg = () => writeDoc("att/config", () => S.cfg);
+const saveMonth = ym => writeDoc("months/" + ym, () => S.months[ym]);
+async function needMonths(yms){
+  const miss = yms.filter(y => !S.months[y]);
+  await Promise.all(miss.map(async y => { let d = null; try{ d = await readDoc("months/" + y); }catch(e){} S.months[y] = S.months[y] || d || {o:{}, c:{}}; S.months[y].o ||= {}; S.months[y].c ||= {}; }));
+}
+async function boot(){
+  const slowT = setTimeout(() => { S.slow = true; if(!S.ready) render(); }, 10000);
+  try{
+    if(window.claude && typeof window.claude.use === "function"){
+      const [db, dl] = await Promise.all([window.claude.use("db"), window.claude.use("downloads")]);
+      S.db = db; S.downloads = dl;
+    }
+  }catch(e){}
+  S.storage = S.db ? "db" : "local";
+  let cfg = null;
+  try{ cfg = await readDoc("att/config"); }catch(e){ S.storage = "local"; S.db = null; cfg = ls("gl-att/att/config"); }
+  S.cfg = cfg || {people:[], leaves:[], rota:[]};
+  S.cfg.people ||= []; S.cfg.leaves ||= []; S.cfg.rota ||= [];
+  await needMonths([ymOf(TODAY), shiftYM(ymOf(TODAY), -1)]);
+  clearTimeout(slowT); S.ready = true; render();
+}
+
+/* ---------- helpers ---------- */
+const person = id => S.cfg.people.find(p => p.id === id);
+const stat = (p, d) => statusFor(p, d, S.cfg, S.months);
+const confirmed = d => !!(S.months[ymOf(d)] && S.months[ymOf(d)].c[d.slice(8)]);
+function setMark(pid, d, code){
+  const ym = ymOf(d), md = S.months[ym] || (S.months[ym] = {o:{}, c:{}}), k = pid + "_" + d.slice(8);
+  if(code) md.o[k] = code; else delete md.o[k];
+  saveMonth(ym);
+}
+function setConfirmed(dates, on){
+  const touched = new Set();
+  dates.forEach(d => { const ym = ymOf(d), md = S.months[ym] || (S.months[ym] = {o:{}, c:{}}); if(on) md.c[d.slice(8)] = true; else delete md.c[d.slice(8)]; touched.add(ym); });
+  touched.forEach(saveMonth);
+}
+let toastT;
+function toast(msg){ clearTimeout(toastT); document.querySelectorAll(".toast").forEach(n => n.remove()); const n = document.createElement("div"); n.className = "toast"; n.setAttribute("role","status"); n.textContent = msg; document.body.appendChild(n); toastT = setTimeout(() => n.remove(), 2600); }
+const pill = (s, extra="") => `<span class="st c-${s.code || "none"} ${s.auto ? "" : "manual"} ${extra}">${s.code || "–"}</span>`;
+const offName = p => p.off >= 0 && p.off <= 6 ? DSHORT[p.off] + " off" : "No fixed off";
+const initials = n => String(n || "?").trim().split(/\s+/).slice(0,2).map(w => w[0] || "").join("").toUpperCase();
+const banner = () => false ? `<div class="banner">Marks are being kept on this device only, because the shared storage did not answer. Open the page inside Claude while signed in to save them properly.</div>` : "";
+const statPills = (c, live) => `<div class="stats">${CODES.map(k => live
+  ? `<button class="stat c-${k}" data-act="code" data-c="${k}" aria-pressed="${S.code === k}" aria-label="${CODE_NAME[k]}: ${c[k]}. Tap to filter."><b>${c[k]}</b><span>${k}</span></button>`
+  : `<div class="stat c-${k}"><b>${c[k]}</b><span>${k}</span></div>`).join("")}</div>`;
+
+/* ---------- Today ---------- */
+function viewToday(){
+  const d = S.date, base = S.cfg.people.filter(p => { const w = stat(p,d).why; return w !== "left" && w !== "not started"; })
+    .filter(p => S.filter === "All" || p.prop === S.filter || p.prop === "Both");
+  const c = {P:0,O:0,SL:0,AB:0,AL:0};
+  base.forEach(p => { const s = stat(p,d).code; if(c[s] !== undefined) c[s]++; });
+  const list = S.code ? base.filter(p => stat(p,d).code === S.code) : base;
+  const isToday = d === TODAY, done = confirmed(d);
+  let h = `<div class="bar"><div class="grow"><h1>${isToday ? "Today" : d === addDays(TODAY,-1) ? "Yesterday" : DSHORT[dow(d)] + " " + parse(d).d}</h1><p class="sub">${nice(d)}${done ? " · confirmed" : ""}</p></div>
+    <button class="navbtn" data-act="day" data-n="-1" aria-label="Previous day">${IC.left}</button>
+    ${isToday ? "" : `<button class="pilllink" data-act="day" data-n="0">Today</button>`}
+    <button class="navbtn" data-act="day" data-n="1" aria-label="Next day">${IC.right}</button></div>${banner()}`;
+  if(!S.cfg.people.length) return h + `<div class="list"><div class="empty">No staff yet. Add people in the People tab.</div></div>`;
+  h += statPills(c, true);
+  h += `<div class="seg" role="group" aria-label="Island">${["All","OXA","OSL"].map(f => `<button data-act="filter" data-f="${f}" aria-pressed="${S.filter === f}">${f}</button>`).join("")}</div>`;
+  if(S.code) h += `<div class="fbar c-${S.code}"><span><i></i>${CODE_NAME[S.code]} only · ${list.length} of ${base.length}</span><button data-act="code" data-c="${S.code}">Show everyone</button></div>`;
+  if(!list.length) h += `<div class="list"><div class="empty">${S.code ? "Nobody is marked " + S.code + " on this day." : "Nobody on this island for this day."}</div></div>`;
+  GROUPS.forEach(g => {
+    const ps = list.filter(p => p.grp === g.id); if(!ps.length) return;
+    const all = base.filter(p => p.grp === g.id), pres = all.filter(p => stat(p,d).code === "P").length;
+    h += `<div class="sec"><span>${g.name}</span><span>${S.code ? ps.length + " " + S.code : pres + " of " + all.length + " present"}</span></div><div class="list">` + ps.map(p => { const s = stat(p,d);
+      return `<div class="li"><button class="row" data-act="mark" data-pid="${p.id}" data-d="${d}"><span class="t"><span class="n">${esc(p.name)}</span><span class="d">${esc(p.grp === "PERM" ? p.pos : p.prop)} · ${s.auto ? esc(s.why) : "changed by you"}</span></span>${pill(s, S.flash === p.id + "_" + d ? "flash" : "")}</button></div>`; }).join("") + `</div>`;
+  });
+  h += d > TODAY ? `<p class="note">This day has not happened yet. The marks shown are what the roster expects.</p>`
+    : `<button class="cta ${done ? "done" : ""}" data-act="confirm" data-d="${d}">${done ? "✓ Day confirmed · tap to reopen" : "Confirm " + (isToday ? "today" : nice(d))}</button>
+       <p class="note">Everyone starts as P, O or AL from the roster. Tap a name only when the day was different. Tap a count above to see only those people.</p>`;
+  return h;
+}
+
+/* ---------- Month ---------- */
+function viewMonth(){
+  const [y,m] = S.ym.split("-").map(Number), dates = periodDates(S.grp, S.ym), ps = peopleOf(S.cfg, S.grp, dates);
+  const open = dates.filter(d => d < TODAY && !confirmed(d));
+  let h = `<div class="bar"><div class="grow"><h1>${MONTHS[m-1]}</h1><p class="sub">${S.grp === "PERM" ? `${parse(dates[0]).d} ${MONTHS[parse(dates[0]).m-1].slice(0,3)} to 24 ${MONTHS[m-1].slice(0,3)} ${y}` : `1 to ${dates.length} ${MONTHS[m-1].slice(0,3)} ${y}`}</p></div>
+    <button class="navbtn" data-act="ym" data-n="-1" aria-label="Previous month">${IC.left}</button><button class="navbtn" data-act="ym" data-n="1" aria-label="Next month">${IC.right}</button></div>`;
+  h += `<div class="seg" role="group" aria-label="Group">${GROUPS.map(g => `<button data-act="grp" data-g="${g.id}" aria-pressed="${S.grp === g.id}">${g.id === "SK" ? "SK" : g.name}</button>`).join("")}</div>`;
+  if(!ps.length) return h + `<div class="list"><div class="empty">Nobody in this group for this month.</div></div>`;
+  const dayCls = d => "day " + (d === TODAY ? "today " : "") + (d > TODAY ? "fut" : confirmed(d) ? "conf" : d < TODAY ? "open" : "");
+  h += `<div class="gridwrap"><table class="grid"><thead><tr><th class="nm">Name</th>` + dates.map(d => `<th class="${dayCls(d)}">${DSHORT[dow(d)][0]}<b>${parse(d).d}</b></th>`).join("") + CODES.map(k => `<th class="sum c-${k}">${k}</th>`).join("") + `</tr></thead><tbody>`;
+  ps.forEach(p => { const c = countRow(p, dates, S.cfg, S.months);
+    h += `<tr><th class="nm">${esc(p.name)}</th>` + dates.map(d => { const s = stat(p,d);
+      return `<td class="c-${s.code || "none"} ${d > TODAY ? "fut" : ""} ${d === TODAY ? "tdy" : ""} ${S.flash === p.id + "_" + d ? "flash" : ""}"><button data-act="mark" data-pid="${p.id}" data-d="${d}" aria-label="${esc(p.name)} ${nice(d)} ${s.code || "blank"}"><i>${s.code}</i></button></td>`; }).join("") + CODES.map(k => `<td class="sum">${c[k]}</td>`).join("") + `</tr>`; });
+  h += `</tbody></table></div>`;
+  h += `<div class="legend"><span><i class="k-conf"></i>Confirmed</span><span><i class="k-open"></i>Not confirmed</span><span><i class="k-fut"></i>Roster, still to come</span></div>`;
+  h += open.length ? `<button class="cta ghost" data-act="confirmall">Confirm all ${open.length} past ${open.length === 1 ? "day" : "days"}</button>`
+    : `<p class="note">All past days in this period are confirmed.</p>`;
+  return h;
+}
+
+/* ---------- People ---------- */
+function viewPeople(){
+  let h = `<div class="bar"><div class="grow"><h1>People</h1><p class="sub">${S.cfg.people.filter(p => !p.to || p.to >= TODAY).length} on the roster</p></div></div>
+    <div class="seg" role="group" aria-label="Section">${[["staff","Staff"],["leave","Leave"],["rota","Friday rota"]].map(([k,n]) => `<button data-act="ptab" data-k="${k}" aria-pressed="${S.ptab === k}">${n}</button>`).join("")}</div>`;
+  if(S.ptab === "staff"){
+    GROUPS.forEach(g => { const ps = S.cfg.people.filter(p => p.grp === g.id); if(!ps.length) return;
+      h += `<div class="sec"><span>${g.name}</span><span>${ps.length}</span></div><div class="list av">` + ps.map(p => `<div class="li"><div class="swipe">
+        <button class="row" data-act="editp" data-pid="${p.id}"><span class="avatar" aria-hidden="true">${esc(initials(p.name))}</span><span class="t"><span class="n">${esc(p.name)}</span><span class="d">${esc([p.pos, p.emp || "No ID"].filter(Boolean).join(" · "))}${p.to ? " · left " + nice(p.to) : ""}</span></span><span class="trail">${esc(p.prop)}<small>${offName(p)}</small></span>${IC.chev}</button>
+        <div class="acts"><button class="act c-AL" data-act="addleave" data-pid="${p.id}" aria-label="Add leave for ${esc(p.name)}">${IC.leave}Leave</button><button class="act c-blue" data-act="editp" data-pid="${p.id}" aria-label="Edit ${esc(p.name)}">${IC.edit}Edit</button></div></div></div>`).join("") + `</div>`; });
+    h += `<button class="cta ghost" data-act="editp" data-pid="">Add a person</button><p class="note">Tap a row to edit. Swipe a row left for Leave and Edit.</p>`;
+  } else if(S.ptab === "leave"){
+    const ls2 = [...S.cfg.leaves].sort((a,b) => b.from.localeCompare(a.from));
+    h += ls2.length ? `<div class="list av">` + ls2.map(l => { const p = person(l.pid); return `<div class="li"><div class="swipe">
+        <button class="row" data-act="editl" data-id="${l.id}"><span class="avatar" aria-hidden="true">${esc(initials(p ? p.name : "?"))}</span><span class="t"><span class="n">${esc(p ? p.name : "Removed person")}</span><span class="d">${nice(l.from)} to ${nice(l.to || l.from)}${l.note ? " · " + esc(l.note) : ""}</span></span><span class="st c-${l.code}">${l.code}</span>${IC.chev}</button>
+        <div class="acts"><button class="act c-blue" data-act="editl" data-id="${l.id}">${IC.edit}Edit</button><button class="act c-AB" data-act="dell" data-id="${l.id}">${IC.trash}Delete</button></div></div></div>`; }).join("") + `</div>` : `<div class="list"><div class="empty">No leave recorded.</div></div>`;
+    h += `<button class="cta ghost" data-act="editl" data-id="">Add leave</button><p class="note">Leave fills every day in the range, including the fixed off day. Swipe a row left to edit or delete.</p>`;
+  } else {
+    const rs = [...S.cfg.rota].sort((a,b) => a.date.localeCompare(b.date)).filter(r => r.date >= addDays(TODAY,-14));
+    h += rs.length ? `<div class="list">` + rs.map(r => `<div class="li"><div class="swipe"><div class="row"><span class="t"><span class="n">${nice(r.date)}</span><span class="d">On duty, Friday rate</span></span>
+      <select id="rota-${r.date}" data-act="rotap" data-d="${r.date}" aria-label="On duty ${nice(r.date)}">${S.cfg.people.filter(p => p.grp === "PERM" && p.rota).map(p => `<option value="${p.id}" ${p.id === r.pid ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>${IC.chev}</div>
+      <div class="acts"><button class="act c-AB" data-act="rotadel" data-d="${r.date}" aria-label="Remove ${nice(r.date)}">${IC.trash}Delete</button></div></div></div>`).join("") + `</div>` : `<div class="list"><div class="empty">No Fridays planned.</div></div>`;
+    h += `<button class="cta ghost" data-act="rotaadd">Add the next Friday</button><p class="note">One rota person works each Friday; the other rota staff show O that day. Swipe a row left to delete it.</p>`;
+  }
+  return h;
+}
+
+/* ---------- Export ---------- */
+function viewExport(){
+  const [y,m] = S.xym.split("-").map(Number), mon = MONTHS[m-1].slice(0,3), verb = "Save";
+  let h = `<div class="bar"><a class="pilllink" href="../" style="display:inline-flex;align-items:center;text-decoration:none">‹ All apps</a></div><div class="bar"><div class="grow"><h1>Export</h1><p class="sub">${MONTHS[m-1]} ${y}</p></div>
+    <button class="navbtn" data-act="xym" data-n="-1" aria-label="Previous month">${IC.left}</button><button class="navbtn" data-act="xym" data-n="1" aria-label="Next month">${IC.right}</button></div>`;
+  const card = (k, cls, name, desc, range) => `<button class="xcard" data-act="xl" data-k="${k}" aria-label="${verb} ${name}, ${range}">
+      <span class="xic ${cls}">${IC.doc}<em>XLSX</em></span>
+      <span class="xt"><span class="xn">${name}</span><span class="xd">${desc}</span><span class="badge ${cls}">${IC.cal}${range}</span></span>
+      <span class="xgo">${IC.down}</span></button>`;
+  h += `<div class="xcards">${card("casual", "c-P", "Casual attendance", "Titanium, OSMOS and SK tabs", `1 to ${daysInMonth(y,m)} ${mon}`)}${card("permanent", "c-AL", "Permanent attendance", "Permanent staff tab", `25 ${MONTHS[(m+10)%12].slice(0,3)} to 24 ${mon}`)}</div>
+    <p class="note">Each one saves an Excel file with the day grid, legend and HOD / HRD lines. On iPhone choose <b>Save to Files</b>. Days still to come are filled from the roster.</p>`;
+  GROUPS.forEach(g => { const dates = periodDates(g.id, S.xym), ps = peopleOf(S.cfg, g.id, dates); if(!ps.length) return;
+    const t = {P:0,O:0,SL:0,AB:0,AL:0}; ps.forEach(p => { const c = countRow(p,dates,S.cfg,S.months); CODES.forEach(k => t[k] += c[k]); });
+    h += `<div class="sumcard"><div class="sumhead">${g.name}<span>${ps.length} ${ps.length === 1 ? "person" : "people"}</span></div><div class="sumgrid">${CODES.map(k => `<div class="c-${k}"><b>${t[k]}</b><span>${k}</span></div>`).join("")}</div></div>`; });
+  h += `<div class="sec"><span>Backup</span><span>On this device only</span></div>
+    <button class="cta ghost" data-act="bexport">Save backup file</button>
+    <button class="cta ghost" data-act="bimport">Restore from backup file</button>
+    <p class="note">Everything is saved on this device. Save a backup each week. To move to another device, save the file, AirDrop it, then Restore there. Restore merges people, leave, rota and marks.</p>`;
+  return h;
+}
+function saveFile(name, blob){
+  try{ const f = new File([blob], name, {type:blob.type}); if(navigator.canShare && navigator.canShare({files:[f]}) && /iPhone|iPad/.test(navigator.userAgent)){ navigator.share({files:[f]}).catch(() => {}); return; } }catch(e){}
+  const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000);
+}
+function allMonthKeys(){ const out = []; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf("gl-att/months/") === 0) out.push(k.slice(14)); } }catch(e){} return out; }
+async function backupExport(){
+  await needMonths(allMonthKeys());
+  const o = {app:"attendance", v:1, at:Date.now(), cfg:S.cfg, months:S.months};
+  saveFile("OXA-OSL_AttendanceBackup_" + TODAY + ".json", new Blob([JSON.stringify(o)], {type:"application/json"}));
+  toast("Backup saved");
+}
+function backupImport(){
+  const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.style.display = "none"; document.body.appendChild(i);
+  i.onchange = () => { const f = i.files && i.files[0]; if(!f) return; const r = new FileReader(); r.onload = async () => {
+    let o; try{ o = JSON.parse(String(r.result)); }catch(e){ toast("That file is not a backup"); return; }
+    if(!o || !o.cfg || !o.months){ toast("That file is not an Attendance backup"); return; }
+    const byId = (cur, add, key) => { const m = new Map((cur || []).map(x => [x[key], x])); (add || []).forEach(x => m.set(x[key], x)); return [...m.values()]; };
+    S.cfg.people = byId(S.cfg.people, o.cfg.people, "id"); S.cfg.leaves = byId(S.cfg.leaves, o.cfg.leaves, "id"); S.cfg.rota = byId(S.cfg.rota, o.cfg.rota, "date");
+    saveCfg();
+    const yms = Object.keys(o.months); await needMonths(yms);
+    yms.forEach(ym => { const src = o.months[ym] || {}, md = S.months[ym]; Object.assign(md.o, src.o || {}); Object.assign(md.c, src.c || {}); saveMonth(ym); });
+    render(); toast("Restored · " + S.cfg.people.length + " people, " + yms.length + " months"); i.remove(); };
+    r.readAsText(f); };
+  i.click();
+}
+function sheetText(kind, ym){
+  const grps = kind === "casual" ? ["TIT","OSM","SK"] : ["PERM"]; let out = "";
+  grps.forEach(g => { const dates = periodDates(g, ym); out += GROUPS.find(x => x.id === g).name + "\n" + ["EMP ID","NAME",...dates.map(d => parse(d).d)].join("\t") + "\n";
+    peopleOf(S.cfg,g,dates).forEach(p => { out += [p.emp || "", p.name, ...dates.map(d => stat(p,d).code)].join("\t") + "\n"; }); out += "\n"; });
+  return out;
+}
+async function doExport(kind){
+  const ym = S.xym, [y,m] = ym.split("-").map(Number);
+  await needMonths([ym, shiftYM(ym,-1)]);
+  if(typeof ExcelJS === "undefined"){
+    try{ await navigator.clipboard.writeText(sheetText(kind, ym)); toast("Copied. Paste into Excel."); }catch(e){ toast("Copy was blocked in this view."); }
+    return;
+  }
+  try{
+    const buf = await buildWorkbook(ExcelJS, kind, ym, S.cfg, S.months);
+    const name = kind === "casual" ? `OXA-OSL_CasualAttendance_${MONTHS[m-1].slice(0,3)}-${y}.xlsx` : `OXA-OSL_PermanentAttendance_${MONTHS[m-1].slice(0,3)}-${y}.xlsx`;
+    const blob = new Blob([buf], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    if(S.downloads) await S.downloads.save({filename:name, data:blob}); else saveFile(name, blob);
+    toast("Saved " + name);
+  }catch(e){ if(!e || e.code !== "declined") toast("The file could not be saved. Try again."); }
+}
+
+/* ---------- sheets ---------- */
+function closeSheet(){ $("#overlay").innerHTML = ""; document.querySelectorAll(".sel").forEach(n => n.classList.remove("sel")); }
+function openSheet(html){ $("#overlay").innerHTML = `<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`; }
+function markSheet(pid, d){
+  const p = person(pid), s = stat(p,d);
+  openSheet(`<h2>${esc(p.name)}</h2><p class="sub">${nice(d)} · ${s.auto ? "roster says " + (s.code || "blank") : "changed by you"}</p>
+    <div class="codes">${CODES.map(k => `<button class="c-${k} ${s.code === k ? "on" : ""}" data-act="setmark" data-pid="${pid}" data-d="${d}" data-c="${k}">${k}<small>${CODE_NAME[k]}</small></button>`).join("")}</div>
+    ${s.auto ? "" : `<button class="cta ghost" data-act="setmark" data-pid="${pid}" data-d="${d}" data-c="">Back to the roster mark</button>`}
+    <button class="cta ghost" data-act="close">Cancel</button>`);
+}
+const opt = (v, n, cur) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(n)}</option>`;
+function personSheet(pid){
+  const p = person(pid) || {id:"", name:"", emp:"", grp:"TIT", prop:"OXA", pos:"Gardener", off:5, rota:false, from:"", to:"", doj:""};
+  openSheet(`<h2>${pid ? "Edit person" : "Add a person"}</h2><p class="sub">${pid ? esc(p.name) : "They appear in Today from their start date."}</p>
+    <div class="form">
+      <div class="f"><label for="f-name">Name</label><input id="f-name" value="${esc(p.name)}" placeholder="Full name" autocomplete="off"></div>
+      <div class="f"><label for="f-emp">Emp ID</label><input id="f-emp" value="${esc(p.emp)}" placeholder="TPOBX…" autocomplete="off"></div>
+      <div class="f"><label for="f-grp">Group</label><select id="f-grp">${GROUPS.map(g => opt(g.id, g.name, p.grp)).join("")}</select></div>
+      <div class="f"><label for="f-prop">Island</label><select id="f-prop">${["OXA","OSL","Both"].map(x => opt(x, x, p.prop)).join("")}</select></div>
+      <div class="f"><label for="f-pos">Position</label><input id="f-pos" value="${esc(p.pos)}" autocomplete="off"></div>
+      <div class="f"><label for="f-off">Fixed off day</label><select id="f-off">${DAYS.map((d,i) => opt(i, d[0] + d.slice(1).toLowerCase(), p.off)).join("")}${opt(-1,"None",p.off)}</select></div>
+      <div class="f"><label for="f-rota">Friday rota</label><input id="f-rota" type="checkbox" ${p.rota ? "checked" : ""}></div>
+    </div>
+    <div class="form">
+      <div class="f"><label for="f-from">First day</label><input id="f-from" type="date" value="${esc(p.from || "")}"></div>
+      <div class="f"><label for="f-to">Last day</label><input id="f-to" type="date" value="${esc(p.to || "")}"></div>
+      <div class="f"><label for="f-doj">DOJ</label><input id="f-doj" value="${esc(p.doj || "")}" placeholder="For the vendor sheet" autocomplete="off"></div>
+    </div>
+    <button class="cta" data-act="savep" data-pid="${pid}">Save</button>
+    ${pid ? `<button class="cta danger" data-act="delp" data-pid="${pid}">Delete from the roster</button><p class="note">For someone who left, set a last day instead, so earlier months stay correct.</p>` : ""}
+    <button class="cta ghost" data-act="close">Cancel</button>`);
+}
+function leaveSheet(id, pid){
+  const l = S.cfg.leaves.find(x => x.id === id) || {id:"", pid: pid || (S.cfg.people[0]||{}).id, from:TODAY, to:TODAY, code:"AL", note:""};
+  openSheet(`<h2>${id ? "Edit leave" : "Add leave"}</h2><p class="sub">Fills every day from the first to the last date.</p>
+    <div class="form">
+      <div class="f"><label for="l-pid">Person</label><select id="l-pid">${S.cfg.people.map(p => opt(p.id, p.name, l.pid)).join("")}</select></div>
+      <div class="f"><label for="l-code">Type</label><select id="l-code">${["AL","SL","AB","O"].map(k => opt(k, CODE_NAME[k], l.code)).join("")}</select></div>
+      <div class="f"><label for="l-from">From</label><input id="l-from" type="date" value="${esc(l.from)}"></div>
+      <div class="f"><label for="l-to">To</label><input id="l-to" type="date" value="${esc(l.to || l.from)}"></div>
+      <div class="f"><label for="l-note">Note</label><input id="l-note" value="${esc(l.note)}" placeholder="Replacement, reason" autocomplete="off"></div>
+    </div>
+    <button class="cta" data-act="savel" data-id="${id}">Save</button>
+    ${id ? `<button class="cta danger" data-act="dell" data-id="${id}">Delete this leave</button>` : ""}
+    <button class="cta ghost" data-act="close">Cancel</button>`);
+}
+
+/* ---------- render + events ---------- */
+function render(){
+  const v = $("#view");
+  if(!S.ready){ v.innerHTML = `<h1>Attendance</h1><p class="sub">${S.slow ? "The staff list can't be reached yet. Still trying." : "Loading staff list…"}</p>`; return; }
+  const old = document.querySelector(".gridwrap") || {};
+  const keep = $("#main").scrollTop, gx = old.scrollLeft || 0, gy = old.scrollTop || 0;
+  v.innerHTML = ({today:viewToday, month:viewMonth, people:viewPeople, export:viewExport})[S.tab]();
+  S.flash = "";
+  document.querySelectorAll("#tabs button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  $("#main").scrollTop = keep;
+  const gw = document.querySelector(".gridwrap");
+  if(gw){ gw.scrollTop = gy; if(gx) gw.scrollLeft = gx; else { const t = gw.querySelector("th.today"); if(t) gw.scrollLeft = Math.max(0, t.offsetLeft - 190); } }
+}
+let armDelete = "";
+document.addEventListener("click", async e => {
+  const tabBtn = e.target.closest("#tabs button");
+  if(tabBtn){ S.tab = tabBtn.dataset.tab; $("#main").scrollTop = 0; if(S.tab === "month") await needMonths([S.ym, shiftYM(S.ym,-1)]); if(S.tab === "export") await needMonths([S.xym, shiftYM(S.xym,-1)]); render(); $("#main").scrollTop = 0; return; }
+  const el = e.target.closest("[data-act]"); if(!el || !S.ready) return;
+  const a = el.dataset.act;
+  if(a === "close"){ if(el.classList.contains("scrim") && e.target !== el) return; closeSheet(); return; }
+  if(a === "rotap") return;                              /* the select handles itself on change */
+  if(a === "day"){ S.date = el.dataset.n === "0" ? TODAY : addDays(S.date, +el.dataset.n); await needMonths([ymOf(S.date)]); render(); }
+  else if(a === "filter"){ S.filter = el.dataset.f; render(); }
+  else if(a === "code"){ S.code = S.code === el.dataset.c ? "" : el.dataset.c; render(); }
+  else if(a === "mark"){ document.querySelectorAll(".sel").forEach(n => n.classList.remove("sel")); const host = el.closest("td, .li"); if(host) host.classList.add("sel"); markSheet(el.dataset.pid, el.dataset.d); }
+  else if(a === "setmark"){ const p = person(el.dataset.pid), d = el.dataset.d, c = el.dataset.c;
+    const base = statusFor(p, d, S.cfg, {});            /* what the roster alone gives */
+    setMark(p.id, d, c && c !== base.code ? c : ""); S.flash = p.id + "_" + d; closeSheet(); render(); }
+  else if(a === "confirm"){ const d = el.dataset.d; setConfirmed([d], !confirmed(d)); render(); if(confirmed(d)) toast("Day confirmed"); }
+  else if(a === "confirmall"){ const ds = periodDates(S.grp, S.ym).filter(d => d < TODAY && !confirmed(d)); setConfirmed(ds, true); render(); toast(ds.length + " days confirmed"); }
+  else if(a === "ym"){ S.ym = shiftYM(S.ym, +el.dataset.n); await needMonths([S.ym, shiftYM(S.ym,-1)]); const gw = document.querySelector(".gridwrap"); if(gw){ gw.scrollLeft = 0; gw.scrollTop = 0; } render(); }
+  else if(a === "grp"){ S.grp = el.dataset.g; const gw = document.querySelector(".gridwrap"); if(gw){ gw.scrollLeft = 0; gw.scrollTop = 0; } render(); }
+  else if(a === "ptab"){ S.ptab = el.dataset.k; render(); }
+  else if(a === "xym"){ S.xym = shiftYM(S.xym, +el.dataset.n); await needMonths([S.xym, shiftYM(S.xym,-1)]); render(); }
+  else if(a === "xl"){ doExport(el.dataset.k); }
+  else if(a === "bexport"){ backupExport(); }
+  else if(a === "bimport"){ backupImport(); }
+  else if(a === "editp"){ armDelete = ""; personSheet(el.dataset.pid); }
+  else if(a === "addleave"){ leaveSheet("", el.dataset.pid); }
+  else if(a === "savep"){
+    const name = $("#f-name").value.trim(); if(!name){ toast("Type a name first."); return; }
+    const from = $("#f-from").value, to = $("#f-to").value; if(from && to && to < from){ toast("The last day is before the first day."); return; }
+    const data = {name, emp:$("#f-emp").value.trim(), grp:$("#f-grp").value, prop:$("#f-prop").value, pos:$("#f-pos").value.trim(), off:+$("#f-off").value, rota:$("#f-rota").checked && $("#f-grp").value === "PERM", from, to, doj:$("#f-doj").value.trim()};
+    const p = person(el.dataset.pid); if(p) Object.assign(p, data); else S.cfg.people.push({id:uid(), ...data});
+    saveCfg(); closeSheet(); render(); toast("Saved"); }
+  else if(a === "delp"){ if(armDelete !== el.dataset.pid){ armDelete = el.dataset.pid; el.textContent = "Tap again to delete"; return; }
+    S.cfg.people = S.cfg.people.filter(p => p.id !== el.dataset.pid); S.cfg.leaves = S.cfg.leaves.filter(l => l.pid !== el.dataset.pid); S.cfg.rota = S.cfg.rota.filter(r => r.pid !== el.dataset.pid);
+    saveCfg(); closeSheet(); render(); }
+  else if(a === "editl"){ if(!S.cfg.people.length){ toast("Add a person first."); return; } leaveSheet(el.dataset.id); }
+  else if(a === "savel"){ const from = $("#l-from").value, to = $("#l-to").value || from; if(!from){ toast("Pick the first date."); return; } if(to < from){ toast("The last date is before the first."); return; }
+    const data = {pid:$("#l-pid").value, code:$("#l-code").value, from, to, note:$("#l-note").value.trim()};
+    const l = S.cfg.leaves.find(x => x.id === el.dataset.id); if(l) Object.assign(l, data); else S.cfg.leaves.push({id:uid(), ...data});
+    saveCfg(); closeSheet(); render(); toast("Leave saved"); }
+  else if(a === "dell"){ S.cfg.leaves = S.cfg.leaves.filter(x => x.id !== el.dataset.id); saveCfg(); closeSheet(); render(); toast("Leave deleted"); }
+  else if(a === "rotaadd"){ const team = S.cfg.people.filter(p => p.grp === "PERM" && p.rota); if(!team.length){ toast("Turn on Friday rota for a permanent staff member first."); return; }
+    const rs = [...S.cfg.rota].sort((x,y) => x.date.localeCompare(y.date)), last = rs[rs.length-1];
+    let d = last && last.date >= TODAY ? addDays(last.date, 7) : TODAY; while(dow(d) !== 5) d = addDays(d, 1);
+    const i = last ? team.findIndex(p => p.id === last.pid) : -1;
+    S.cfg.rota.push({date:d, pid:team[(i + 1) % team.length].id}); saveCfg(); render(); }
+  else if(a === "rotadel"){ S.cfg.rota = S.cfg.rota.filter(r => r.date !== el.dataset.d); saveCfg(); render(); }
+});
+document.addEventListener("change", e => { const el = e.target.closest('[data-act="rotap"]'); if(!el) return; const r = S.cfg.rota.find(x => x.date === el.dataset.d); if(r){ r.pid = el.value; saveCfg(); render(); } });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
+render(); boot();
+if("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));
+</script>
+</body>
+</html>
