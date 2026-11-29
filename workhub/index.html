@@ -925,7 +925,6 @@ function vToday(){
   const tile=(k,n,label,c)=>'<button class="st'+(n?'':' zero')+(tt===k?' on':'')+'" style="--c:var('+c+');--c-rgb:var('+c+'-rgb)" data-act="tt" data-k="'+k+'" aria-pressed="'+(tt===k)+'"><b>'+n+'</b><span>'+label+'</span></button>';
   h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Work plan','--accent')+tile('fu',FU.length,'Follow-ups','--warn-t')+tile('desk',D.n,'Docs · mails · info','--dec-t')+'</div>';
   const away=attAway(t);
-  try{const oc=p=>away?away.filter(x=>x.p.prop===p||x.p.prop==='Both').length:null;localStorage.setItem('wh.summary',JSON.stringify({date:t,plan:P.n,fu:FU.length,desk:D.n,team:teamPoints().filter(x=>!x.done).length,oxa:oc('OXA'),osl:oc('OSL')}))}catch(e){}
   h+='<div class="offg">'+offTile('OXA',away)+offTile('OSL',away)+'</div>';
 
   /* team briefing: only M lines */

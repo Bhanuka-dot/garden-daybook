@@ -14,7 +14,7 @@
 <title>Garden Daybook</title>
 <style>
 /* Front page. Theme values come from theme/matte.css; only layout lives here.
-   Cards follow a soft dashboard style: raised discs, a ring chart, flowing shapes behind. */
+   Simple app tiles over flowing matte background shapes. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:#0b0b0d;color:var(--m-text);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0;z-index:0;background:var(--m-bg);pointer-events:none}
@@ -29,42 +29,20 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--m-amber)}
 .pill.ok i{background:var(--m-lime)}
 
-/* cards */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{position:relative;display:block;text-decoration:none;color:inherit;background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-card);padding:16px 16px 14px;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
-.card:active{transform:scale(.975)}
-.card.wide{grid-column:1 / -1}
-.card:not(.wide){display:flex;flex-direction:column}
-.card:not(.wide) .cf{margin-top:auto}
-.card:not(.wide) .ch .t{letter-spacing:1px;white-space:nowrap}
-.card:not(.wide) .dots{display:none}
-.card:not(.wide) .discs,.card:not(.wide) .ring{margin-bottom:14px}
-.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
-.ch .t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--m-text)}
-.ch .t i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--m-lime))}
-.dots{display:flex;gap:5px}
-.dots i{width:8px;height:8px;border-radius:50%;background:var(--m-disc);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
-.dots i:nth-child(1){background:var(--m-amber)}
-.discs{display:flex;justify-content:space-around;gap:10px}
-.d{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-.disc{width:78px;height:78px;border-radius:50%;background:var(--m-disc);box-shadow:var(--m-disc-shadow);display:grid;place-items:center}
-.disc b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--c,var(--m-text));line-height:1}
-.disc.sm{width:64px;height:64px}
-.disc.sm b{font-size:21px}
-.d span{font-size:12px;font-weight:500;color:var(--m-text-2);text-align:center;line-height:1.25}
-.cf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--m-text-2)}
-.cf b{color:var(--m-text);font-weight:600}
-.cf svg{width:16px;height:16px;flex:none;color:var(--m-icon-off)}
-.ring{position:relative;width:112px;height:112px;margin:0 auto}
-.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.ring .in{position:absolute;inset:18px;border-radius:50%;background:var(--m-disc);box-shadow:var(--m-disc-shadow);display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .in b{font-size:16px;font-weight:700;letter-spacing:-.01em}
-.ring .in span{font-size:10.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--m-text-2)}
+/* app tiles: icon, name, one line, arrow */
+.tiles{display:grid;gap:14px}
+.tile{display:flex;align-items:center;gap:16px;min-height:96px;padding:16px;border-radius:var(--m-r-card);text-decoration:none;color:var(--m-text);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.tile:active{transform:scale(.975)}
+.tile .ic{flex:none;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:var(--c);color:var(--m-on-lime);box-shadow:var(--m-shadow-sm)}
+.tile .ic svg{width:30px;height:30px}
+.tile .t{flex:1;min-width:0}
+.tile b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--m-head)}
+.tile .t span{display:block;font-size:14px;color:var(--m-text-2);margin-top:3px;line-height:1.35}
+.tile .chev{flex:none;width:18px;height:18px;color:var(--m-icon-off)}
+@media (min-width:720px){.tiles{grid-template-columns:1fr 1fr 1fr}.tile{flex-direction:column;align-items:flex-start;min-height:190px}.tile .chev{display:none}}
 .foot{text-align:center;margin-top:30px;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--m-eyebrow)}
 .foot small{display:block;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:none;color:var(--m-icon-off)}
-@media (max-width:360px){.disc{width:66px;height:66px}.disc.sm{width:56px;height:56px}}
-@media (min-width:720px){.grid{grid-template-columns:1fr 1fr 1fr}.card.wide{grid-column:1 / -1}}
-@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 </head>
 <body>
@@ -103,66 +81,29 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
     <div class="pill" id="status"><i></i><span>Checking…</span></div>
   </header>
 
-  <main class="grid">
-    <a class="card wide" href="workhub/" style="--c:var(--m-lime)" aria-label="Open Work Hub">
-      <div class="ch"><span class="t"><i></i>Work Hub</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
-      <div class="discs">
-        <div class="d"><div class="disc" style="--c:var(--m-lime)"><b id="wPlan">–</b></div><span>Work plan</span></div>
-        <div class="d"><div class="disc" style="--c:var(--m-amber)"><b id="wFu">–</b></div><span>Follow-ups</span></div>
-        <div class="d"><div class="disc" style="--c:var(--m-violet)"><b id="wDesk">–</b></div><span>Docs · mails</span></div>
-      </div>
-      <div class="cf"><span id="wFoot">Capture, plan, follow-ups, ongoing work</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></div>
+  <nav class="tiles" aria-label="Apps">
+    <a class="tile" href="workhub/" style="--c:var(--m-lime)">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></span>
+      <span class="t"><b>Work Hub</b><span>Capture, work plan, follow-ups, ongoing work</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
-
-    <a class="card" href="attendance/" style="--c:var(--m-osl)" aria-label="Open G&amp;L Attendance">
-      <div class="ch"><span class="t"><i></i>Attendance</span><span class="dots" aria-hidden="true"><i></i><i></i></span></div>
-      <div class="discs">
-        <div class="d"><div class="disc sm" style="--c:var(--m-oxa)"><b id="aOxa">–</b></div><span>OXA off</span></div>
-        <div class="d"><div class="disc sm" style="--c:var(--m-osl)"><b id="aOsl">–</b></div><span>OSL off</span></div>
-      </div>
-      <div class="cf"><span>Today</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></div>
+    <a class="tile" href="attendance/" style="--c:var(--m-osl)">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/></svg></span>
+      <span class="t"><b>G&amp;L Attendance</b><span>Daily marks, month grid, leave, Excel export</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
-
-    <a class="card" href="pr/" style="--c:var(--m-amber)" aria-label="Open PR Planner">
-      <div class="ch"><span class="t"><i></i>PR Planner</span><span class="dots" aria-hidden="true"><i></i><i></i></span></div>
-      <div class="ring">
-        <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="#16171a" stroke-width="11"/><circle id="prArc" cx="56" cy="56" r="48" fill="none" stroke="#a4e870" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 302"/></svg>
-        <div class="in"><span>Left</span><b id="prLeft">–</b></div>
-      </div>
-      <div class="cf"><span id="prFoot">OXA budget</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></div>
+    <a class="tile" href="pr/" style="--c:var(--m-amber)">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/></svg></span>
+      <span class="t"><b>PR Planner</b><span>Purchase requests, budget, price history</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
-  </main>
+  </nav>
 
-  <div class="foot">Atmosphere Core<small id="ver">Garden Daybook</small></div>
+  <div class="foot">Atmosphere Core<small>Garden Daybook</small><small>Design by Bhanuka</small></div>
 </div>
 <script>
 "use strict";
 (function(){
   var $=function(id){return document.getElementById(id)};
-  function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
   var d=new Date();
   $('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-
-  /* Work Hub summary (written by Work Hub each time Today opens) */
-  var w=ls('wh.summary');
-  function iso(x){var m=x.getMonth()+1,dd=x.getDate();return x.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd}
-  if(w){
-    $('wPlan').textContent=w.plan;$('wFu').textContent=w.fu;$('wDesk').textContent=w.desk;
-    $('wFoot').innerHTML=(w.team?'<b>'+w.team+'</b> team point'+(w.team>1?'s':'')+' to tell':'Team briefing clear')+(w.date!==iso(d)?' · as of last open':'');
-    if(w.date===iso(d)){if(w.oxa!=null)$('aOxa').textContent=w.oxa;if(w.osl!=null)$('aOsl').textContent=w.osl}
-  }
-
-  /* PR Planner: OXA budget used */
-  var pr=ls('oxa-osl-pr-planner-v1');
-  if(pr&&pr.budget){
-    var res=pr.resort==='OSL'?'OSL':'OXA',b=parseFloat(pr.budget[res])||0,lines=(pr.lines&&pr.lines[res])||[],p=0;
-    lines.forEach(function(l){var q=parseFloat(l.qty),c=parseFloat(l.price);if(isFinite(q)&&isFinite(c))p+=q*c});
-    var left=b-p,used=b>0?Math.min(1,p/b):0,C=2*Math.PI*48;
-    $('prLeft').textContent=(left<0?'-':'')+Math.round(Math.abs(left)).toLocaleString();
-    var arc=$('prArc');arc.setAttribute('stroke-dasharray',(used*C).toFixed(1)+' '+C.toFixed(1));
-    if(left<0)arc.setAttribute('stroke','#ff6961');else if(used>=.9)arc.setAttribute('stroke','#e3b04f');
-    $('prFoot').textContent=res+' · '+Math.round(used*100)+'% used';
-  }
 
   /* offline status */
   var st=$('status'),ready=false;
