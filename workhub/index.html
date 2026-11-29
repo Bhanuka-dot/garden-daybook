@@ -769,7 +769,7 @@ function docsDue(){const t=todayStr();return its().filter(i=>i.t==='doc').map(i=
 
 /* ---------- shared pieces for Today, Lists, Ongoing, Hub ---------- */
 const plusB=(p,extra)=>'<button class="plus" data-act="capture" data-p="'+esc(p)+'"'+(extra||'')+' aria-label="Add">'+ic.plus2+'</button>';
-/* follow-ups by person: walk-through lists (GM, Mr John…) and R follow-ups (by who, else list) */
+/* follow-ups by person: walk-through lists (one per person) and R follow-ups (by who, else list) */
 function fuKey(i){const k=i.t==='walk'?(i.list===WALK_NEW?'Walk-through':(i.list||'Walk-through')):(i.who||((i.list&&!/^Open follow-ups$/.test(i.list))?i.list:'Follow-ups'));return /^(purchasing|tasks)$/i.test(k)?k+' follow-ups':k}
 function fuOpen(){return its().filter(i=>(i.t==='fu'||i.t==='walk')&&!isDone(i))}
 function fuGroups(arr){const g=new Map();(arr||fuOpen()).sort(sortItems).forEach(i=>{const k=fuKey(i);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});return [...g.entries()].sort((a,b)=>b[1].length-a[1].length)}
