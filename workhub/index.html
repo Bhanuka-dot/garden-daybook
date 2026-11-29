@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Work Hub">
-<meta name="theme-color" id="tc" content="#EEF2F1">
+<meta name="theme-color" id="tc" content="#000000">
+<script>try{if(localStorage.getItem("wh.theme")!=="light")document.documentElement.setAttribute("data-theme","matte")}catch(e){document.documentElement.setAttribute("data-theme","matte")}</script>
 <title>Work Hub</title>
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
@@ -460,6 +461,121 @@ ol.steps{margin:0;padding:4px 16px 14px 36px;font-size:15px;line-height:1.5;colo
 @media (min-width:900px){.hubg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (prefers-reduced-transparency: reduce){.atmo{display:none}}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
+/* ==================================================================
+   PREMIUM MATTE DARK. Change the whole look here: every value is a token.
+   No glass, no blur, no glow. Depth = dark shadows + 1px top highlight.
+   ================================================================== */
+@font-face{font-family:"Poppins";font-weight:400;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:700;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-700-normal.woff2) format("woff2")}
+:root[data-theme="matte"]{
+  /* --- theme tokens --- */
+  --m-bg:linear-gradient(225deg,#000000 0%,#0b0b0d 25%,#25272c 60%,#3d4047 100%);
+  --m-tile:linear-gradient(160deg,#30333a 0%,#212328 100%);
+  --m-tile-solid:#282a30;
+  --m-raised:linear-gradient(160deg,#3a3d44 0%,#272a2f 100%);
+  --m-border:1px solid rgba(255,255,255,.10);
+  --m-shadow:0 14px 28px rgba(0,0,0,.70),0 3px 6px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.5);
+  --m-shadow-sm:0 4px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);
+  --m-r-tile:20px; --m-r-card:24px;
+  --m-lime:#a4e870; --m-on-lime:#1c2a1a;
+  --m-amber:#e3b04f; --m-violet:#b79bf0; --m-oxa:#f0a05a; --m-osl:#6fb2f0;
+  --m-text:#f0f2f4; --m-head:#f2f4f6;
+  --m-text-2:#9a9ea6;   /* spec #7d818a lifted to pass WCAG AA (4.7:1 on tiles) */
+  --m-eyebrow:#989ca4;  /* spec #6c7078 lifted to pass WCAG AA */
+  --m-icon-off:#7d818a; /* inactive nav icons: 3:1 is enough for icons */
+  --m-ring:#5a5f68;
+  --m-nav:linear-gradient(160deg,#33363d 0%,#202226 100%);
+  --m-nav-shadow:0 16px 32px rgba(0,0,0,.8),inset 0 1.5px 0 rgba(255,255,255,.16);
+  --m-nav-on:#0c0c0e;
+  --m-fab-shadow:0 14px 28px rgba(0,0,0,.75),inset 0 1.5px 0 rgba(255,255,255,.35);
+  --m-font:"Poppins","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+
+  /* --- existing app tokens mapped onto the theme --- */
+  --bg:#0b0b0d; --bg-rgb:11,11,13;
+  --ink:var(--m-text); --ink-rgb:240,242,244; --ink-2:var(--m-text-2); --ink-2-rgb:154,158,166; --ink-3:var(--m-eyebrow); --ink-3-rgb:152,156,164;
+  --glass:#212328; --glass-top:#30333a; --glass-hi:#26282d; --solid:#26282d; --seg-on:#3a3d44;
+  --edge:rgba(255,255,255,.10); --spec:rgba(255,255,255,.16); --spec-rgb:255,255,255; --hair:rgba(255,255,255,.08); --line:rgba(255,255,255,.10);
+  --fill:rgba(255,255,255,.06); --scrim:rgba(0,0,0,.62); --bar:#26282d; --tab-on:var(--m-nav-on);
+  --accent:var(--m-lime); --accent-rgb:164,232,112; --accent-soft:rgba(164,232,112,.14); --on-accent:var(--m-on-lime);
+  --oxa:var(--m-oxa); --oxa-rgb:240,160,90; --osl:var(--m-osl); --osl-rgb:111,178,240; --oxa-t:var(--m-oxa); --osl-t:var(--m-osl);
+  --warn-t:var(--m-amber); --dec-t:var(--m-violet);
+  --ok:#7fcf5a; --ok-rgb:127,207,90; --ok-t:#a4e870;
+  --shadow:var(--m-shadow); --float:var(--m-nav-shadow);
+  --display:var(--m-font); --body:var(--m-font);
+  color-scheme:dark;
+}
+[data-theme="matte"] body{background:var(--bg)}
+[data-theme="matte"] body::before{content:"";position:fixed;inset:0;z-index:0;background:var(--m-bg);pointer-events:none}
+[data-theme="matte"] .atmo{display:none}
+[data-theme="matte"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-theme="matte"] .hd h1,[data-theme="matte"] .lt h1,[data-theme="matte"] .card-h h2{color:var(--m-head);letter-spacing:-.02em}
+
+/* tiles and cards */
+[data-theme="matte"] .card,[data-theme="matte"] .st,[data-theme="matte"] .offt,[data-theme="matte"] .hubt,[data-theme="matte"] .ig,
+[data-theme="matte"] .isl,[data-theme="matte"] .chip,[data-theme="matte"] .icon-btn{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow)}
+[data-theme="matte"] .st,[data-theme="matte"] .offt,[data-theme="matte"] .hubt{border-radius:var(--m-r-tile)}
+[data-theme="matte"] .card,[data-theme="matte"] .ig{border-radius:var(--m-r-card)}
+[data-theme="matte"] .icon-btn{border-radius:50%}
+[data-theme="matte"] .st.on,[data-theme="matte"] .hubt.on{background:var(--m-tile);border:1.5px solid var(--m-lime);box-shadow:var(--m-shadow);outline:0}
+[data-theme="matte"] .st span,[data-theme="matte"] .hubt span{color:var(--m-text-2)}
+[data-theme="matte"] .st.on span{color:var(--m-text)}
+[data-theme="matte"] .chip.on,[data-theme="matte"] .isl.on{background:var(--m-nav-on);color:var(--m-lime);border:1px solid rgba(255,255,255,.06)}
+[data-theme="matte"] .chips.in .chip{background:var(--m-raised);box-shadow:var(--m-shadow-sm)}
+
+/* eyebrows and section labels */
+[data-theme="matte"] .hd .wd,[data-theme="matte"] .group-h,[data-theme="matte"] .sect,[data-theme="matte"] label.lb,[data-theme="matte"] .offt h3 span,[data-theme="matte"] .loc,[data-theme="matte"] .notes-lb,[data-theme="matte"] .md h4,[data-theme="matte"] .lab{letter-spacing:1.8px;text-transform:uppercase}
+[data-theme="matte"] .hd .wd,[data-theme="matte"] .group-h span,[data-theme="matte"] .sect,[data-theme="matte"] label.lb{color:var(--m-eyebrow)}
+
+/* small + buttons */
+[data-theme="matte"] .plus{width:34px;height:34px;background:var(--m-raised);color:var(--m-lime);box-shadow:var(--m-shadow-sm);border:0}
+
+/* task rows */
+[data-theme="matte"] .chk{width:26px;height:26px;border:2px solid var(--m-ring)}
+[data-theme="matte"] .done .chk{background:var(--m-lime);border-color:var(--m-lime)}
+[data-theme="matte"] .done .chk svg path{stroke:var(--m-on-lime)}
+[data-theme="matte"] .tx{color:var(--m-text)}
+[data-theme="matte"] .mt,[data-theme="matte"] .nt,[data-theme="matte"] .hint,[data-theme="matte"] .empty{color:var(--m-text-2)}
+[data-theme="matte"] .tag.due{background:rgba(255,255,255,.07);color:var(--m-text-2)}
+[data-theme="matte"] .tag.due.today{background:var(--m-lime);color:var(--m-on-lime)}
+[data-theme="matte"] .tag.due.late{background:rgba(255,105,97,.16);color:#ff9a93}
+[data-theme="matte"] .sw.swiping .sw-fg,[data-theme="matte"] .sw.open .sw-fg{background:var(--m-tile-solid)}
+
+/* buttons, fields, segmented controls */
+[data-theme="matte"] .btn{background:var(--m-raised);box-shadow:var(--m-shadow-sm);color:var(--m-text)}
+[data-theme="matte"] .btn.primary{background:var(--m-lime);color:var(--m-on-lime)}
+[data-theme="matte"] .btn.ghost{background:transparent;box-shadow:none;color:var(--m-lime)}
+[data-theme="matte"] .btn.danger{background:rgba(255,105,97,.14);color:#ff9a93;box-shadow:none}
+[data-theme="matte"] .ac button,[data-theme="matte"] .pfx button,[data-theme="matte"] .capopts button,[data-theme="matte"] .capopts input[type=date]{background:var(--m-raised);border:var(--m-border);box-shadow:var(--m-shadow-sm);color:var(--m-text)}
+[data-theme="matte"] .capopts button.on{background:var(--m-lime);color:var(--m-on-lime);border-color:transparent}
+[data-theme="matte"] .pfx button b{color:var(--m-lime)}
+[data-theme="matte"] .field{background:#1a1b1f;border:var(--m-border);color:var(--m-text);box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+[data-theme="matte"] .field:focus{border-color:var(--m-lime);box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+[data-theme="matte"] .seg{background:#16171a;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}
+[data-theme="matte"] .seg button.on{background:var(--m-raised);color:var(--m-text);box-shadow:var(--m-shadow-sm)}
+[data-theme="matte"] .switch.on{background:var(--m-lime)}
+
+/* bottom nav and main + button */
+[data-theme="matte"] .tabbar{background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
+[data-theme="matte"] .tab-ind{background:var(--m-nav-on);border-radius:26px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+[data-theme="matte"] .tab{color:var(--m-icon-off)}
+[data-theme="matte"] .tab.on{color:var(--m-lime)}
+[data-theme="matte"] .tab .badge{box-shadow:0 2px 4px rgba(0,0,0,.6)}
+[data-theme="matte"] .fab{width:66px;height:66px;background:var(--m-lime);border:0;color:var(--m-on-lime);box-shadow:var(--m-fab-shadow)}
+[data-theme="matte"] .fab svg{width:28px;height:28px}
+
+/* sheets, top bar, toast, laptop rail */
+[data-theme="matte"] .sheet{background:var(--m-tile-solid);border:var(--m-border);box-shadow:0 24px 60px rgba(0,0,0,.85),inset 0 1.5px 0 rgba(255,255,255,.12)}
+[data-theme="matte"] .sh-actions.stick{background:var(--m-tile-solid)}
+[data-theme="matte"] .sh-h .icon-btn{background:var(--m-raised);box-shadow:var(--m-shadow-sm)}
+[data-theme="matte"] .opt{color:var(--m-text);border-top-color:rgba(255,255,255,.07)}
+[data-theme="matte"] .pv{background:rgba(255,255,255,.05)}
+[data-theme="matte"] .topbar,[data-theme="matte"] #capbar{background:#0d0d10;border-bottom:var(--m-border)}
+[data-theme="matte"] .toast{background:#3a3d44;color:var(--m-text);box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+[data-theme="matte"] .toast button{background:var(--m-nav-on);color:var(--m-lime)}
+[data-theme="matte"] .lg-line .d,[data-theme="matte"] .sync.live{box-shadow:none}
+@media (min-width:900px){[data-theme="matte"] .tabbar{border-radius:0;border-width:0 1px 0 0}[data-theme="matte"] .tab.on{background:var(--m-nav-on)}}
 </style>
 </head>
 <body>
@@ -1048,7 +1164,7 @@ function vHub(){
   h+='<div class="sect">Settings and help</div><div class="flow">';
   h+=fold('codes','Capture codes','','<table class="codes"><tbody>'+[['D','Daily work','D OXA Family villas: block 8 done'],['R','Follow-ups','R Thu supplier jetty pots'],['T','Tasks','T OSL find magu for 101'],['W','Walk-through','W Block 10 red plants removed'],['M','Team briefing','M name tags must be worn from Monday'],['B','Purchasing','B hand gloves ×5'],['E','Mails','E To HR: replacement approval Mon'],['C','Documents','C budget sheet 5 Dec'],['N','Information','N Green Globe audit 12 Dec'],['P','Projects / notes','P hydroponic budget sent']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'<br><code>'+esc(r[2])+'</code></td></tr>').join('')+'</tbody></table><div class="empty" style="padding-top:8px">Buttons in Capture: <b>OXA</b>, <b>OSL</b>, <b>★ Important</b> and a date. Typing them also works: OXA/OSL, <b>!</b> for important, dates like today, tmrw, Thu, 21 Nov, in 3 days. On a D line, text before <b>:</b> is the section (Family villas: …), <b>tmrw</b> makes it tomorrow\'s plan.</div>');
   const th=lsGet('wh.theme')||'auto';
-  h+=fold('look','Appearance',{auto:'Automatic',light:'Light',dark:'Dark'}[th]||'','<div class="card-b"><div class="seg" style="margin:0">'+[['auto','Automatic'],['light','Light'],['dark','Dark']].map(([k,l])=>'<button class="'+(th===k?'on':'')+'" data-act="theme" data-t="'+k+'">'+l+'</button>').join('')+'</div></div>');
+  const th2=th==='light'?'light':'matte';h+=fold('look','Appearance',th2==='light'?'Light':'Matte dark','<div class="card-b"><div class="seg" style="margin:0">'+[['matte','Matte dark'],['light','Light']].map(([k,l])=>'<button class="'+(th2===k?'on':'')+'" data-act="theme" data-t="'+k+'">'+l+'</button>').join('')+'</div></div>');
   const modeTx={live:'Saved on this device',cache:'Saved on this device',local:'Saved on this device · works offline',connecting:'Loading…'}[S.mode];
   h+=fold('sync','Sync and backup','<span class="sync '+S.mode+'"></span>','<div class="kv"><span>Status</span><span>'+modeTx+'</span></div><div class="kv"><span>Items</span><span>'+all.length+' items · '+Object.keys(S.logs).length+' log days · '+Object.keys(S.briefs).length+' briefs</span></div><div class="card-f"><button class="btn sm primary" data-act="bexport">Save backup file</button><button class="btn sm" data-act="bimport">Restore from file</button><button class="btn sm" data-act="copy">Copy backup</button><button class="btn sm danger" data-act="purge">Clear done items</button></div><div class="empty" style="padding-top:4px">Data stays on this device only. Save a backup each week. To move data to another device, save the file, AirDrop it, then Restore there. Restore merges: newer edits win.</div>');
   h+=fold('install','Add to Home Screen','','<ol class="steps"><li>Open the link once in Safari while online.</li><li>Tap Share, then <b>Add to Home Screen</b>. On a Mac: Safari › File › <b>Add to Dock</b>.</li><li>Open it from the icon. It now works with no internet.</li></ol>');
@@ -1492,7 +1608,7 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')swEnd(e);else
 let hostTheme=document.documentElement.getAttribute('data-theme');
 let themeLock=false;
 function tcSync(){try{const m=$('#tc');const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(m&&c)m.setAttribute('content',c)}catch(e){}}
-function applyTheme(){const t=lsGet('wh.theme')||'auto';themeLock=true;if(t==='auto'){if(hostTheme)document.documentElement.setAttribute('data-theme',hostTheme);else document.documentElement.removeAttribute('data-theme')}else document.documentElement.setAttribute('data-theme',t);tcSync();setTimeout(()=>themeLock=false,0)}
+function applyTheme(){const t0=lsGet('wh.theme');const t=t0==='light'?'light':'matte';themeLock=true;if(t==='auto'){if(hostTheme)document.documentElement.setAttribute('data-theme',hostTheme);else document.documentElement.removeAttribute('data-theme')}else document.documentElement.setAttribute('data-theme',t);tcSync();setTimeout(()=>themeLock=false,0)}
 new MutationObserver(()=>{if(themeLock)return;const cur=document.documentElement.getAttribute('data-theme');const t=lsGet('wh.theme')||'auto';if(t==='auto'){hostTheme=cur;tcSync();return}hostTheme=cur;if(cur!==t)applyTheme()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',tcSync)}catch(e){}
 

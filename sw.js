@@ -1,5 +1,5 @@
 /* Offline cache for Garden Daybook. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v4';
+const VERSION = 'daybook-v5';
 const FILES = [
   './',
   './index.html',
@@ -13,6 +13,10 @@ const FILES = [
   './attendance/index.html',
   './attendance/logic.js',
   './vendor/exceljs.min.js',
+  './vendor/fonts/poppins-latin-400-normal.woff2',
+  './vendor/fonts/poppins-latin-500-normal.woff2',
+  './vendor/fonts/poppins-latin-600-normal.woff2',
+  './vendor/fonts/poppins-latin-700-normal.woff2',
   './pr/',
   './pr/index.html'
 ];
