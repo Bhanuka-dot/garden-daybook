@@ -1,5 +1,5 @@
 /* Offline cache for Garden Daybook. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v3';
+const VERSION = 'daybook-v4';
 const FILES = [
   './',
   './index.html',
@@ -13,8 +13,8 @@ const FILES = [
   './attendance/index.html',
   './attendance/logic.js',
   './vendor/exceljs.min.js',
-  './fieldkit/',
-  './fieldkit/index.html'
+  './pr/',
+  './pr/index.html'
 ];
 
 self.addEventListener('install', e => {

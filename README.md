@@ -4,9 +4,9 @@ Three apps that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data
 
 | App | Path | What it does |
 |---|---|---|
-| Work Hub | `workhub/` | Smart capture (D R T W M B P O X codes), Today, Lists, Walk-through, Log, Hub |
+| Work Hub | `workhub/` | Smart capture (D R T W M B E C N P codes), Today work plan, follow-ups by person, Ongoing, Log, Hub |
 | G&L Attendance | `attendance/` | Daily marks, month grid, people / leave / Friday rota, Excel export |
-| Field Kit | `fieldkit/` | Spray mix, area & plants, irrigation run time, fertiliser |
+| PR Planner | `pr/` | Purchase requests per resort, budget left, price history, PR text and sheet lines |
 
 ## Publish (one time)
 GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* → pick the branch with these files, folder `/ (root)` → Save.
