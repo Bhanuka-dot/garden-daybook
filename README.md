@@ -1,6 +1,6 @@
 # Garden Daybook: offline edition
 
-Three apps that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
+Three apps, one Atmosphere Core look (theme/matte.css), that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
 
 | App | Path | What it does |
 |---|---|---|

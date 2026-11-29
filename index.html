@@ -1,147 +1,175 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="matte">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Daybook">
-<meta name="theme-color" content="#EEF2F1">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="theme/matte.css">
 <title>Garden Daybook</title>
 <style>
-/* Launcher for the offline apps. Safari 15 safe (no color-mix). */
-:root{
-  --bg:#EEF2F1; --ink:#0B0F0E; --ink-2:#3C4644; --ink-3:#5E6966;
-  --card:rgba(255,255,255,.70); --card-top:rgba(255,255,255,.92); --edge:rgba(12,26,23,.12); --hair:rgba(12,26,23,.10);
-  --fill:rgba(104,118,115,.13); --spec:rgba(255,255,255,.95);
-  --accent:#00796B; --accent-soft:rgba(0,121,107,.12);
-  --ok:#177A37; --okdot:#34C759; --warn:#9A5B00; --warndot:#FF9500;
-  --t1:#00796B; --t2:#2A73EC; --t3:#E4602D;
-  --orb1:#A8E6D6; --orb2:#C9E8B2; --orb3:#B4D2FF;
-  --shadow:0 6px 20px rgba(10,46,38,.07),0 1px 2px rgba(10,46,38,.05);
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#050809; --ink:#FFFFFF; --ink-2:#C9D1CF; --ink-3:#98A3A0;
-    --card:rgba(255,255,255,.075); --card-top:rgba(255,255,255,.14); --edge:rgba(255,255,255,.17); --hair:rgba(255,255,255,.12);
-    --fill:rgba(255,255,255,.10); --spec:rgba(255,255,255,.26);
-    --accent:#4FE3C1; --accent-soft:rgba(79,227,193,.15);
-    --ok:#4ADE80; --okdot:#30D158; --warn:#FFB340; --warndot:#FF9F0A;
-    --t1:#4FE3C1; --t2:#6AA8FF; --t3:#FF9466;
-    --orb1:#0E6453; --orb2:#1E4F27; --orb3:#15376E;
-    --shadow:0 10px 30px rgba(0,0,0,.34),0 1px 2px rgba(0,0,0,.3);
-    color-scheme:dark;
-  }
-}
+/* Front page. Theme values come from theme/matte.css; only layout lives here.
+   Cards follow a soft dashboard style: raised discs, a ring chart, flowing shapes behind. */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-.atmo{position:fixed;top:-25%;left:-25%;right:-25%;bottom:-25%;z-index:0;pointer-events:none;-webkit-filter:blur(70px);filter:blur(70px);opacity:.55}
-.atmo i{position:absolute;border-radius:50%;display:block}
-.atmo i:nth-child(1){width:62vmax;height:62vmax;left:-6%;top:-12%;background:var(--orb1)}
-.atmo i:nth-child(2){width:48vmax;height:48vmax;right:-4%;top:30%;background:var(--orb2)}
-.atmo i:nth-child(3){width:52vmax;height:52vmax;left:10%;bottom:-14%;background:var(--orb3);opacity:.7}
-#app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
-.hd{margin:8px 4px 18px}
-.hd .d{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2)}
-.hd h1{font-size:34px;line-height:1.08;letter-spacing:-.022em;margin:2px 0 0}
-.status{display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;color:var(--ink-2)}
-.status i{width:9px;height:9px;border-radius:50%;background:var(--warndot);display:block}
-.status.ok i{background:var(--okdot)}
-.glass{background:linear-gradient(180deg,var(--card-top),var(--card) 50%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--spec),var(--shadow)}
-.tiles{display:grid;gap:12px}
-.tile{display:flex;align-items:center;gap:16px;padding:16px;border-radius:26px;text-decoration:none;color:var(--ink);min-height:96px;transition:transform .2s}
-.tile:active{transform:scale(.97)}
-.tile .ic{flex:none;width:58px;height:58px;border-radius:17px;display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.tile .ic svg{width:30px;height:30px}
-.tile .t{flex:1;min-width:0}
-.tile b{display:block;font-size:19px;letter-spacing:-.01em}
-.tile span{display:block;font-size:14px;color:var(--ink-2);margin-top:3px;line-height:1.35}
-.tile .chev{flex:none;width:18px;height:18px;color:var(--ink-3)}
-.sect{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-3);margin:26px 16px 8px}
-.box{border-radius:22px;padding:4px 16px}
-.box ol,.box ul{margin:10px 0 12px;padding-left:20px;font-size:15px;line-height:1.5;color:var(--ink-2)}
-.box li{margin:4px 0}
-.box b{color:var(--ink)}
-.box p{font-size:15px;line-height:1.45;color:var(--ink-2);margin:12px 0}
-.warn{border-radius:16px;background:rgba(255,149,0,.14);color:var(--warn);padding:12px 14px;font-size:14.5px;line-height:1.45;margin:12px 0}
-.foot{text-align:center;font-size:12.5px;color:var(--ink-3);margin-top:22px}
-@media (min-width:720px){.tiles{grid-template-columns:1fr 1fr 1fr}.tile{flex-direction:column;align-items:flex-start;min-height:190px}.tile .chev{display:none}}
-/* Reduce Transparency (Settings › Accessibility) and browsers without blur: solid materials */
-@media (prefers-reduced-transparency: reduce){.atmo{display:none}}
-@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
+html,body{margin:0;min-height:100%;background:#0b0b0d;color:var(--m-text);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:0;background:var(--m-bg);pointer-events:none}
+.flow{position:fixed;inset:0;z-index:0;pointer-events:none;width:100%;height:100%}
+#app{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 16px calc(env(safe-area-inset-bottom) + 34px)}
+
+/* header */
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:6px 4px 22px}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--m-eyebrow)}
+h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:4px 0 0;color:var(--m-head)}
+.pill{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:18px;background:var(--m-raised);border:var(--m-border);box-shadow:var(--m-shadow-sm);font-size:12.5px;font-weight:600;color:var(--m-text-2);margin-top:4px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--m-amber)}
+.pill.ok i{background:var(--m-lime)}
+
+/* cards */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{position:relative;display:block;text-decoration:none;color:inherit;background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-card);padding:16px 16px 14px;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.card:active{transform:scale(.975)}
+.card.wide{grid-column:1 / -1}
+.card:not(.wide){display:flex;flex-direction:column}
+.card:not(.wide) .cf{margin-top:auto}
+.card:not(.wide) .ch .t{letter-spacing:1px;white-space:nowrap}
+.card:not(.wide) .dots{display:none}
+.card:not(.wide) .discs,.card:not(.wide) .ring{margin-bottom:14px}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.ch .t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--m-text)}
+.ch .t i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--m-lime))}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--m-disc);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.dots i:nth-child(1){background:var(--m-amber)}
+.discs{display:flex;justify-content:space-around;gap:10px}
+.d{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.disc{width:78px;height:78px;border-radius:50%;background:var(--m-disc);box-shadow:var(--m-disc-shadow);display:grid;place-items:center}
+.disc b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:var(--c,var(--m-text));line-height:1}
+.disc.sm{width:64px;height:64px}
+.disc.sm b{font-size:21px}
+.d span{font-size:12px;font-weight:500;color:var(--m-text-2);text-align:center;line-height:1.25}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--m-text-2)}
+.cf b{color:var(--m-text);font-weight:600}
+.cf svg{width:16px;height:16px;flex:none;color:var(--m-icon-off)}
+.ring{position:relative;width:112px;height:112px;margin:0 auto}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:18px;border-radius:50%;background:var(--m-disc);box-shadow:var(--m-disc-shadow);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .in b{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.ring .in span{font-size:10.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--m-text-2)}
+.foot{text-align:center;margin-top:30px;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--m-eyebrow)}
+.foot small{display:block;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:none;color:var(--m-icon-off)}
+@media (max-width:360px){.disc{width:66px;height:66px}.disc.sm{width:56px;height:56px}}
+@media (min-width:720px){.grid{grid-template-columns:1fr 1fr 1fr}.card.wide{grid-column:1 / -1}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
-<div class="atmo" aria-hidden="true"><i></i><i></i><i></i></div>
+<!-- flowing background shapes: matte, no glow -->
+<svg class="flow" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c2e34"/><stop offset="1" stop-color="#17181b"/></linearGradient>
+    <linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d44"/><stop offset="1" stop-color="#1d1e22"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e3b04f" stop-opacity=".22"/><stop offset="1" stop-color="#e3b04f" stop-opacity=".06"/></linearGradient>
+  </defs>
+  <path d="M-40 210 C 70 140, 160 300, 260 230 S 430 120, 460 190 L 460 -20 L -40 -20 Z" fill="url(#g1)" opacity=".55"/>
+  <path d="M-30 520 C 60 430, 170 560, 250 500 S 380 380, 450 450 L 450 640 C 330 600, 230 700, 120 660 S -20 620, -30 660 Z" fill="url(#g2)" opacity=".5"/>
+  <path d="M230 700 C 300 640, 420 680, 440 760 L 440 900 L 180 900 C 150 820, 180 740, 230 700 Z" fill="url(#g3)"/>
+  <circle cx="352" cy="318" r="120" fill="url(#g3)" opacity=".6"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity=".045" stroke-width="1">
+    <path d="M-20 760 C 80 700, 160 800, 260 740 S 400 680, 440 720"/>
+    <path d="M-20 776 C 80 716, 160 816, 260 756 S 400 696, 440 736"/>
+    <path d="M-20 792 C 80 732, 160 832, 260 772 S 400 712, 440 752"/>
+    <path d="M-20 808 C 80 748, 160 848, 260 788 S 400 728, 440 768"/>
+    <path d="M-20 824 C 80 764, 160 864, 260 804 S 400 744, 440 784"/>
+    <path d="M-20 360 C 60 320, 140 400, 230 350 S 380 300, 440 330"/>
+    <path d="M-20 376 C 60 336, 140 416, 230 366 S 380 316, 440 346"/>
+    <path d="M-20 392 C 60 352, 140 432, 230 382 S 380 332, 440 362"/>
+  </g>
+  <g fill="none" stroke="#a4e870" stroke-opacity=".10" stroke-width="1.2">
+    <path d="M-20 600 C 90 540, 180 640, 280 580 S 410 520, 440 560"/>
+  </g>
+</svg>
+
 <div id="app">
   <header class="hd">
-    <div class="d" id="today"></div>
-    <h1>Garden Daybook</h1>
-    <div class="status" id="status"><i></i><span>Checking…</span></div>
+    <div>
+      <div class="eyebrow" id="today"></div>
+      <h1>Garden Daybook</h1>
+    </div>
+    <div class="pill" id="status"><i></i><span>Checking…</span></div>
   </header>
 
-  <nav class="tiles" aria-label="Apps">
-    <a class="tile glass" href="workhub/" style="--c:var(--t1)">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></span>
-      <span class="t"><b>Work Hub</b><span>Capture, follow-ups, walk-throughs, daily log</span></span>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+  <main class="grid">
+    <a class="card wide" href="workhub/" style="--c:var(--m-lime)" aria-label="Open Work Hub">
+      <div class="ch"><span class="t"><i></i>Work Hub</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      <div class="discs">
+        <div class="d"><div class="disc" style="--c:var(--m-lime)"><b id="wPlan">–</b></div><span>Work plan</span></div>
+        <div class="d"><div class="disc" style="--c:var(--m-amber)"><b id="wFu">–</b></div><span>Follow-ups</span></div>
+        <div class="d"><div class="disc" style="--c:var(--m-violet)"><b id="wDesk">–</b></div><span>Docs · mails</span></div>
+      </div>
+      <div class="cf"><span id="wFoot">Capture, plan, follow-ups, ongoing work</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></div>
     </a>
-    <a class="tile glass" href="attendance/" style="--c:var(--t2)">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/></svg></span>
-      <span class="t"><b>G&amp;L Attendance</b><span>Daily marks, month grid, leave, Excel export</span></span>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
-    </a>
-    <a class="tile glass" href="pr/" style="--c:var(--t3)">
-      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/></svg></span>
-      <span class="t"><b>PR Planner</b><span>Purchase requests, budget, price history</span></span>
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
-    </a>
-  </nav>
 
-  <div class="sect">Install once, then use offline</div>
-  <div class="box glass">
-    <ol>
-      <li><b>iPhone (incl. iPhone 7):</b> open this page in <b>Safari</b> → Share → <b>Add to Home Screen</b>.</li>
-      <li><b>Mac:</b> Safari → File → <b>Add to Dock</b> (or Chrome → Install).</li>
-      <li>Open from the new icon. Airplane Mode is fine after the first open.</li>
-    </ol>
-    <div class="warn"><b>Add only this Daybook icon</b>, then open the apps from here. On iPhone every Home Screen icon keeps its own separate data, so a second icon would start empty.</div>
-  </div>
+    <a class="card" href="attendance/" style="--c:var(--m-osl)" aria-label="Open G&amp;L Attendance">
+      <div class="ch"><span class="t"><i></i>Attendance</span><span class="dots" aria-hidden="true"><i></i><i></i></span></div>
+      <div class="discs">
+        <div class="d"><div class="disc sm" style="--c:var(--m-oxa)"><b id="aOxa">–</b></div><span>OXA off</span></div>
+        <div class="d"><div class="disc sm" style="--c:var(--m-osl)"><b id="aOsl">–</b></div><span>OSL off</span></div>
+      </div>
+      <div class="cf"><span>Today</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></div>
+    </a>
 
-  <div class="sect">Your data</div>
-  <div class="box glass">
-    <ul>
-      <li>Everything stays <b>on this device</b>. Nothing is sent anywhere.</li>
-      <li>Work Hub: Hub → Sync and backup → <b>Save backup file</b>.</li>
-      <li>Attendance: Export → <b>Save backup file</b>.</li>
-      <li>PR Planner: Copy → <b>Save backup file</b>.</li>
-      <li>Move to another device: save the file → AirDrop → <b>Restore</b> there.</li>
-    </ul>
-  </div>
-  <div class="foot" id="ver">Garden Daybook · offline edition</div>
+    <a class="card" href="pr/" style="--c:var(--m-amber)" aria-label="Open PR Planner">
+      <div class="ch"><span class="t"><i></i>PR Planner</span><span class="dots" aria-hidden="true"><i></i><i></i></span></div>
+      <div class="ring">
+        <svg viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="48" fill="none" stroke="#16171a" stroke-width="11"/><circle id="prArc" cx="56" cy="56" r="48" fill="none" stroke="#a4e870" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 302"/></svg>
+        <div class="in"><span>Left</span><b id="prLeft">–</b></div>
+      </div>
+      <div class="cf"><span id="prFoot">OXA budget</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></div>
+    </a>
+  </main>
+
+  <div class="foot">Atmosphere Core<small id="ver">Garden Daybook</small></div>
 </div>
 <script>
 "use strict";
 (function(){
-  var d = new Date();
-  document.getElementById("today").textContent = d.toLocaleDateString(undefined, {weekday:"long", day:"numeric", month:"long"});
-  var st = document.getElementById("status");
-  function upd(ready){
-    var on = navigator.onLine;
-    st.className = "status" + (ready ? " ok" : "");
-    st.lastChild.textContent = ready ? (on ? "Ready offline · online now" : "Offline · all apps work") : (("serviceWorker" in navigator) ? "Saving for offline use…" : "Offline needs Safari 11.1 or later");
+  var $=function(id){return document.getElementById(id)};
+  function ls(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+  var d=new Date();
+  $('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+
+  /* Work Hub summary (written by Work Hub each time Today opens) */
+  var w=ls('wh.summary');
+  function iso(x){var m=x.getMonth()+1,dd=x.getDate();return x.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd}
+  if(w){
+    $('wPlan').textContent=w.plan;$('wFu').textContent=w.fu;$('wDesk').textContent=w.desk;
+    $('wFoot').innerHTML=(w.team?'<b>'+w.team+'</b> team point'+(w.team>1?'s':'')+' to tell':'Team briefing clear')+(w.date!==iso(d)?' · as of last open':'');
+    if(w.date===iso(d)){if(w.oxa!=null)$('aOxa').textContent=w.oxa;if(w.osl!=null)$('aOsl').textContent=w.osl}
   }
-  var ready = false; upd(false);
-  if("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js").then(function(){ return navigator.serviceWorker.ready; }).then(function(){ ready = true; upd(true); }).catch(function(){ upd(false); });
+
+  /* PR Planner: OXA budget used */
+  var pr=ls('oxa-osl-pr-planner-v1');
+  if(pr&&pr.budget){
+    var res=pr.resort==='OSL'?'OSL':'OXA',b=parseFloat(pr.budget[res])||0,lines=(pr.lines&&pr.lines[res])||[],p=0;
+    lines.forEach(function(l){var q=parseFloat(l.qty),c=parseFloat(l.price);if(isFinite(q)&&isFinite(c))p+=q*c});
+    var left=b-p,used=b>0?Math.min(1,p/b):0,C=2*Math.PI*48;
+    $('prLeft').textContent=(left<0?'-':'')+Math.round(Math.abs(left)).toLocaleString();
+    var arc=$('prArc');arc.setAttribute('stroke-dasharray',(used*C).toFixed(1)+' '+C.toFixed(1));
+    if(left<0)arc.setAttribute('stroke','#ff6961');else if(used>=.9)arc.setAttribute('stroke','#e3b04f');
+    $('prFoot').textContent=res+' · '+Math.round(used*100)+'% used';
   }
-  window.addEventListener("online", function(){ upd(ready); });
-  window.addEventListener("offline", function(){ upd(ready); });
+
+  /* offline status */
+  var st=$('status'),ready=false;
+  function upd(){st.className='pill'+(ready?' ok':'');st.lastChild.textContent=ready?(navigator.onLine?'Ready offline':'Offline'):'Saving offline…'}
+  upd();
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){ready=true;upd()}).catch(upd)}
+  addEventListener('online',upd);addEventListener('offline',upd);
 })();
 </script>
 </body>

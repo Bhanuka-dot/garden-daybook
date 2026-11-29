@@ -10,6 +10,7 @@
 <meta name="theme-color" id="tc" content="#000000">
 <script>try{if(localStorage.getItem("wh.theme")!=="light")document.documentElement.setAttribute("data-theme","matte")}catch(e){document.documentElement.setAttribute("data-theme","matte")}</script>
 <title>Work Hub</title>
+<link rel="stylesheet" href="../theme/matte.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <style>
@@ -462,36 +463,10 @@ ol.steps{margin:0;padding:4px 16px 14px 36px;font-size:15px;line-height:1.5;colo
 @media (prefers-reduced-transparency: reduce){.atmo{display:none}}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
 /* ==================================================================
-   PREMIUM MATTE DARK. Change the whole look here: every value is a token.
+   PREMIUM MATTE DARK for Work Hub. Theme values live in ../theme/matte.css (one place for all apps).
    No glass, no blur, no glow. Depth = dark shadows + 1px top highlight.
    ================================================================== */
-@font-face{font-family:"Poppins";font-weight:400;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:500;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:600;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:700;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-700-normal.woff2) format("woff2")}
 :root[data-theme="matte"]{
-  /* --- theme tokens --- */
-  --m-bg:linear-gradient(225deg,#000000 0%,#0b0b0d 25%,#25272c 60%,#3d4047 100%);
-  --m-tile:linear-gradient(160deg,#30333a 0%,#212328 100%);
-  --m-tile-solid:#282a30;
-  --m-raised:linear-gradient(160deg,#3a3d44 0%,#272a2f 100%);
-  --m-border:1px solid rgba(255,255,255,.10);
-  --m-shadow:0 14px 28px rgba(0,0,0,.70),0 3px 6px rgba(0,0,0,.55),inset 0 1.5px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(0,0,0,.5);
-  --m-shadow-sm:0 4px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16);
-  --m-r-tile:20px; --m-r-card:24px;
-  --m-lime:#a4e870; --m-on-lime:#1c2a1a;
-  --m-amber:#e3b04f; --m-violet:#b79bf0; --m-oxa:#f0a05a; --m-osl:#6fb2f0;
-  --m-text:#f0f2f4; --m-head:#f2f4f6;
-  --m-text-2:#9a9ea6;   /* spec #7d818a lifted to pass WCAG AA (4.7:1 on tiles) */
-  --m-eyebrow:#989ca4;  /* spec #6c7078 lifted to pass WCAG AA */
-  --m-icon-off:#7d818a; /* inactive nav icons: 3:1 is enough for icons */
-  --m-ring:#5a5f68;
-  --m-nav:linear-gradient(160deg,#33363d 0%,#202226 100%);
-  --m-nav-shadow:0 16px 32px rgba(0,0,0,.8),inset 0 1.5px 0 rgba(255,255,255,.16);
-  --m-nav-on:#0c0c0e;
-  --m-fab-shadow:0 14px 28px rgba(0,0,0,.75),inset 0 1.5px 0 rgba(255,255,255,.35);
-  --m-font:"Poppins","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
-
   /* --- existing app tokens mapped onto the theme --- */
   --bg:#0b0b0d; --bg-rgb:11,11,13;
   --ink:var(--m-text); --ink-rgb:240,242,244; --ink-2:var(--m-text-2); --ink-2-rgb:154,158,166; --ink-3:var(--m-eyebrow); --ink-3-rgb:152,156,164;
@@ -950,6 +925,7 @@ function vToday(){
   const tile=(k,n,label,c)=>'<button class="st'+(n?'':' zero')+(tt===k?' on':'')+'" style="--c:var('+c+');--c-rgb:var('+c+'-rgb)" data-act="tt" data-k="'+k+'" aria-pressed="'+(tt===k)+'"><b>'+n+'</b><span>'+label+'</span></button>';
   h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Work plan','--accent')+tile('fu',FU.length,'Follow-ups','--warn-t')+tile('desk',D.n,'Docs · mails · info','--dec-t')+'</div>';
   const away=attAway(t);
+  try{const oc=p=>away?away.filter(x=>x.p.prop===p||x.p.prop==='Both').length:null;localStorage.setItem('wh.summary',JSON.stringify({date:t,plan:P.n,fu:FU.length,desk:D.n,team:teamPoints().filter(x=>!x.done).length,oxa:oc('OXA'),osl:oc('OSL')}))}catch(e){}
   h+='<div class="offg">'+offTile('OXA',away)+offTile('OSL',away)+'</div>';
 
   /* team briefing: only M lines */

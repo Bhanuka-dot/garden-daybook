@@ -9,6 +9,8 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <title>G&amp;L Attendance</title>
+<link rel="stylesheet" href="../theme/matte.css">
+<script>try{if(localStorage.getItem("wh.theme")!=="light")document.documentElement.setAttribute("data-theme","matte")}catch(e){document.documentElement.setAttribute("data-theme","matte")}</script>
 <style>
 /* Plan: iOS system look. A soft colour wash sits behind translucent materials; content lives in
    inset grouped lists; a floating glass tab bar carries navigation. Type follows the iOS text styles
@@ -262,6 +264,57 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 /* Reduce Transparency (Settings › Accessibility) and browsers without blur: solid materials */
 @media (prefers-reduced-transparency: reduce){.atmo{display:none}}
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
+
+/* ---- Atmosphere Core matte: shared values come from ../theme/matte.css ---- */
+[data-theme="matte"] body{background:#0b0b0d}
+[data-theme="matte"] body::before{content:"";position:fixed;inset:0;z-index:0;background:var(--m-bg);pointer-events:none}
+[data-theme="matte"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+[data-theme="matte"] .atmo{display:none}
+
+:root[data-theme="matte"]{
+  --bg:#0b0b0d; --amb1:transparent; --amb2:transparent; --amb3:transparent;
+  --mat:#26282d; --mat-thick:var(--m-tile-solid); --mat-solid:#24262b;
+  --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.10); --sep:rgba(255,255,255,.08);
+  --label:var(--m-text); --label2:var(--m-text-2); --label3:var(--m-icon-off);
+  --fill:rgba(255,255,255,.06); --fill2:rgba(255,255,255,.10); --thumb:#3a3d44;
+  --shadow:var(--m-shadow);
+  --blue:var(--m-lime); --blue-ink:var(--m-lime); --tint:var(--m-lime); --tint-ink:var(--m-lime);
+  --green:var(--m-green); --green-ink:var(--m-green);
+  --indigo:var(--m-violet); --indigo-ink:var(--m-violet);
+  --orange:var(--m-amber); --orange-ink:var(--m-amber);
+  --red:#ff6961; --red-ink:var(--m-red);
+  --gray:#8e9299; --gray-ink:var(--m-text-2);
+  --font:var(--m-font);
+  color-scheme:dark;
+}
+:root[data-theme="matte"],[data-theme="matte"] body,[data-theme="matte"] button,[data-theme="matte"] input,[data-theme="matte"] select{font-family:var(--m-font)}
+[data-theme="matte"] #app{background:transparent;z-index:1}
+[data-theme="matte"] h1,[data-theme="matte"] .sheet h2{color:var(--m-head);letter-spacing:-.02em}
+[data-theme="matte"] .list,[data-theme="matte"] .stat,[data-theme="matte"] .gridwrap,[data-theme="matte"] .xcard,[data-theme="matte"] .sumcard,[data-theme="matte"] .banner,[data-theme="matte"] .fbar{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow)}
+[data-theme="matte"] .list,[data-theme="matte"] .gridwrap,[data-theme="matte"] .sumcard{border-radius:var(--m-r-card)}
+[data-theme="matte"] .xcard{border-radius:var(--m-r-card)}
+[data-theme="matte"] .stat{border-radius:var(--m-r-tile)}
+[data-theme="matte"] .stat[aria-pressed="true"]{background:var(--m-tile);box-shadow:var(--m-shadow);border:1.5px solid var(--m-lime)}
+[data-theme="matte"] .navbtn,[data-theme="matte"] .pilllink,[data-theme="matte"] .cta.ghost,[data-theme="matte"] .cta.done,[data-theme="matte"] .cta.danger{background:var(--m-raised);border:var(--m-border);box-shadow:var(--m-shadow-sm)}
+[data-theme="matte"] .navbtn,[data-theme="matte"] .pilllink{color:var(--m-lime)}
+[data-theme="matte"] .cta{background:var(--m-lime);color:var(--m-on-lime);box-shadow:var(--m-fab-shadow)}
+[data-theme="matte"] .cta.ghost{color:var(--m-lime)} [data-theme="matte"] .cta.done{color:var(--m-green)} [data-theme="matte"] .cta.danger{color:var(--m-red)}
+[data-theme="matte"] .seg{background:var(--m-well);box-shadow:var(--m-well-shadow)}
+[data-theme="matte"] .seg button[aria-pressed="true"]{background:var(--m-raised);box-shadow:var(--m-shadow-sm);color:var(--m-text)}
+[data-theme="matte"] nav{background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
+[data-theme="matte"] nav button{color:var(--m-icon-off)}
+[data-theme="matte"] nav button[aria-current="page"]{background:var(--m-nav-on);color:var(--m-lime);border-radius:26px}
+[data-theme="matte"] .grid thead th,[data-theme="matte"] .grid .nm{background:#24262b}
+[data-theme="matte"] .grid th.today b{background:var(--m-lime);color:var(--m-on-lime)}
+[data-theme="matte"] .grid td.tdy{background:rgba(164,232,112,.07)}
+[data-theme="matte"] .xgo{background:var(--m-lime);color:var(--m-on-lime);box-shadow:var(--m-shadow-sm)}
+[data-theme="matte"] .avatar{background:var(--m-disc);box-shadow:var(--m-shadow-sm)}
+[data-theme="matte"] .sec,[data-theme="matte"] .stat span,[data-theme="matte"] .sumgrid span{letter-spacing:1.6px;text-transform:uppercase;color:var(--m-eyebrow)}
+[data-theme="matte"] .sheet{background:var(--m-tile-solid);box-shadow:var(--m-sheet-shadow);border:var(--m-border)}
+[data-theme="matte"] .form{background:var(--m-input);box-shadow:var(--m-well-shadow)}
+[data-theme="matte"] .codes button{box-shadow:var(--m-shadow-sm)}
+[data-theme="matte"] .toast{background:#3a3d44;box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+[data-theme="matte"] .grid td.flash i,[data-theme="matte"] .st.flash{animation:none}
 </style>
 </head>
 <body>
