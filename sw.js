@@ -1,5 +1,5 @@
 /* Offline cache for Garden Daybook. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v7';
+const VERSION = 'daybook-v8';
 const FILES = [
   './',
   './index.html',
@@ -19,7 +19,8 @@ const FILES = [
   './vendor/fonts/poppins-latin-600-normal.woff2',
   './vendor/fonts/poppins-latin-700-normal.woff2',
   './pr/',
-  './pr/index.html'
+  './pr/index.html',
+  './pr/spend.js'
 ];
 
 self.addEventListener('install', e => {

@@ -171,7 +171,7 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
 
 /* floating tab pill + round add button */
 .tabbar{position:fixed;z-index:30;left:max(12px,calc(50% - 268px));right:max(84px,calc(50% - 268px + 72px));bottom:calc(env(safe-area-inset-bottom) + 12px);height:62px;border-radius:31px;display:flex;align-items:center;padding:0 4px;background:var(--bar);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--edge);box-shadow:inset 0 1px 0 var(--spec),var(--float)}
-.tab-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/3);border-radius:27px;background:var(--tab-on);box-shadow:inset 0 0 0 1px var(--hair);transform:translateX(calc(var(--i,0)*100%));transition:transform .5s var(--spring);pointer-events:none}
+.tab-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px)/4);border-radius:27px;background:var(--tab-on);box-shadow:inset 0 0 0 1px var(--hair);transform:translateX(calc(var(--i,0)*100%));transition:transform .5s var(--spring);pointer-events:none}
 .tab{position:relative;z-index:1;flex:1 1 0;min-width:0;height:54px;border:0;background:none;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink-2);font:600 11px var(--body)}
 .tab svg{width:24px;height:24px}
 .tab[aria-pressed="true"]{color:var(--accent)}
@@ -240,6 +240,52 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
 [data-theme="matte"] .topbar{background:#0d0d10;border-bottom:var(--m-border)}
 [data-theme="matte"] .toast{background:#3a3d44;color:var(--m-text);border:var(--m-border);box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
 [data-theme="matte"] .ln.flash{animation:none}
+
+/* ---- Spend tab ---- */
+.sp-top{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.sp-k span{display:block;font:600 11.5px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-3)}
+.sp-k b{display:block;font:700 20px var(--display);letter-spacing:-.01em;margin-top:3px;color:var(--ink)}
+.sp-k.wide{grid-column:1 / -1;padding-top:10px;border-top:1px solid var(--hair)}
+.sp-k.wide b{font-size:26px}
+.pos{color:var(--accent)!important}.neg{color:#ff8a82!important}
+.sp-chart{width:100%;height:auto;display:block}
+.sp-chart [data-sp]{cursor:pointer}
+.sp-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2);margin:0 2px 8px}
+.sp-legend span{display:inline-flex;align-items:center;gap:6px}
+.sp-legend i{width:10px;height:10px;border-radius:3px;display:block}
+.sp-legend i.dash{height:0;width:14px;border-top:2px dashed var(--ink-2);border-radius:0}
+.sp-tablecard{padding:6px 4px 10px}
+.sp-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13.5px}
+.sp-table th{font:600 10.5px var(--body);letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);text-align:right;padding:8px 6px}
+.sp-table th:first-child,.sp-table td:first-child{text-align:left;padding-left:10px}
+.sp-table td{text-align:right;padding:0 6px;height:44px;border-top:1px solid var(--hair);color:var(--ink)}
+.sp-table tr{cursor:pointer}
+.sp-table tr.sel td{background:rgba(164,232,112,.08)}
+.sp-table tr.sel td:first-child{color:var(--accent);font-weight:700}
+.sp-row{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:8px 2px 4px;color:var(--ink)}
+.sp-row span{min-width:0;overflow-wrap:anywhere}
+.sp-bar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:0 2px 4px}
+.sp-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.sp-sub{font:600 11.5px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-3);margin:14px 2px 4px}
+.sp-lab{display:block;font:600 11.5px var(--body);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-3);margin:2px 2px 6px}
+.sp-in{width:100%;min-height:48px;padding:0 14px;font-size:16px}
+.sp-raised{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--hair)}
+.sp-raised div{flex:1;min-width:0}
+.sp-raised div b{display:block;font-size:15px}
+.sp-raised div span{font-size:12.5px;color:var(--ink-2)}
+.sp-raised>b{font-variant-numeric:tabular-nums}
+.sp-x{flex:none;min-width:44px;height:44px;border:0;border-radius:22px;background:var(--fill);color:var(--ink-2);font:600 14px var(--body);padding:0 10px}
+.sp-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin-top:10px;font-size:15px}
+.sp-switch input{width:26px;height:26px;accent-color:#a4e870}
+.sp-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:flex;align-items:flex-end;justify-content:center}
+.sp-sheet{width:100%;max-width:560px;max-height:88vh;overflow:auto;background:#282a30;border:1px solid rgba(255,255,255,.10);border-radius:28px 28px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -20px 50px rgba(0,0,0,.8),inset 0 1.5px 0 rgba(255,255,255,.12)}
+.sp-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sp-sh b{font:700 20px var(--display)}
+.sp-mrow{display:flex;align-items:center;gap:12px;margin:8px 0}
+.sp-mrow span{flex:none;width:96px;font-weight:600}
+.sp-mrow span i{font-style:normal;font-size:11px;color:var(--accent)}
+.sp-all{display:flex;gap:8px;margin-bottom:6px}
+.sp-all .btn{width:auto}
 </style>
 </head>
 <body>
@@ -276,6 +322,8 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
     <ul class="ig" id="lines"></ul>
   </section>
 
+  <section id="vSpend" hidden></section>
+
   <section id="vCopy" hidden>
     <div class="sect" style="margin-top:16px">Copy out</div>
     <div class="card">
@@ -307,6 +355,7 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
   <button class="tab" id="tabAdd" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Add</span></button>
   <button class="tab" id="tabList" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>List</span><span class="badge" id="badge" hidden>0</span></button>
   <button class="tab" id="tabCopy" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span>Copy</span></button>
+  <button class="tab" id="tabSpend" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6.5 16v-5M11 16V7M15.5 16v-3M20 16V9"/></svg><span>Spend</span></button>
 </nav>
 <button class="fab" id="fab" type="button" aria-label="Find an item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -420,12 +469,13 @@ const curLines=()=>S.lines[S.resort];
 /* ---------- render ---------- */
 function setView(v){
   view=v;
-  [['add','vAdd','tabAdd'],['list','vList','tabList'],['copy','vCopy','tabCopy']].forEach(([n,sec,tab],i)=>{
+  [['add','vAdd','tabAdd'],['list','vList','tabList'],['copy','vCopy','tabCopy'],['spend','vSpend','tabSpend']].forEach(([n,sec,tab],i)=>{
     $(sec).hidden=n!==v;$(tab).setAttribute('aria-pressed',n===v);
     if(n===v)$('tabbar').style.setProperty('--i',i);
   });
-  $('tabInd').style.setProperty('--i',['add','list','copy'].indexOf(v));
+  $('tabInd').style.setProperty('--i',['add','list','copy','spend'].indexOf(v));
   if(v==='copy')renderOut();
+  if(v==='spend'&&typeof renderSpend==='function')renderSpend();
   window.scrollTo({top:0});
 }
 function renderChips(){
@@ -496,6 +546,7 @@ function renderAll(){
   ['OXA','OSL'].forEach(r=>{$('r'+r).setAttribute('aria-pressed',S.resort===r);$('r'+r).classList.toggle('on',S.resort===r);});
   $('pr').value=S.pr;$('budget').value=S.budget[S.resort];
   renderChips();renderSugg();renderLines();updateTotals();
+  if(view==='spend'&&typeof renderSpend==='function')renderSpend();
 }
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1700);}
 
@@ -557,6 +608,7 @@ $('budget').addEventListener('focus',e=>e.target.select());
 $('tabAdd').addEventListener('click',()=>setView('add'));
 $('tabList').addEventListener('click',()=>setView('list'));
 $('tabCopy').addEventListener('click',()=>setView('copy'));
+$('tabSpend').addEventListener('click',()=>setView('spend'));
 $('fab').addEventListener('click',()=>{setView('add');$('q').focus();});
 $('tPR').addEventListener('click',()=>{S.tab='pr';save();renderOut();});
 $('tSH').addEventListener('click',()=>{S.tab='sh';save();renderOut();});
@@ -615,5 +667,6 @@ renderAll();setView('add');bkInfo();
 if(!CATALOG.length){const s0=document.getElementById('sugg');if(s0&&!S.custom.length)s0.insertAdjacentHTML('afterbegin','<li class="empty">Catalogue is empty. Go to <b>Copy › Restore from file</b> to load your item list, or type a name to add a new item.</li>')}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 </script>
+<script src="spend.js"></script>
 </body>
 </html>
