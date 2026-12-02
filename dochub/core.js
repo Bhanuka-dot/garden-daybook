@@ -31,6 +31,8 @@ function seedOnce(){
   if(!store.get('bank',null))store.set('bank',JSON.parse(JSON.stringify(SEED_BANK)));
   if(!store.get('reviews',null))store.set('reviews',[]);
   if(!store.get('plans',null))store.set('plans',{});
+  if(!store.get('photolog',null))store.set('photolog',{sections:SEED_SECTIONS.map(s=>{const sec={id:uid(),name:s.name,rooms:s.rooms.slice(),logs:[]};sec.logs.push({id:uid(),topic:'New log',created:isoToday(),rooms:sec.rooms.map(no=>({id:uid(),no}))});return sec})});
+  if(!store.get('action',null))store.set('action',{OXA:{walks:[]},OSL:{walks:[]}});
   store.set('seeded',DH_SEED_VERSION);
 }
 function settings(){return Object.assign({name:'',designation:''},store.get('settings',{}))}
@@ -84,7 +86,7 @@ function saveFile(name,blob){
 function pickFile(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.style.display='none';document.body.appendChild(i);i.onchange=()=>{const f=i.files&&i.files[0];if(f)cb(f);i.remove()};i.click()}
 
 /* ---------- settings + backup (text data; photos join in the next update) ---------- */
-const DH_KEYS=['mail','topics','bank','reviews','plans','settings'];
+const DH_KEYS=['mail','topics','bank','reviews','plans','photolog','action','fills','settings'];
 async function openSettings(){
   const s=settings();let used='';
   try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();used=(e.usage/1048576).toFixed(1)+' MB used'}}catch(e){}

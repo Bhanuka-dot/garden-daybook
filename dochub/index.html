@@ -100,6 +100,42 @@ label.lb{display:block;font-size:11.5px;font-weight:600;letter-spacing:1.2px;tex
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);z-index:80;max-width:88%;padding:12px 18px;border-radius:22px;background:#3a3d44;color:var(--m-text);font-weight:600;font-size:14.5px;text-align:center;box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14);opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1;pointer-events:auto}
 .toast button{margin-left:12px;border:0;background:var(--m-nav-on);color:var(--m-lime);border-radius:14px;min-height:32px;padding:0 12px;font-weight:600}
+/* photos */
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.slots.two{grid-template-columns:1fr 1fr}
+@media (min-width:640px){.slots{grid-template-columns:repeat(4,1fr)}.slots.two{grid-template-columns:1fr 1fr}}
+.slot{position:relative;aspect-ratio:4/3;border-radius:14px;border:1.5px dashed rgba(255,255,255,.18);background:var(--m-well) center/cover no-repeat;box-shadow:var(--m-well-shadow);display:flex;align-items:flex-end;justify-content:flex-start;cursor:pointer;outline:none;min-height:44px}
+.slot span{margin:6px;padding:3px 8px;border-radius:10px;font-size:11.5px;font-weight:600;color:var(--m-text-2);background:rgba(0,0,0,.45)}
+.slot.full{border-style:solid;border-color:rgba(255,255,255,.12)}
+.slot.full span{color:#fff}
+.slot:focus-visible,.slot.over{border-color:var(--m-lime);border-style:solid}
+.room,.aline{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-card);padding:12px 14px 14px;margin:0 0 14px}
+.rh{display:flex;align-items:center;gap:10px}
+.rh b{font-size:20px;font-weight:700;color:var(--m-head)}
+.rh .sp{flex:1}
+.rf{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rf .field{flex:1}
+.topic{font-size:20px;font-weight:600;margin:6px 0 10px}
+.prog{display:flex;justify-content:space-between;font-size:14px;color:var(--m-text-2);margin:0 2px 6px}
+.prog b{color:var(--m-lime)}
+.pbar{height:6px;border-radius:3px;background:var(--m-well);box-shadow:var(--m-well-shadow);overflow:hidden;margin-top:6px}
+.pbar i{display:block;height:100%;background:var(--m-lime);border-radius:3px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp img,.cmpx{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--m-well);display:grid;place-items:center;color:var(--m-text-2);font-size:13px}
+.cmp small{display:block;font-size:11.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--m-eyebrow);margin-bottom:6px}
+/* action plan */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.sum div{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-tile);padding:10px 6px;text-align:center}
+.sum b{display:block;font-size:22px;font-weight:700}
+.sum span{display:block;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--m-eyebrow);margin-top:2px}
+.sum .dn b{color:var(--m-green)}.sum .ip b{color:var(--m-amber)}.sum .ns b{color:#ff8a82}.sum .oh b{color:#b5b9c0}.sum .pc b{color:var(--m-lime)}
+.over-banner{border-radius:14px;padding:10px 14px;margin:0 0 10px;background:var(--m-red-soft);color:var(--m-red);font-weight:600}
+.aline{border-left:4px solid #ff8a82}
+.aline.st-ip{border-left-color:var(--m-amber)}.aline.st-oh{border-left-color:#8e9299}.aline.st-dn{border-left-color:var(--m-green)}
+.aline.st-ns .stsel{color:#ff8a82}.aline.st-ip .stsel{color:var(--m-amber)}.aline.st-oh .stsel{color:#b5b9c0}.aline.st-dn .stsel{color:var(--m-green)}
+.tag.od{background:var(--m-red-soft);color:var(--m-red)}
+.field.od{color:#ff8a82;border-color:rgba(255,105,97,.5)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
@@ -113,6 +149,9 @@ label.lb{display:block;font-size:11.5px;font-weight:600;letter-spacing:1.2px;tex
 <script src="mail.js"></script>
 <script src="training.js"></script>
 <script src="reviews.js"></script>
+<script src="photo.js"></script>
+<script src="photolog.js"></script>
+<script src="action.js"></script>
 <script>DH.start();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));</script>
 </body>
 </html>

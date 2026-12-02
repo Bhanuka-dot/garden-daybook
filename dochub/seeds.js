@@ -1,7 +1,7 @@
 /* Docs Hub seed templates. Loaded once on first run; your edits are never overwritten.
    Generic templates only: no personal data (your name and designation live in Settings on the device). */
 "use strict";
-const DH_SEED_VERSION=1;
+const DH_SEED_VERSION=2;
 
 const SEED_MAIL={
   cats:['Leave','Purchasing','HR','Head Office'],
@@ -83,3 +83,14 @@ const SEED_BANK={
 const SCORES=[9,8,7];
 
 const SEED_TRAIN_DEFAULTS={name:'',department:'Ground & Landscaping / HK',designation:'G & L MANAGER',venue:'Nursery',time:'2.00 pm',duration:'15 min'};
+
+/* Photo Log: OXA villa bathroom garden sections (room numbers only) */
+const SEED_SECTIONS=[
+ ['Sun Rise Beach Villa','444,445,446,447,448,449,450,451,453,454,455,456,457,458,459,460,461,463,464,466'],
+ ['Sun Rise Water Villa','501,502,503,504,505,506,507,508,509,510,511,514,515,516,517,518,520,521,522,523,524,526,527,528,529,530,531,532,535,536,537,538,539,543,547,548,549'],
+ ['Sun Set Beach Villas','401,402,404,405,406,407,408,409,411,412,413,414,415,416,417,419,422,424,425,426,427,428,429,430,431,432,433,434,436,437,438,441,442'],
+ ['Sun Set Water Villa','605,606,607,608,609,610,611,613,614,622,624,628,629,633,634,637,641,642,643,644,646,647,649,651,652,655'],
+ ['Ocean View Villa','714,723,730,810,815,842'],
+ ['Ocean View Family Villa','713,716,733,736,804,813,829,832']
+].map(([name,r])=>({name,rooms:r.split(',')}));
+const ACTION_STATUS=['Not Started','In Progress','On Hold','Done'];
