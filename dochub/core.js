@@ -54,7 +54,7 @@ function homeHTML(){
            ['reviews','Staff Reviews','Performance review comments','var(--m-violet)',IC.review],
            ['training','Training Topics','Daily 15-minute topics and plans','var(--m-oxa)',IC.train]];
   return '<div class="top"><a class="back" href="../">'+IC.back+'All apps</a><span class="sp"></span><button class="ib" data-nav="settings" aria-label="Docs Hub settings">'+IC.gear+'</button></div>'+
-    '<div class="eyebrow">Docs Hub</div><h1>Ready-made drafts</h1><p class="sub">Drafts, photo logs, action plans, reviews and training. Everything stays on this device.</p>'+
+    (backupDue()?'<button class="card" data-nav="settings" style="display:block;width:100%;text-align:left;border-color:rgba(227,176,79,.45);color:var(--m-text)"><b style="color:var(--m-amber)">Time for a backup</b><span class="hint" style="display:block;margin:4px 0 0">'+(store.get('lastBackup','')?'Last backup '+daysSince(store.get('lastBackup',''))+' days ago.':'No backup yet.')+' Safari can clear data from apps not used for a while. Tap to save one now.</span></button>':'')+'<div class="eyebrow">Docs Hub</div><h1>Ready-made drafts</h1><p class="sub">Drafts, photo logs, action plans, reviews and training. Everything stays on this device.</p>'+
     '<div class="tiles">'+T.map(([k,t,s,c,i],ix)=>{const on=!!DH.tools[k];return '<button class="tile'+(ix===4?' last':'')+'" '+(on?'data-tool="'+k+'"':'disabled')+' style="--c:'+c+(on?'':';opacity:.55')+'"><span class="ic">'+i+'</span><span><b>'+t+'</b><span>'+(on?s:'Coming in the next update')+'</span></span></button>'}).join('')+'</div>';
 }
 
@@ -85,24 +85,72 @@ function saveFile(name,blob){
 }
 function pickFile(accept,cb){const i=document.createElement('input');i.type='file';i.accept=accept;i.style.display='none';document.body.appendChild(i);i.onchange=()=>{const f=i.files&&i.files[0];if(f)cb(f);i.remove()};i.click()}
 
-/* ---------- settings + backup (text data; photos join in the next update) ---------- */
+/* ---------- settings + backup (zip: all text + every photo) ---------- */
 const DH_KEYS=['mail','topics','bank','reviews','plans','photolog','action','fills','settings'];
+const daysSince=iso=>iso?Math.floor((Date.parse(isoToday())-Date.parse(iso))/864e5):Infinity;
+function backupDue(){const last=store.get('lastBackup','');if(!last)return (DH.photoN||0)>0||store.get('reviews',[]).length>0;return daysSince(last)>=14}
+function countsOf(data,photoN){const pl=(data.photolog||{sections:[]}).sections,ac=data.action||{};
+  return {drafts:((data.mail||{}).drafts||[]).length,topics:(data.topics||[]).length,reviews:(data.reviews||[]).length,
+    logs:pl.reduce((a,s)=>a+s.logs.length,0),rooms:pl.reduce((a,s)=>a+s.logs.reduce((b,l)=>b+l.rooms.filter(r=>r.b1||r.b2||r.a1||r.a2).length,0),0),
+    lines:['OXA','OSL'].reduce((a,p)=>a+((ac[p]||{}).walks||[]).reduce((b,w)=>b+w.lines.length,0),0),photos:photoN}}
+const countsHTML=c=>'<div class="card" style="margin:8px 0 0">'+[['Mail drafts',c.drafts],['Training topics',c.topics],['Staff reviews',c.reviews],['Photo logs',c.logs],['Rooms with photos',c.rooms],['Action lines',c.lines],['Photos',c.photos]].map(([k,v])=>'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+k+'</span><b>'+v+'</b></div>').join('')+'</div>';
+async function makeBackup(){
+  const ps=await PH.all();const bytes=ps.reduce((a,p)=>a+p.full.size,0);
+  toast('Packing '+ps.length+' photos…');
+  const zip=new JSZip(),data={app:'dochub',v:2,at:Date.now()};DH_KEYS.forEach(k=>data[k]=store.get(k,null));
+  zip.file('data.json',JSON.stringify(data));
+  ps.forEach(p=>{zip.file('photos/'+p.id+'.jpg',p.full);zip.file('photos/'+p.id+'.json',JSON.stringify({id:p.id,w:p.w,h:p.h,crop:p.crop,orig:p.orig,at:p.at}))});
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+  saveFile('OXA-OSL_DocsHubBackup_'+isoToday()+'.zip',blob);store.set('lastBackup',isoToday());toast('Backup saved · '+ps.length+' photos · '+PH.mb(blob.size));render();
+}
+function mergeData(cur,bk){
+  const byId=(a,b)=>{const m=new Map((a||[]).map(x=>[x.id,x]));(b||[]).forEach(x=>{if(!m.has(x.id))m.set(x.id,x)});return [...m.values()]};
+  const out={};
+  out.mail={cats:byId((cur.mail||{}).cats,(bk.mail||{}).cats),drafts:byId((cur.mail||{}).drafts,(bk.mail||{}).drafts)};
+  out.topics=byId(cur.topics,bk.topics);out.reviews=byId(cur.reviews,bk.reviews);
+  out.bank=cur.bank||bk.bank;out.plans=Object.assign({},bk.plans||{},cur.plans||{});out.fills=Object.assign({},bk.fills||{},cur.fills||{});
+  const cs=(cur.photolog||{sections:[]}).sections.map(s=>Object.assign({},s));
+  ((bk.photolog||{}).sections||[]).forEach(b=>{const c=cs.find(x=>x.id===b.id);if(!c)cs.push(b);else c.logs=byId(c.logs,b.logs)});out.photolog={sections:cs};
+  out.action={};['OXA','OSL'].forEach(p=>{out.action[p]={walks:byId(((cur.action||{})[p]||{}).walks,((bk.action||{})[p]||{}).walks)}});
+  const s1=cur.settings||{},s2=bk.settings||{};out.settings={name:s1.name||s2.name||'',designation:s1.designation||s2.designation||''};
+  return out;
+}
+async function restoreFile(f){
+  let data,photos=[];
+  try{
+    if(/\.json$/i.test(f.name)||f.type==='application/json'){data=JSON.parse(await f.text())}
+    else{const zip=await JSZip.loadAsync(f);data=JSON.parse(await zip.file('data.json').async('string'));
+      const metas=zip.file(/^photos\/[^/]+\.json$/);for(const m of metas){const meta=JSON.parse(await m.async('string'));const j=zip.file('photos/'+meta.id+'.jpg');if(j)photos.push({meta,get:()=>j.async('blob').then(b=>new Blob([b],{type:'image/jpeg'}))})}}
+  }catch(e){toast('That file is not a Docs Hub backup');return}
+  if(!data||data.app!=='dochub'){toast('That file is not a Docs Hub backup');return}
+  const c=countsOf(data,photos.length);
+  const o=sheet('Restore backup','<p class="hint" style="margin:0">Backup from '+(data.at?new Date(data.at).toLocaleDateString():'?')+' contains:</p>'+countsHTML(c)+
+    '<p class="hint"><b>Merge</b> keeps everything on this phone and adds what is missing. <b>Replace</b> wipes Docs Hub on this phone first.</p><div class="btns"><button class="btn" data-r="replace">Replace</button><button class="btn primary" data-r="merge">Merge</button></div>');
+  o.addEventListener('click',async e=>{const b=e.target.closest('[data-r]');if(!b)return;const mode=b.dataset.r;
+    if(mode==='replace'&&b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Tap again: wipe and replace';return}
+    o.remove();toast('Restoring…');
+    const cur={};DH_KEYS.forEach(k=>cur[k]=store.get(k,null));
+    const next=mode==='merge'?mergeData(cur,data):data;
+    if(mode==='replace')await PH.clear();
+    const have=new Set(await PH.keys());let n=0;
+    for(const p of photos){if(mode==='merge'&&have.has(p.meta.id))continue;await PH.restore(p.meta,await p.get());n++}
+    DH_KEYS.forEach(k=>{if(next[k]!=null)store.set(k,next[k])});store.set('seeded',DH_SEED_VERSION);
+    DH.photoN=await PH.count();document.querySelectorAll('.scrim').forEach(x=>x.remove());render();toast('Restored · '+n+' photos');
+  });
+}
 async function openSettings(){
   const s=settings();let used='';
-  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();used=(e.usage/1048576).toFixed(1)+' MB used'}}catch(e){}
-  const last=store.get('lastBackup','');
+  try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();used=(e.usage/1048576).toFixed(1)+' MB used on this device'}}catch(e){}
+  const last=store.get('lastBackup',''),n=await PH.count();
   sheet('Docs Hub settings',
     '<label class="lb" for="sName">Your name (training plans)</label><input class="field" id="sName" value="'+esc(s.name)+'" autocomplete="name">'+
     '<label class="lb" for="sDes">Your designation</label><input class="field" id="sDes" value="'+esc(s.designation)+'" placeholder="G & L MANAGER">'+
     '<p class="hint">Saved on this device only. '+esc(used)+'</p>'+
-    '<label class="lb">Backup</label><div class="btns" style="margin-top:0"><button class="btn" id="bkS">Save backup file</button><button class="btn" id="bkL">Restore</button></div>'+
-    '<p class="hint">'+(last?'Last backup '+esc(last)+'.':'No backup yet.')+' Save one each week.</p>',
+    '<label class="lb">Backup · '+n+' photo'+(n===1?'':'s')+'</label><div class="btns" style="margin-top:0"><button class="btn primary" id="bkS">Save backup file</button><button class="btn" id="bkL">Restore</button></div>'+
+    '<p class="hint">'+(last?'Last backup '+esc(last)+' ('+daysSince(last)+' days ago).':'No backup yet.')+' One .zip file with all drafts, reviews, plans, logs and every photo. Save it to Files or iCloud each week.</p>',
     {save:o=>{store.set('settings',Object.assign(settings(),{name:o.querySelector('#sName').value.trim(),designation:o.querySelector('#sDes').value.trim()}));toast('Saved')}});
-  $('#bkS').onclick=()=>{const o={app:'dochub',v:1,at:Date.now()};DH_KEYS.forEach(k=>o[k]=store.get(k,null));
-    saveFile('OXA-OSL_DocsHubBackup_'+isoToday()+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}));store.set('lastBackup',isoToday());toast('Backup saved')};
-  $('#bkL').onclick=()=>pickFile('.json,application/json',f=>{const r=new FileReader();r.onload=()=>{let o;try{o=JSON.parse(String(r.result))}catch(e){toast('Not a backup file');return}
-    if(!o||o.app!=='dochub'){toast('Not a Docs Hub backup');return}
-    DH_KEYS.forEach(k=>{if(o[k]!=null)store.set(k,o[k])});document.querySelectorAll('.scrim').forEach(x=>x.remove());render();toast('Restored')};r.readAsText(f)});
+  $('#bkS').onclick=()=>{document.querySelectorAll('.scrim').forEach(x=>x.remove());makeBackup()};
+  $('#bkL').onclick=()=>pickFile('.zip,application/zip,.json,application/json',f=>{document.querySelectorAll('.scrim').forEach(x=>x.remove());restoreFile(f)});
 }
 
 /* ---------- global events ---------- */
@@ -114,4 +162,5 @@ DH.start=function(){
   seedOnce();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   const last=store.get('lastTool','');DH.go(last&&DH.tools[last]?[last]:[],true);
+  if(window.PH)PH.count().then(n=>{DH.photoN=n;if(!DH.path[0])render()}).catch(()=>{});
 };

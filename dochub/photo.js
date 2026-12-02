@@ -13,6 +13,8 @@ async function put(p){return tx('readwrite',s=>req(s.put(p)))}
 async function del(id){if(!id)return;urls.delete(id);return tx('readwrite',s=>req(s.delete(id)))}
 async function all(){return tx('readonly',s=>req(s.getAll()))}
 async function count(){return tx('readonly',s=>req(s.count()))}
+async function clear(){urls.clear();return tx('readwrite',s=>req(s.clear()))}
+async function keys(){return tx('readonly',s=>req(s.getAllKeys()))}
 
 /* ---------- image processing ---------- */
 function loadImg(blob){return new Promise((res,rej)=>{const u=URL.createObjectURL(blob),i=new Image();i.onload=()=>res({img:i,url:u});i.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('decode'))};i.src=u})}
@@ -116,5 +118,7 @@ async function viewer(key){
   let sx=null;o.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});o.addEventListener('touchend',e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50){i=(i+(dx<0?1:-1)+keys.length)%keys.length;show()}});
   show();
 }
-return {get,put,del,all,count,add,rotate,setCrop,exportJpeg,hydrate,slot,bind,fill,cropRect,kb,mb};
+/* restore from backup: rebuild the thumbnail from the stored original + crop */
+async function restore(meta,full){const p=Object.assign({},meta,{full,bytes:full.size});p.thumb=await makeThumb(p);await put(p);return p}
+return {get,put,del,all,count,clear,keys,restore,add,rotate,setCrop,exportJpeg,hydrate,slot,bind,fill,cropRect,kb,mb};
 })();

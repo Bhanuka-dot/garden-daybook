@@ -101,7 +101,8 @@ DH.tools.photo={render(v,sub){
       {save:o=>{const n=o.querySelector('#sn').value.trim();if(!n)return false;const d=D(),s={id:uid(),name:n,rooms:parseRooms(o.querySelector('#sr').value),logs:[]};s.logs.push(newLog(s));d.sections.push(s);setD(d);render()}});
     else if(a==='editsec'){const {s}=find(secId);sheet('Edit section','<label class="lb">Name</label><input class="field" id="sn" value="'+esc(s.name)+'"><label class="lb">Rooms for new logs</label><textarea class="field" id="sr" rows="4">'+esc(s.rooms.join(', '))+'</textarea><p class="hint">Changes apply to new logs. Existing logs keep their rooms. Deleting the section deletes its logs.</p>',
       {save:o=>{const d=D(),x=d.sections.find(z=>z.id===secId);x.name=o.querySelector('#sn').value.trim()||x.name;x.rooms=parseRooms(o.querySelector('#sr').value);setD(d);render()},
-       del:()=>{const before=D();const d=D();d.sections=d.sections.filter(z=>z.id!==secId);setD(d);DH.go(['photo']);toast('Section deleted',()=>{setD(before);DH.go(['photo','s',secId])})}})}
+       del:()=>{const before=D();const d=D();d.sections=d.sections.filter(z=>z.id!==secId);setD(d);DH.go(['photo']);toast('Section deleted',()=>{setD(before);DH.go(['photo','s',secId])});
+       setTimeout(()=>{if(D().sections.some(z=>z.id===secId))return;const s0=before.sections.find(z=>z.id===secId);if(s0)s0.logs.forEach(l=>l.rooms.forEach(r=>SL.forEach(k=>r[k]&&PH.del(r[k]))))},10500)}})}
     else if(a==='newlog'){const d=D(),s=d.sections.find(z=>z.id===secId),l=newLog(s);s.logs.push(l);setD(d);DH.go(['photo','l',secId,l.id])}
     else if(a==='xlsxsec'){const {s}=find(secId);await exportXlsx(s,s.logs,fname(s))}
     else if(a==='xlsx'){const {s,l}=find(secId,logId);await exportXlsx(s,[l],fname(s,l))}
