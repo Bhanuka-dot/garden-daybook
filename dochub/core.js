@@ -55,7 +55,7 @@ function homeHTML(){
            ['training','Training Topics','Daily 15-minute topics and plans','var(--m-oxa)',IC.train]];
   return '<div class="top"><a class="back" href="../">'+IC.back+'All apps</a><span class="sp"></span><button class="ib" data-nav="settings" aria-label="Docs Hub settings">'+IC.gear+'</button></div>'+
     (backupDue()?'<button class="card" data-nav="settings" style="display:block;width:100%;text-align:left;border-color:rgba(227,176,79,.45);color:var(--m-text)"><b style="color:var(--m-amber)">Time for a backup</b><span class="hint" style="display:block;margin:4px 0 0">'+(store.get('lastBackup','')?'Last backup '+daysSince(store.get('lastBackup',''))+' days ago.':'No backup yet.')+' Safari can clear data from apps not used for a while. Tap to save one now.</span></button>':'')+'<div class="eyebrow">Docs Hub</div><h1>Ready-made drafts</h1><p class="sub">Drafts, photo logs, action plans, reviews and training. Everything stays on this device.</p>'+
-    '<div class="tiles">'+T.map(([k,t,s,c,i],ix)=>{const on=!!DH.tools[k];return '<button class="tile'+(ix===4?' last':'')+'" '+(on?'data-tool="'+k+'"':'disabled')+' style="--c:'+c+(on?'':';opacity:.55')+'"><span class="ic">'+i+'</span><span><b>'+t+'</b><span>'+(on?s:'Coming in the next update')+'</span></span></button>'}).join('')+'</div>';
+    '<div class="tiles">'+T.map(([k,t,s,c,i],ix)=>{const on=!!DH.tools[k];return '<button class="tile'+(ix===4?' last':'')+'" '+(on?'data-tool="'+k+'"':'disabled')+' style="--c:'+c+(on?'':';opacity:.55')+'"><span class="ic">'+i+'</span><span><b>'+t+(on&&store.get('lastTool','')===k?' <span class="tag lime" style="display:inline-flex;margin:0 0 0 6px;vertical-align:2px">Last used</span>':'')+'</b><span>'+(on?s:'Coming in the next update')+'</span></span></button>'}).join('')+'</div>';
 }
 
 /* ---------- UI helpers ---------- */
@@ -161,6 +161,6 @@ document.addEventListener('click',e=>{
 DH.start=function(){
   seedOnce();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-  const last=store.get('lastTool','');DH.go(last&&DH.tools[last]?[last]:[],true);
+  DH.go([],true);
   if(window.PH)PH.count().then(n=>{DH.photoN=n;if(!DH.path[0])render()}).catch(()=>{});
 };
