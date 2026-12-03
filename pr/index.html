@@ -346,6 +346,7 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
       <button class="btn primary" id="bkSave" type="button" style="margin-top:0">Save backup file</button>
       <button class="btn" id="bkLoad" type="button">Restore from file</button>
       <p class="hint">Saved on this device only. Save a backup each week. To move to another device, AirDrop the file and Restore there. Restore adds items you don't have and keeps your lists.</p>
+      <p class="hint" id="appVer" style="margin-top:4px">App version: checking…</p>
     </div>
   </section>
 </div>
@@ -669,6 +670,9 @@ $('bkLoad').addEventListener('click',()=>{
 window.addEventListener('scroll',()=>{$('topbar').classList.toggle('show',window.scrollY>150);},{passive:true});
 $('wd').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 renderAll();setView('add');bkInfo();
+/* Show which cached app version is running, so an update can be confirmed before a restore */
+(function(){const el=$('appVer');if(!el)return;const show=v=>{el.textContent='App version: '+v};
+  try{if(window.caches&&caches.keys){caches.keys().then(k=>{const d=k.filter(x=>/^daybook-v\d+$/.test(x)).sort((a,b)=>+b.slice(9)-+a.slice(9))[0];show(d?d.replace('daybook-',''):'not installed yet')}).catch(()=>show('unknown'))}else show('unknown')}catch(e){show('unknown')}})();
 if(!CATALOG.length){const s0=document.getElementById('sugg');if(s0&&!S.custom.length)s0.insertAdjacentHTML('afterbegin','<li class="empty">Catalogue is empty. Go to <b>Copy › Restore from file</b> to load your item list, or type a name to add a new item.</li>')}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
 </script>
