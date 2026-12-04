@@ -197,6 +197,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;font-variant-numeric:inh
 .tag.due{color:var(--ink-2);background:var(--fill)}
 .tag.due.today{color:var(--accent);background:var(--accent-soft)}
 .tag.due.late{color:var(--bad-t);background:rgba(var(--bad-rgb),0.17);background:color-mix(in srgb,var(--bad) 17%,transparent)}
+.isl-row{display:flex;align-items:center}.isl-row>.sw,.isl-row>.mrow{flex:1;min-width:0}.isl-pick{display:flex;gap:6px;padding-right:12px;flex:none}.isl-pick .btn{padding:6px 10px;min-height:32px}
 .mrow{display:flex;align-items:flex-start;gap:0;padding-left:14px}.mrow .chk{margin-top:10px}.mrow .lg-line{padding-left:10px}.mrow.done .lg-line{color:var(--ink-2)}
 .lg-line .since{font-size:12px;color:var(--ct)}
 .tag.carry{color:var(--warn-t);background:var(--fill)}
@@ -1072,11 +1073,12 @@ function vWalk(){
     if(!i.due||i.due<=t)g.o.push(e);else if(i.due===tm)g.m.push(e)});
   const row=e=>{if(e.kind==='i')return rowItem(e.i,{meet:1});const x=e.x,dn=x.s==='done';
     return '<div class="mrow'+(dn?' done':'')+'"><button class="chk" data-act="linest" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'" data-s="'+(dn?'ongoing':'done')+'" aria-label="'+(dn?'Mark ongoing':'Mark done')+'">'+ic.tick+'</button>'+lineRow(Object.assign({},x,{meet:1}))+'</div>'};
-  const grp=(lab,arr)=>'<div class="sec-h">'+lab+'<span>'+arr.length+'</span></div>'+(arr.length?arr.map(row).join(''):'<div class="empty" style="padding:2px 16px 10px">Nothing yet</div>');
+  const pick=e=>'<div class="isl-pick">'+['OXA','OSL'].map(k=>'<button class="btn sm" data-act="setisl" data-k="'+k+'"'+(e.kind==='i'?' data-id="'+e.i.id+'"':' data-log="'+esc(e.x.log)+'" data-ix="'+e.x.ix+'"')+'>'+k+'</button>').join('')+'</div>';
+  const grp=(lab,arr,np)=>'<div class="sec-h">'+lab+'<span>'+arr.length+'</span></div>'+(arr.length?arr.map(e=>np?'<div class="isl-row">'+row(e)+pick(e)+'</div>':row(e)).join(''):'<div class="empty" style="padding:2px 16px 10px">Nothing yet</div>');
   let h=title('Ongoing','4 PM meeting · '+fmtDay(t))+'<div class="flow">';
   for(const k of ['OXA','OSL','']){const g=G[k];
     if(!k&&!g.d.length&&!g.o.length&&!g.m.length)continue;
-    h+=card(k||'No island',plusB('D '+(k?k+' ':'')+'tmrw '),grp('Done today',g.d)+grp('Ongoing',g.o)+grp('Starting tomorrow',g.m));
+    h+=card(k||'No island · tap OXA or OSL',plusB(k?'D '+k+' tmrw ':'T '),grp('Done today',g.d,!k)+grp('Ongoing',g.o,!k)+grp('Starting tomorrow',g.m,!k));
   }
   return h+'</div><div class="hint" style="margin:8px 2px">Tap a circle to mark done. <b>+</b> adds a point for tomorrow.</div>';
 }
@@ -1504,6 +1506,7 @@ const ACT={
   docdone:id=>{const i=S.items[id];if(!i)return;const ym=todayStr().slice(0,7);haptic();patchItem(id,{last:i.last===ym?'':ym});toast(i.last===ym?'Marked not submitted':'Submitted for this month',true)},
   meetitem:(id,a)=>{const m=S.meetings[a.dataset.m];if(!m)return;const items=(m.items||[]).map((x,ix)=>ix===+a.dataset.ix?Object.assign({},x,{done:!x.done}):x);haptic();write('meetings',a.dataset.m,Object.assign({},m,{items}))},
   line:(id,a)=>openLine(a.dataset.log,+a.dataset.ix),
+  setisl:(id,a)=>{const k=a.dataset.k;if(a.dataset.id){patchItem(a.dataset.id,{prop:k})}else{const L=S.logs[a.dataset.log];if(!L)return;const lines=(L.lines||[]).map((x,ix)=>ix===+a.dataset.ix?Object.assign({},x,{p:k}):x);lastUndo={col:'logs',id:a.dataset.log,prev:L};write('logs',a.dataset.log,Object.assign({},L,{lines}))}haptic();toast('Moved to '+k,true);render()},
   linest:(id,a)=>{const L=S.logs[a.dataset.log];const lines=(L.lines||[]).map((x,ix)=>ix===+a.dataset.ix?Object.assign({},x,{s:a.dataset.s}):x);lastUndo={col:'logs',id:a.dataset.log,prev:L};write('logs',a.dataset.log,Object.assign({},L,{lines}));haptic();closeSheet()},
   linedel:(id,a)=>{const L=S.logs[a.dataset.log];const lines=(L.lines||[]).filter((x,ix)=>ix!==+a.dataset.ix);lastUndo={col:'logs',id:a.dataset.log,prev:L};write('logs',a.dataset.log,Object.assign({},L,{lines}));closeSheet();toast('Line deleted',true)},
   pfx:(id,a)=>{const ta=$('#cap');const ls=ta.value.split('\n');let last=ls.pop()||'';last=last.replace(/^([DRTWMBECNP])(?:\s*[:.\-–]\s*|\s+)/i,'');ls.push(a.dataset.k+' '+last);ta.value=ls.join('\n');ta.focus();capPreview()},
