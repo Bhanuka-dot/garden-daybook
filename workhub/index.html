@@ -924,7 +924,7 @@ function planData(){
   return {imp,monthly:D.monthly,dm,tasks,plan,fu,todayLog:[],ong:[],n:imp.length+docs+tasks.length+plan.length+fu.length};
 }
 function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id}));return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
-function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'&&!x.meet?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+({done:'Done',ongoing:'Ongoing',plan:'Tomorrow'}[x.s]||'')+'</span></button>'}
+function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'&&!x.meet?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+(x.meet?'':({done:'Done',ongoing:'Ongoing',plan:'Tomorrow'}[x.s]||''))+'</span></button>'}
 function subH(label,n,add){return '<div class="group-h"><span>'+label+(n!=null?' · '+n:'')+'</span>'+(add||'')+'</div>'}
 
 function vToday(){
