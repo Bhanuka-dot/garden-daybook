@@ -524,6 +524,7 @@ function viewExport(){
   h += `<div class="sec"><span>Backup</span><span>On this device only</span></div>
     <button class="cta ghost" data-act="bexport">Save backup file</button>
     <button class="cta ghost" data-act="bimport">Restore from backup file</button>
+    <button class="cta danger" data-act="breplace">Replace everything from backup file</button>
     <p class="note">Everything is saved on this device. Save a backup each week. To move to another device, save the file, AirDrop it, then Restore there. Restore merges people, leave, rota and marks.</p>`;
   return h;
 }
@@ -538,11 +539,14 @@ async function backupExport(){
   saveFile("OXA-OSL_AttendanceBackup_" + TODAY + ".json", new Blob([JSON.stringify(o)], {type:"application/json"}));
   toast("Backup saved");
 }
-function backupImport(){
+function backupImport(replace){
   const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.style.display = "none"; document.body.appendChild(i);
   i.onchange = () => { const f = i.files && i.files[0]; if(!f) return; const r = new FileReader(); r.onload = async () => {
     let o; try{ o = JSON.parse(String(r.result)); }catch(e){ toast("That file is not a backup"); return; }
     if(!o || !o.cfg || !o.months){ toast("That file is not an Attendance backup"); return; }
+    if(replace){ if(!confirm("Replace ALL attendance data on this device with this file? Current staff, leave and marks are removed.")){ i.remove(); return; }
+      const old = new Set([...Object.keys(S.months), ...allMonthKeys()]); S.cfg.people = []; S.cfg.leaves = []; S.cfg.rota = [];
+      for(const ym of old){ S.months[ym] = {o:{}, c:{}}; saveMonth(ym); } }
     const byId = (cur, add, key) => { const m = new Map((cur || []).map(x => [x[key], x])); (add || []).forEach(x => m.set(x[key], x)); return [...m.values()]; };
     S.cfg.people = byId(S.cfg.people, o.cfg.people, "id"); S.cfg.leaves = byId(S.cfg.leaves, o.cfg.leaves, "id"); S.cfg.rota = byId(S.cfg.rota, o.cfg.rota, "date");
     saveCfg();
@@ -659,6 +663,7 @@ document.addEventListener("click", async e => {
   else if(a === "xl"){ doExport(el.dataset.k); }
   else if(a === "bexport"){ backupExport(); }
   else if(a === "bimport"){ backupImport(); }
+  else if(a === "breplace"){ backupImport(true); }
   else if(a === "editp"){ armDelete = ""; personSheet(el.dataset.pid); }
   else if(a === "addleave"){ leaveSheet("", el.dataset.pid); }
   else if(a === "savep"){
