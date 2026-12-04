@@ -975,7 +975,9 @@ function buildBrief(t){
   const P=planData(),D=deskData();
   sec('Important',P.imp.map(tag));
   sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')').concat(P.dm.map(tag)));
-  sec('Tasks',P.tasks.map(tag));
+  const carried=P.tasks.filter(i=>i.carry&&(i.t==='task'||i.t==='buy')).sort((a,b)=>b.carry-a.carry);
+  sec('Carried from earlier',carried.map(i=>tag(i)+' – carried '+i.carry+' day'+(i.carry>1?'s':'')));
+  sec('Tasks',P.tasks.filter(i=>!i.carry).map(tag));
   sec('Plan for today',P.plan.map(x=>(x.p!=='Gen'?'**'+x.p+'** ':'')+(x.sec!=='General'?x.sec+': ':'')+x.x));
   sec('Team briefing',teamPoints().filter(x=>!x.done).map(x=>x.x));
   sec('Follow-ups',fuGroups(fuOpen(true)).map(([k,arr])=>k+': '+arr.length+' open'));
