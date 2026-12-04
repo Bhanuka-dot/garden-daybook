@@ -197,6 +197,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;font-variant-numeric:inh
 .tag.due{color:var(--ink-2);background:var(--fill)}
 .tag.due.today{color:var(--accent);background:var(--accent-soft)}
 .tag.due.late{color:var(--bad-t);background:rgba(var(--bad-rgb),0.17);background:color-mix(in srgb,var(--bad) 17%,transparent)}
+.lg-line .since{font-size:12px;color:var(--ct)}
 .tag.carry{color:var(--warn-t);background:var(--fill)}
 .tag.kind{color:var(--ink-2);background:transparent;padding:3px 0}
 .pinmark{flex:none;color:var(--pin);margin-top:2px}
@@ -643,6 +644,7 @@ function parseLine(raw,base){
     }
   }
   if(false){const w=s.match(/\b(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|tus|wed|wen|thu|thurs?|thus|fri|sat)\b/i);if(w)r.day=WDMAP[w[1].toLowerCase()]}
+  if(r.t==='task'&&/\b(ongoing|multi[- ]?day|all week|this week)\b/i.test(s)){r.og=true;s=s.replace(/\s*\b(ongoing|multi[- ]?day)\b\s*/i,' ')}
   if(DATED.has(r.t)){const d=extractDate(s,base);if(d){r.due=d.date;s=d.rest}}
   s=s.replace(/\s+/g,' ').replace(/^[\s:\-–—,]+|[\s:\-–—,]+$/g,'').trim();
   if(s)s=s[0].toUpperCase()+s.slice(1);
@@ -651,7 +653,7 @@ function parseLine(raw,base){
 }
 function walkStatusFrom(s){
   if(/\b(done|completed|finished|removed|planted)\b/i.test(s))return 'done';
-  if(/\b(waiting|wait for|pending)\b/i.test(s))return 'wait';
+  if(/\b(waiting|wait for|pending|approval)\b/i.test(s))return 'wait';
   if(/\b(decide|decision)\b|\?/i.test(s))return 'dec';
   if(/\b(started|ongoing|in progress|working)\b/i.test(s))return 'ip';
   return '';
@@ -690,7 +692,8 @@ function docNext(it,base){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const STL={ns:'Not started',ip:'In progress',wait:'Waiting',dec:'Decide',done:'Done','':'No status'};
+const STL={ns:'Not started',ip:'In progress',wait:'Waiting for approval from management',dec:'Decide',done:'Done','':'No status'};
+const STS=Object.assign({},STL,{wait:'Mgmt approval'});
 const WALK_NEW='New walk-through items';
 function walkLists(){const set=new Set();for(const v of Object.values(S.items))if(v&&v.t==='walk'&&v.list)set.add(v.list);const a=[...set].filter(x=>x!==WALK_NEW).sort();if(set.has(WALK_NEW))a.push(WALK_NEW);return a.map(k=>[k,k===WALK_NEW?'New':k])}
 const VIEWS_T={today:'Today',lists:'Lists',walk:'Ongoing',log:'Log',hub:'Hub'};
@@ -800,7 +803,8 @@ function metaLine(i,o){
   if(o.kind)b.push('<span class="tag kind">'+esc(DEST[i.t]||'')+'</span>');
   if(i.prop)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
   if(i.due){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
-  if(i.carry&&!isDone(i)&&(i.t==='task'||i.t==='buy'))b.push('<span class="tag carry">↻ Carried '+i.carry+' day'+(i.carry>1?'s':'')+'</span>');
+  if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n:'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>')}
+  else if(i.carry&&!isDone(i)&&(i.t==='task'||i.t==='buy'))b.push('<span class="tag carry">↻ Carried '+i.carry+' day'+(i.carry>1?'s':'')+'</span>');
   if(o.list&&i.list)b.push('<span>'+esc(i.list)+'</span>');
   if(i.who)b.push('<span>'+esc(i.who)+'</span>');
   return b.length?'<div class="mt">'+b.join('')+'</div>':'';
@@ -839,7 +843,7 @@ function rowWalk(i,o){
     '<div class="sw-fg row"><div class="rt" data-act="edit"><div class="loc">'+esc(head)+'</div><div class="tx">'+esc(i.text)+'</div>'+
     ((i.note||i.who||o.list)?'<div class="nt">'+[o.list?esc(i.list):'',i.who?'Waiting on '+esc(i.who):'',esc(i.note||'')].filter(Boolean).join(' · ')+'</div>':'')+
     (i.st==='dec'&&i.snz&&i.snz>todayStr()?'<div class="mt"><span class="tag due">Deferred to '+fmtDue(i.snz)+'</span></div>':'')+
-    '</div><button class="pill" data-st="'+st+'" data-act="status">'+STL[st]+'</button>'+rowActs(i)+(o.chips?actChips(i,o.chips):'')+'</div></div>';
+    '</div><button class="pill" data-st="'+st+'" data-act="status">'+STS[st]+'</button>'+rowActs(i)+(o.chips?actChips(i,o.chips):'')+'</div></div>';
 }
 function rows(arr,o){return arr.map(i=>i.t==='walk'?rowWalk(i,o):rowItem(i,o)).join('')}
 function card(title,meta,body,cls,id){return '<section class="card '+(cls||'')+'"'+(id?' id="'+id+'"':'')+'>'+(title?'<div class="card-h"><h2>'+title+'</h2>'+(meta?'<span class="meta">'+meta+'</span>':'')+'</div>':'')+body+'</section>'}
@@ -919,7 +923,7 @@ function planData(){
   return {imp,monthly:D.monthly,dm,tasks,plan,fu,todayLog:[],ong:[],n:imp.length+docs+tasks.length+plan.length+fu.length};
 }
 function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id}));return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
-function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.p&&x.p!=='Gen'?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+({done:'Done',ongoing:'Ongoing',plan:'Plan'}[x.s]||'')+'</span></button>'}
+function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+({done:'Done',ongoing:'Ongoing',plan:'Plan'}[x.s]||'')+'</span></button>'}
 function subH(label,n,add){return '<div class="group-h"><span>'+label+(n!=null?' · '+n:'')+'</span>'+(add||'')+'</div>'}
 
 function vToday(){
@@ -975,9 +979,10 @@ function buildBrief(t){
   const P=planData(),D=deskData();
   sec('Important',P.imp.map(tag));
   sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')').concat(P.dm.map(tag)));
-  const carried=P.tasks.filter(i=>i.carry&&(i.t==='task'||i.t==='buy')).sort((a,b)=>b.carry-a.carry);
+  sec('Ongoing tasks',P.tasks.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)));
+  const carried=P.tasks.filter(i=>!i.og&&i.carry&&(i.t==='task'||i.t==='buy')).sort((a,b)=>b.carry-a.carry);
   sec('Carried from earlier',carried.map(i=>tag(i)+' – carried '+i.carry+' day'+(i.carry>1?'s':'')));
-  sec('Tasks',P.tasks.filter(i=>!i.carry).map(tag));
+  sec('Tasks',P.tasks.filter(i=>!i.carry&&!i.og).map(tag));
   sec('Plan for today',P.plan.map(x=>(x.p!=='Gen'?'**'+x.p+'** ':'')+(x.sec!=='General'?x.sec+': ':'')+x.x));
   sec('Team briefing',teamPoints().filter(x=>!x.done).map(x=>x.x));
   sec('Follow-ups',fuGroups(fuOpen(true)).map(([k,arr])=>k+': '+arr.length+' open'));
@@ -999,7 +1004,7 @@ function seedDeadlines(){
 function rollTasks(){
   const t=todayStr(),now=Date.now();let n=0;
   Object.entries(S.items).forEach(([id,i])=>{
-    if(i&&(i.t==='task'||i.t==='buy')&&!isDone(i)&&i.due&&i.due<t){write('items',id,Object.assign({},i,{due:t,carry:(i.carry||0)+dDiff(t,i.due),up:now}));n++}
+    if(i&&(i.t==='task'||i.t==='buy')&&!isDone(i)&&i.due&&i.due<t){write('items',id,Object.assign({},i,i.og?{due:t,up:now}:{due:t,carry:(i.carry||0)+dDiff(t,i.due),up:now}));n++}
   });
   return n;
 }
@@ -1050,34 +1055,43 @@ function vLists(){
 
 /* Ongoing: daily log lines and walk-through works, by island, date and section */
 function vWalk(){
-  const isl=S.ui.oprop||'OXA',ost=S.ui.ost||'ongoing';
-  const LL=logLines().filter(x=>x.s!=='plan'&&(x.p===isl||(isl==='All')));
-  const W=its().filter(i=>i.t==='walk'&&(i.st==='ip'||i.st==='done')&&(isl==='All'||i.prop===isl));
-  const want=x=>ost==='done'?x==='done':x!=='done';
-  const lines=LL.filter(x=>want(x.s==='done'?'done':'ongoing'));
-  const works=W.filter(i=>want(i.st==='done'?'done':'ongoing'));
-  const nOn=LL.filter(x=>x.s!=='done').length+W.filter(i=>i.st==='ip').length,nDone=LL.filter(x=>x.s==='done').length+W.filter(i=>i.st==='done').length;
-  let h=title('Ongoing',(nOn)+' ongoing · '+nDone+' done');
-  h+='<div class="seg">'+[['OXA','OXA'],['OSL','OSL'],['All','All']].map(([k,l])=>'<button class="'+(isl===k?'on':'')+'" data-act="oprop" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
-  h+='<div class="seg">'+[['ongoing','Ongoing'],['done','Done']].map(([k,l])=>'<button class="'+(ost===k?'on':'')+'" data-act="ost" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
-  /* group: day -> section */
-  const days=new Map();
-  const dayKey=x=>x.date||x.label||'Earlier';
-  lines.forEach(x=>{const k=dayKey(x);if(!days.has(k))days.set(k,{ord:x.date?pYmd(x.date).getTime():x.ord,secs:new Map()});const sm=days.get(k).secs;if(!sm.has(x.sec))sm.set(x.sec,[]);sm.get(x.sec).push({kind:'l',x})});
-  works.forEach(i=>{const dt=i.up?ymd(new Date(i.up)):'';const k=dt||'Walk-through items';if(!days.has(k))days.set(k,{ord:dt?pYmd(dt).getTime():-1,secs:new Map()});const sec=i.area||(i.loc?String(i.loc).split(/[–—-]/)[0].trim():'General');const sm=days.get(k).secs;if(!sm.has(sec))sm.set(sec,[]);sm.get(sec).push({kind:'w',i})});
-  const order=[...days.entries()].sort((a,b)=>b[1].ord-a[1].ord);
-  const add=plusB('D '+(isl==='All'?'':isl+' '));
-  if(!order.length)return h+card('',add,'<div class="empty" style="padding-top:16px">Nothing '+(ost==='done'?'done':'ongoing')+' for '+isl+'. Capture <b>D '+(isl==='All'?'OXA':isl)+' Family villas: block 8 done</b>.</div>');
-  h+='<div class="flow">';
-  order.forEach(([k,o],ix)=>{
-    const ttl=/^\d{4}-\d\d-\d\d$/.test(k)?(k===todayStr()?'Today':fmtDay(k)):k;
-    let b='';
-    for(const [sec,arr] of o.secs){
-      b+='<div class="sec-h">'+esc(sec)+'<span>'+arr.length+'</span></div>';
-      b+=arr.map(e=>e.kind==='l'?lineRow(Object.assign({},e.x,{sec:''})):rows([e.i])).join('');
-    }
-    h+=card(esc(ttl),(ix===0?add:''),b);
+  const isl=S.ui.oprop||'OXA',t=todayStr(),tm=ymd(new Date(pYmd(t).getTime()+864e5)),wk=ymd(new Date(pYmd(t).getTime()-6*864e5));
+  const inIsl=p=>isl==='All'||!p||p==='Gen'||p===isl;
+  const key=x=>(x.p+'|'+x.sec+'|'+String(x.x||'').toLowerCase().replace(/\W+/g,' ').trim());
+  const LL=logLines().filter(x=>inIsl(x.p)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.ix-b.ix);
+  /* latest state per line text; keep first date it appeared */
+  const last=new Map(),first=new Map();
+  LL.forEach(x=>{const k=key(x);if(!first.has(k))first.set(k,x.date);last.set(k,x)});
+  const ongL=[],tmrL=[],doneT=[],doneE=[],oldL=[];
+  for(const [k,x] of last){
+    const s=x.s||'ongoing',since=first.get(k);
+    if(s==='done'){(x.date===t?doneT:doneE).push({kind:'l',x,sec:x.sec,d:x.date})}
+    else if(s==='plan'&&x.date===t)tmrL.push({kind:'l',x,sec:x.sec});
+    else if(s==='plan'&&x.date&&x.date>t)tmrL.push({kind:'l',x,sec:x.sec});
+    else{const e={kind:'l',x:Object.assign({},x,{s:'ongoing',since:since&&since<t?since:''}),sec:x.sec};(x.date&&x.date>=wk?ongL:oldL).push(e)}
+  }
+  const I=its().filter(i=>inIsl(i.prop));
+  const areaOf=i=>i.area||(i.loc?String(i.loc).split(/[–—-]/)[0].trim():'General');
+  I.filter(i=>i.t==='walk'&&i.st==='ip').forEach(i=>ongL.push({kind:'i',i,sec:areaOf(i)}));
+  I.filter(i=>i.t==='walk'&&i.st==='done').forEach(i=>{const d=i.up?ymd(new Date(i.up)):'';(d===t?doneT:doneE).push({kind:'i',i,sec:areaOf(i),d})});
+  I.filter(i=>i.t==='task'&&i.og).forEach(i=>{
+    if(isDone(i)){const d=i.up?ymd(new Date(i.up)):'';(d===t?doneT:doneE).push({kind:'i',i,sec:'Tasks',d});return}
+    const from=i.ogFrom||i.due||t;
+    if(from<=t)ongL.push({kind:'i',i,sec:'Tasks'});else if(from===tm)tmrL.push({kind:'i',i,sec:'Tasks'});
   });
+  I.filter(i=>i.t==='task'&&!i.og&&!isDone(i)&&i.due===tm).forEach(i=>tmrL.push({kind:'i',i,sec:'Tasks'}));
+  const body=arr=>{const m=new Map();arr.forEach(e=>{if(!m.has(e.sec))m.set(e.sec,[]);m.get(e.sec).push(e)});let b='';
+    for(const [sec,a] of m){b+='<div class="sec-h">'+esc(sec)+'<span>'+a.length+'</span></div>';b+=a.map(e=>e.kind==='l'?lineRow(Object.assign({},e.x,{sec:''})):rows([e.i])).join('')}return b};
+  const pre=isl==='All'?'':isl+' ';
+  let h=title('Ongoing','4 PM meeting · '+fmtDay(t));
+  h+='<div class="seg">'+[['OXA','OXA'],['OSL','OSL'],['All','All']].map(([k,l])=>'<button class="'+(isl===k?'on':'')+'" data-act="oprop" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
+  h+='<div class="flow">';
+  h+=card('Ongoing · '+ongL.length,plusB('D '+pre),ongL.length?body(ongL):'<div class="empty">Nothing in progress. Capture <b>D '+(pre||'OXA ')+'Pool deck: trimming ongoing</b>.</div>');
+  h+=card('Starting tomorrow · '+tmrL.length,plusB('D '+pre+'tmrw '),tmrL.length?body(tmrL):'<div class="empty">Add meeting points with <b>+</b>. They move to Ongoing tomorrow.</div>');
+  h+=card('Done today · '+doneT.length,'',doneT.length?body(doneT):'<div class="empty">Nothing marked done today yet.</div>');
+  if(oldL.length)h+=fold('wold','Older ongoing · not updated in 7 days',oldL.length,'<div style="padding:0 14px 10px">'+body(oldL.slice(-80).reverse())+'</div>');
+  if(doneE.length){doneE.sort((a,b)=>(b.d||'').localeCompare(a.d||''));const r=doneE.slice(0,60);
+    h+=fold('wdone','Done earlier',doneE.length,'<div style="padding:0 14px 10px">'+body(r)+'</div>')}
   return h+'</div>';
 }
 function vLog(){
@@ -1283,7 +1297,7 @@ function capPreview(){
 }
 function fileLine(r){
   const now=Date.now(),t=todayStr();
-  const base={text:r.text,prop:r.prop,pin:r.pin,due:r.due,done:false,ord:now,ts:now,up:now,src:'app'};if(r.who)base.who=r.who;
+  const base={text:r.text,prop:r.prop,pin:r.pin,due:r.due,done:false,ord:now,ts:now,up:now,src:'app'};if(r.who)base.who=r.who;if(r.og){base.og=true;base.ogFrom=r.due&&r.due>t?r.due:t;if(!base.due)base.due=t}
   switch(r.t){
     case 'log':{const L=S.logs[t]||{date:t,label:'',ord:pYmd(t).getTime(),lines:[]};const sm=String(r.text).match(/^([^:]{2,40}):\s*(.+)$/);write('logs',t,Object.assign({},L,{lines:[...(L.lines||[]),sm?{p:r.prop||'Gen',x:sm[2],s:r.state,sec:sm[1].trim()}:{p:r.prop||'Gen',x:r.text,s:r.state}]}));return 'Daily work'}
     case 'meet':{const M=S.meetings[t]||{date:t,title:'Team briefing',agenda:[],notes:'',items:[],ord:now};write('meetings',t,Object.assign({},M,{items:[...(M.items||[]),{x:r.text+(r.prop?' ('+r.prop+')':''),done:false}]}));return 'Team briefing'}
@@ -1321,7 +1335,7 @@ function openEdit(id){
   if(it.t==='walk'){
     const wls=walkLists().map(x=>x[0]);f+='<label class="lb" for="e-list">Walk-through list</label><input class="field" id="e-list" list="wl-opts" value="'+esc(it.list===WALK_NEW?'':(it.list||''))+'" placeholder="e.g. OXA weekly walk"><datalist id="wl-opts">'+wls.filter(x=>x!==WALK_NEW).map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>';
     f+='<label class="lb" for="e-loc">Location</label><input class="field" id="e-loc" value="'+esc(it.loc||'')+'">';
-    f+='<label class="lb">Status</label>'+seg('st',[['ns','Not started'],['ip','Doing'],['wait','Waiting'],['dec','Decide'],['done','Done']],it.st,' wrap');
+    f+='<label class="lb">Status</label>'+seg('st',[['ns','Not started'],['ip','Doing'],['wait','Waiting approval'],['dec','Decide'],['done','Done']],it.st,' wrap');
     f+='<label class="lb" for="e-who">Waiting on</label><input class="field" id="e-who" value="'+esc(it.who||'')+'" placeholder="Name">';
     f+=dueField(it)+impField(it);
   }else if(it.t==='doc'&&!it.once){
@@ -1330,6 +1344,7 @@ function openEdit(id){
     f+='<label class="lb">Status</label>'+seg('done',[['0','Balance left'],['1','Done']],it.done?'1':'0');
   }else{
     f+='<label class="lb">Island</label>'+seg('prop',[['','None'],['OXA','OXA'],['OSL','OSL']],it.prop||'');
+    if(it.t==='task')f+='<label class="lb">Runs</label>'+seg('og',[['','One day'],['1','Ongoing · several days']],it.og?'1':'');
     if(it.t==='fu')f+='<label class="lb" for="e-who">Person</label><input class="field" id="e-who" value="'+esc(it.who||'')+'" placeholder="e.g. GM">';
     f+=dueField(it)+impField(it);
     f+='<label class="lb">Move to</label>'+seg('t',[['task','Task'],['fu','Follow-up'],['buy','Buy'],['mail','Mail'],['info','Info']],it.t,' wrap');
@@ -1352,6 +1367,7 @@ function saveEdit(id){
   else{if($('#e-who'))p.who=$('#e-who').value.trim();
     if($('#e-due'))p.due=$('#e-due').value||'';
     const pr=readSeg('prop');if(pr!=null)p.prop=pr;
+    const og=readSeg('og');if(og!=null){p.og=og==='1';if(p.og&&!cur.og){p.ogFrom=(p.due&&p.due>todayStr())?p.due:todayStr();if(!p.due)p.due=todayStr();p.carry=0}}
     if($('#e-pin'))p.pin=$('#e-pin').classList.contains('on');
     const tt=readSeg('t');if(tt&&tt!==cur.t){p.t=tt;p.list=LISTNAME[tt]}
   }
