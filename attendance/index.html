@@ -492,10 +492,10 @@ function viewPeople(){
         <div class="acts"><button class="act c-AL" data-act="addleave" data-pid="${p.id}" aria-label="Add leave for ${esc(p.name)}">${IC.leave}Leave</button><button class="act c-blue" data-act="editp" data-pid="${p.id}" aria-label="Edit ${esc(p.name)}">${IC.edit}Edit</button></div></div></div>`).join("") + `</div>`; });
     h += `<button class="cta ghost" data-act="editp" data-pid="">Add a person</button><p class="note">Tap a row to edit. Swipe a row left for Leave and Edit.</p>`;
   } else if(S.ptab === "leave"){
-    const ls2 = [...S.cfg.leaves].sort((a,b) => b.from.localeCompare(a.from));
+    const ls2 = S.cfg.leaves.filter(l => (l.to || l.from) >= TODAY).sort((a,b) => b.from.localeCompare(a.from));
     h += ls2.length ? `<div class="list av">` + ls2.map(l => { const p = person(l.pid); return `<div class="li"><div class="swipe">
-        <button class="row" data-act="editl" data-id="${l.id}"><span class="avatar" aria-hidden="true">${esc(initials(p ? p.name : "?"))}</span><span class="t"><span class="n">${esc(p ? p.name : "Removed person")}</span><span class="d">${nice(l.from)} to ${nice(l.to || l.from)}${l.note ? " · " + esc(l.note) : ""}</span></span><span class="st c-${l.code}">${l.code}</span>${IC.chev}</button>
-        <div class="acts"><button class="act c-blue" data-act="editl" data-id="${l.id}">${IC.edit}Edit</button><button class="act c-AB" data-act="dell" data-id="${l.id}">${IC.trash}Delete</button></div></div></div>`; }).join("") + `</div>` : `<div class="list"><div class="empty">No leave recorded.</div></div>`;
+        <button class="row" data-act="editl" data-id="${l.id}"><span class="avatar" aria-hidden="true">${esc(initials(p ? p.name : "?"))}</span><span class="t"><span class="n">${esc(p ? p.name : "Removed person")}</span><span class="d">${nice(l.from)} to ${nice(l.to || l.from)}${person(l.rep) ? " · Replacement " + esc(person(l.rep).name) : ""}${l.note ? " · " + esc(l.note) : ""}</span></span><span class="st c-${l.code}">${l.code}</span>${IC.chev}</button>
+        <div class="acts"><button class="act c-blue" data-act="editl" data-id="${l.id}">${IC.edit}Edit</button><button class="act c-AB" data-act="dell" data-id="${l.id}">${IC.trash}Delete</button></div></div></div>`; }).join("") + `</div>` : `<div class="list"><div class="empty">No leave now. Finished leave drops off.</div></div>`;
     h += `<button class="cta ghost" data-act="editl" data-id="">Add leave</button><p class="note">Leave fills every day in the range, including the fixed off day. Swipe a row left to edit or delete.</p>`;
   } else {
     const rs = [...S.cfg.rota].sort((a,b) => a.date.localeCompare(b.date)).filter(r => r.date >= addDays(TODAY,-14));
@@ -614,7 +614,8 @@ function leaveSheet(id, pid){
       <div class="f"><label for="l-code">Type</label><select id="l-code">${["AL","SL","AB","O"].map(k => opt(k, CODE_NAME[k], l.code)).join("")}</select></div>
       <div class="f"><label for="l-from">From</label><input id="l-from" type="date" value="${esc(l.from)}"></div>
       <div class="f"><label for="l-to">To</label><input id="l-to" type="date" value="${esc(l.to || l.from)}"></div>
-      <div class="f"><label for="l-note">Note</label><input id="l-note" value="${esc(l.note)}" placeholder="Replacement, reason" autocomplete="off"></div>
+      <div class="f"><label for="l-rep">Replacement (casual staff only)</label><select id="l-rep"><option value="">None</option>${S.cfg.people.filter(p => p.grp !== "PERM").map(p => opt(p.id, p.name, l.rep || "")).join("")}</select></div>
+      <div class="f"><label for="l-note">Note</label><input id="l-note" value="${esc(l.note)}" placeholder="Reason" autocomplete="off"></div>
     </div>
     <button class="cta" data-act="savel" data-id="${id}">Save</button>
     ${id ? `<button class="cta danger" data-act="dell" data-id="${id}">Delete this leave</button>` : ""}
@@ -672,6 +673,7 @@ document.addEventListener("click", async e => {
   else if(a === "editl"){ if(!S.cfg.people.length){ toast("Add a person first."); return; } leaveSheet(el.dataset.id); }
   else if(a === "savel"){ const from = $("#l-from").value, to = $("#l-to").value || from; if(!from){ toast("Pick the first date."); return; } if(to < from){ toast("The last date is before the first."); return; }
     const data = {pid:$("#l-pid").value, code:$("#l-code").value, from, to, note:$("#l-note").value.trim()};
+    const pp = person(data.pid); data.rep = pp && pp.grp !== "PERM" && $("#l-rep").value !== data.pid ? $("#l-rep").value : "";
     const l = S.cfg.leaves.find(x => x.id === el.dataset.id); if(l) Object.assign(l, data); else S.cfg.leaves.push({id:uid(), ...data});
     saveCfg(); closeSheet(); render(); toast("Leave saved"); }
   else if(a === "dell"){ S.cfg.leaves = S.cfg.leaves.filter(x => x.id !== el.dataset.id); saveCfg(); closeSheet(); render(); toast("Leave deleted"); }
