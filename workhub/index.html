@@ -197,6 +197,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;font-variant-numeric:inh
 .tag.due{color:var(--ink-2);background:var(--fill)}
 .tag.due.today{color:var(--accent);background:var(--accent-soft)}
 .tag.due.late{color:var(--bad-t);background:rgba(var(--bad-rgb),0.17);background:color-mix(in srgb,var(--bad) 17%,transparent)}
+.tag.carry{color:var(--warn-t);background:var(--fill)}
 .tag.kind{color:var(--ink-2);background:transparent;padding:3px 0}
 .pinmark{flex:none;color:var(--pin);margin-top:2px}
 .pinmark svg{width:16px;height:16px}
@@ -799,6 +800,7 @@ function metaLine(i,o){
   if(o.kind)b.push('<span class="tag kind">'+esc(DEST[i.t]||'')+'</span>');
   if(i.prop)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
   if(i.due){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
+  if(i.carry&&!isDone(i)&&(i.t==='task'||i.t==='buy'))b.push('<span class="tag carry">↻ Carried '+i.carry+' day'+(i.carry>1?'s':'')+'</span>');
   if(o.list&&i.list)b.push('<span>'+esc(i.list)+'</span>');
   if(i.who)b.push('<span>'+esc(i.who)+'</span>');
   return b.length?'<div class="mt">'+b.join('')+'</div>':'';
@@ -990,6 +992,14 @@ function seedDeadlines(){
     if(other.length){if(own)write('items',id,null);other.forEach(([k,v])=>{if(!v.day)write('items',k,Object.assign({},v,{day,up:now}))})}
     else if(!own)write('items',id,{t:'doc',text:txt,day,ord:now,ts:now,up:now,src:'app'});
   });
+}
+/* unfinished tasks roll forward: anything still open from an earlier day moves to today. Safe to run again. */
+function rollTasks(){
+  const t=todayStr(),now=Date.now();let n=0;
+  Object.entries(S.items).forEach(([id,i])=>{
+    if(i&&(i.t==='task'||i.t==='buy')&&!isDone(i)&&i.due&&i.due<t){write('items',id,Object.assign({},i,{due:t,carry:(i.carry||0)+dDiff(t,i.due),up:now}));n++}
+  });
+  return n;
 }
 function makeBrief(force){
   const t=todayStr(),id=t+'-morning';
@@ -1520,7 +1530,7 @@ const ACT={
   bexport:()=>{const o={app:'workhub',v:1,at:Date.now()};for(const k of COLS)o[k]=S[k];saveFile('OXA-OSL_WorkHubBackup_'+todayStr()+'.json',JSON.stringify(o),'application/json');toast('Backup saved')},
   bimport:()=>pickFile('.json,application/json',txt=>{let o;try{o=JSON.parse(txt)}catch(e){toast('That file is not a backup');return}if(!o||typeof o!=='object'||!o.items){toast('That file is not a Work Hub backup');return}
     let n=0;for(const k of COLS){const src=o[k]||{};for(const id of Object.keys(src)){const a=S[k][id],b=src[id];if(!a||((b&&(b.up||b.ts||0))>(a.up||a.ts||0))){S[k][id]=b;n++}}}
-    cacheSave();seedDeadlines();render();toast('Restored · '+n+' records updated')})
+    cacheSave();seedDeadlines();rollTasks();render();toast('Restored · '+n+' records updated')})
 };
 function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Copied':'Copy blocked · select the text instead')}
 function saveFile(name,text,type){const blob=new Blob([text],{type:type||'application/octet-stream'});const nav=window.navigator;
@@ -1600,9 +1610,10 @@ function start(data){
   capHash();
   dbWait=false;db=null;sample=null;S.mode='local';render();
   seedDeadlines();
+  rollTasks();
   makeBrief();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){makeBrief();render()}});
-  setInterval(()=>{if(makeBrief())render()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollTasks();makeBrief();render()}});
+  setInterval(()=>{const r=rollTasks();if(makeBrief()||r)render()},60000);
 }
 start({});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
