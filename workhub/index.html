@@ -774,7 +774,7 @@ function writeErr(e){
   else if(c==='resource_exhausted')toast('Saving too fast. Wait a moment and try again');
   else toast('Could not save. Check your connection');
 }
-function hidden(v){return !v||v.t==='walk'||v.t==='off'||v.t==='pers'||(v.t==='proj'&&v.list==='Family villa replanting')}
+function hidden(v){return !v||['walk','fu','buy','info','proj'].includes(v.t)||v.t==='off'||v.t==='pers'||(v.t==='proj'&&v.list==='Family villa replanting')}
 function its(){return Object.entries(S.items).filter(([id,v])=>!hidden(v)).map(([id,v])=>Object.assign({},v,{id}))}
 function patchItem(id,patch){const cur=S.items[id];if(!cur)return;lastUndo={col:'items',id,prev:cur};write('items',id,Object.assign({},cur,patch,{up:Date.now()}))}
 function isDone(i){if(i.t==='walk')return i.st==='done';if(i.t==='doc')return i.once?!!i.done:docNext(i).done;if(i.t==='off'||i.t==='ref')return false;return !!i.done}
@@ -796,13 +796,14 @@ function md(text){
   }
   if(inUl)h+='</ul>';return h;
 }
-function sortItems(a,b){if(!!b.pin-!!a.pin)return !!b.pin-!!a.pin;if(a.due&&b.due&&a.due!==b.due)return a.due<b.due?-1:1;if(!!a.due!==!!b.due)return a.due?-1:1;return (a.ord||0)-(b.ord||0)}
+function sortItems(a,b){if(!!b.mgmt-!!a.mgmt)return !!b.mgmt-!!a.mgmt;if(!!b.pin-!!a.pin)return !!b.pin-!!a.pin;if(a.due&&b.due&&a.due!==b.due)return a.due<b.due?-1:1;if(!!a.due!==!!b.due)return a.due?-1:1;return (a.ord||0)-(b.ord||0)}
 function groupBy(arr,key){const m=new Map();for(const x of arr){const k=x[key]||'';if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m}
 
 /* ---------- row templates ---------- */
 function metaLine(i,o){
   o=o||{};const b=[];const t=todayStr();
   if(o.kind)b.push('<span class="tag kind">'+esc(DEST[i.t]||'')+'</span>');
+  if(i.mgmt&&!isDone(i))b.push('<span class="tag mg">Management</span>');
   if(i.prop&&!o.meet)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
   if(i.due&&!(o.meet&&(dDiff(i.due,t)>=0||isDone(i)))){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
   if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n+'':'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>')}
@@ -888,10 +889,12 @@ function attCode(p,d,cfg,md){
 }
 function attAway(d){const cfg=attCfg();if(!cfg||!cfg.people)return null;const md=attMonth(d.slice(0,7));
   return cfg.people.map(p=>({p,c:attCode(p,d,cfg,md),lv:(cfg.leaves||[]).find(l=>l.pid===p.id&&l.from<=d&&d<=(l.to||l.from))})).filter(x=>x.c&&x.c!=='P')}
-function offTile(prop,away){
-  const arr=away?away.filter(x=>x.p.prop===prop||x.p.prop==='Both'):[];
-  const body=away==null?'<p>Open Attendance once on this device to see who is off.</p>':arr.length?'<p>'+arr.map(x=>esc(x.p.name.split(' ')[0])+(x.c!=='O'?' <i>'+x.c+'</i>':'')).join(', ')+'</p>':'<p>Everyone working</p>';
-  return '<a class="offt" href="../attendance/" style="text-decoration:none;color:inherit"><h3><span style="color:var(--'+prop.toLowerCase()+'-t)">'+prop+' off today</span><b>'+(away==null?'–':arr.length)+'</b></h3>'+body+'</a>';
+function offTile(prop,away,away2){
+  const mine=a=>a?a.filter(x=>x.p.prop===prop||x.p.prop==='Both'):[];
+  const nm=a=>a.map(x=>esc(x.p.name.split(' ')[0])+(x.c!=='O'?' <i>'+x.c+'</i>':'')).join(', ')||'none';
+  const a1=mine(away),a2=mine(away2);
+  const body=away==null?'<p>Open Attendance once on this device to see who is off.</p>':'<p><b>Today</b> '+nm(a1)+'</p><p><b>Tomorrow</b> '+nm(a2)+'</p>';
+  return '<a class="offt" href="../attendance/" style="text-decoration:none;color:inherit"><h3><span style="color:var(--'+prop.toLowerCase()+'-t)">'+prop+' off</span><b>'+(away==null?'–':a1.length)+'</b></h3>'+body+'</a>';
 }
 /* desk: docs, mails, discussion points, dated items, monthly deadlines */
 function docRow(i){const t=todayStr();const d=i.once?{due:i.due,done:!!i.done}:docNext(i);const late=!d.done&&d.due&&dDiff(d.due,t)<0;
@@ -899,30 +902,18 @@ function docRow(i){const t=todayStr();const d=i.once?{due:i.due,done:!!i.done}:d
 function deskData(){
   const t=todayStr(),all=its(),open=all.filter(i=>!isDone(i));
   const monthly=all.filter(i=>i.t==='doc'&&!i.once).map(i=>Object.assign({},i,docNext(i))).filter(i=>!i.done&&dDiff(i.due,t)<=5);
-  const docs=open.filter(i=>i.t==='doc'&&i.once&&(!i.due||i.due<=addDays(t,3)));
-  const mails=open.filter(i=>i.t==='mail'&&(!i.due||i.due<=t));
-  /* walk-through points stay in Ongoing / Lists only */
-  const disc=[];
-  const used=new Set([...docs,...mails].map(i=>i.id));
-  const dated=open.filter(i=>i.due&&!used.has(i.id)&&['info','proj','fu','buy','mail','doc','task'].includes(i.t)&&i.due>t&&dDiff(i.due,t)<=7).sort(sortItems);
-  const info=open.filter(i=>i.t==='info'&&(!i.due||i.due<=t));
-  return {monthly,docs,mails,disc,dated,info,n:docs.length+mails.length+dated.length+info.length};
+  const docs=open.filter(i=>i.t==='doc'&&i.once).sort(sortItems);
+  const mails=open.filter(i=>i.t==='mail').sort(sortItems);
+  return {monthly,docs,mails,disc:[],dated:[],info:[],n:docs.length+mails.length};
 }
 /* Today list, one order: important → monthly docs → tasks (due today on top) → plan → follow-ups due. No walk-through points. */
 function planData(){
-  const t=todayStr(),all=its(),open=all.filter(i=>!isDone(i));
-  const imp=open.filter(i=>i.pin&&i.t!=='walk').sort(sortItems);
-  const ids=new Set(imp.map(i=>i.id));
-  const D=deskData();
-  const dm=open.filter(i=>!ids.has(i.id)&&(i.t==='mail'||(i.t==='doc'&&i.once))&&i.due&&i.due<=t);
-  const docs=D.monthly.length+dm.length;
-  const dueNow=i=>i.due&&i.due<=t;
-  const tasks=open.filter(i=>!ids.has(i.id)&&((i.t==='task'&&(!i.due||i.due<=t))||(['buy','info','proj'].includes(i.t)&&dueNow(i))))
-    .sort((a,b)=>(dueNow(b)-dueNow(a))||sortItems(a,b));
-  const LL=logLines();const prev=LL.filter(x=>x.date&&x.date<t).map(x=>x.date).sort().pop();
-  const plan=LL.filter(x=>(x.date===t||x.date===prev)&&x.s==='plan');
-  const fu=open.filter(i=>!ids.has(i.id)&&i.t==='fu'&&dueNow(i)).sort(sortItems);
-  return {imp,monthly:D.monthly,dm,tasks,plan,fu,todayLog:[],ong:[],n:imp.length+docs+tasks.length+plan.length+fu.length};
+  const t=todayStr(),open=its().filter(i=>i.t==='task'&&!isDone(i));
+  const today=open.filter(i=>!i.due||i.due<=t).sort(sortItems);
+  const mg=today.filter(i=>i.mgmt),im=today.filter(i=>i.pin&&!i.mgmt),rest=today.filter(i=>!i.pin&&!i.mgmt);
+  const td=rest.filter(i=>i.due),nd=rest.filter(i=>!i.due);
+  const impAll=open.filter(i=>i.mgmt||i.pin).sort(sortItems);
+  return {mg,im,td,nd,tasks:today,imp:[...mg,...im],impAll,monthly:deskData().monthly,dm:[],plan:[],fu:[],n:today.length};
 }
 function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id}));return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
 function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'&&!x.meet?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+(x.meet?'':({done:'Done',ongoing:'Ongoing',plan:'Tomorrow'}[x.s]||''))+'</span></button>'}
@@ -1285,7 +1276,7 @@ function capPreview(){
 }
 function fileLine(r){
   const now=Date.now(),t=todayStr();
-  const base={text:r.text,prop:r.prop,pin:r.pin,due:r.due,done:false,ord:now,ts:now,up:now,src:'app'};if(r.who)base.who=r.who;if(r.og){base.og=true;base.ogFrom=r.due&&r.due>t?r.due:t;if(!base.due)base.due=t}
+  const base={text:r.text,prop:r.prop,pin:r.pin,due:r.due,done:false,ord:now,ts:now,up:now,src:'app'};if(r.who)base.who=r.who;if(r.mgmt){base.mgmt=true;base.pin=true}if(r.og){base.og=true;base.ogFrom=r.due&&r.due>t?r.due:t;if(!base.due)base.due=t}
   switch(r.t){
     case 'log':{const L=S.logs[t]||{date:t,label:'',ord:pYmd(t).getTime(),lines:[]};const sm=String(r.text).match(/^([^:]{2,40}):\s*(.+)$/);write('logs',t,Object.assign({},L,{lines:[...(L.lines||[]),sm?{p:r.prop||'Gen',x:sm[2],s:r.state,sec:sm[1].trim()}:{p:r.prop||'Gen',x:r.text,s:r.state}]}));return 'Daily work'}
     case 'meet':{const M=S.meetings[t]||{date:t,title:'Team briefing',agenda:[],notes:'',items:[],ord:now};write('meetings',t,Object.assign({},M,{items:[...(M.items||[]),{x:r.text+(r.prop?' ('+r.prop+')':''),done:false}]}));return 'Team briefing'}
