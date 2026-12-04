@@ -1102,10 +1102,18 @@ function meetCard(m,cls,meta){
   return card(esc(m.title||'Meeting'),meta||(m.date?fmtDay(m.date):''),b,cls);
 }
 
+function cleanCounts(){
+  const t=todayStr(),OLD=['fu','buy','info','proj','walk','ref'];
+  const ids=[];let done=0,old=0;
+  Object.entries(S.items).forEach(([id,i])=>{if(!i)return;if(OLD.includes(i.t)){ids.push(id);old++}else if(i.t==='task'&&i.done){ids.push(id);done++}});
+  const logIds=Object.keys(S.logs).filter(k=>S.logs[k]);
+  const briefIds=Object.keys(S.briefs).filter(k=>S.briefs[k]&&!String(k).startsWith(t));
+  return {ids,done,old,logs:logIds.length,briefs:briefIds.length,logIds,briefIds};
+}
 function syncFold(){
   const all=its();
   const modeTx={live:'Saved on this device',cache:'Saved on this device',local:'Saved on this device · works offline',connecting:'Loading…'}[S.mode];
-  return fold('sync','Sync and backup','<span class="sync '+S.mode+'"></span>','<div class="kv"><span>Status</span><span>'+modeTx+'</span></div><div class="kv"><span>App version</span><span>'+(window.APPV?'v'+APPV:'–')+'</span></div><div class="kv"><span>Items</span><span>'+all.length+' items</span></div><div class="card-f"><button class="btn sm primary" data-act="bexport">Save backup file</button><button class="btn sm" data-act="bimport">Restore from file</button><button class="btn sm" data-act="copy">Copy backup</button><button class="btn sm danger" data-act="purge">Clear done items</button></div><div class="empty" style="padding-top:4px">Data stays on this device only. Save a backup each week. To move data to another device, save the file, AirDrop it, then Restore there. Restore merges: newer edits win.</div>');
+  return fold('sync','Sync and backup','<span class="sync '+S.mode+'"></span>','<div class="kv"><span>Status</span><span>'+modeTx+'</span></div><div class="kv"><span>App version</span><span>'+(window.APPV?'v'+APPV:'–')+'</span></div><div class="kv"><span>Items</span><span>'+all.length+' items</span></div><div class="card-f"><button class="btn sm primary" data-act="bexport">Save backup file</button><button class="btn sm" data-act="bimport">Restore from file</button><button class="btn sm" data-act="copy">Copy backup</button><button class="btn sm danger" data-act="cleanup">Clean up</button></div><div class="empty" style="padding-top:4px">Data stays on this device only. Save a backup each week. To move data to another device, save the file, AirDrop it, then Restore there. Restore merges: newer edits win.</div>');
 }
 const VIEWS={today:vToday,lists:vLists,walk:vWalk};
 
@@ -1478,6 +1486,9 @@ const ACT={
   search:()=>openSearch(),
   theme:(id,a)=>{lsSet('wh.theme',a.dataset.t);applyTheme();render()},
   copy:()=>{const o={};for(const k of COLS)o[k]=S[k];const txt=JSON.stringify(o,null,1);try{navigator.clipboard.writeText(txt).then(()=>toast('Backup copied'),()=>toast('Copy was blocked by the browser'))}catch(e){toast('Copy was blocked by the browser')}},
+  cleanup:()=>{const c=cleanCounts();
+    openSheet(shH('Clean up')+'<div class="hint" style="margin:-6px 2px 10px">This permanently deletes:</div><div class="kv"><span>Done tasks</span><span>'+c.done+'</span></div><div class="kv"><span>Old hidden items (follow-ups, buy, info, projects, walk-through)</span><span>'+c.old+'</span></div><div class="kv"><span>Daily log days</span><span>'+c.logs+'</span></div><div class="kv"><span>Old morning briefs</span><span>'+c.briefs+'</span></div><div class="hint" style="margin:10px 2px">Open tasks, mails, documents, team briefing points and meeting points stay. Save a backup first.</div><div class="sh-actions stick"><button class="btn" data-act="bexport">Save backup first</button><button class="btn danger" data-act="cleango">Delete</button></div>')},
+  cleango:()=>{const c=cleanCounts();c.ids.forEach(id=>write('items',id,null));c.logIds.forEach(id=>write('logs',id,null));c.briefIds.forEach(id=>write('briefs',id,null));lastUndo=null;closeSheet();toast('Cleaned up · '+(c.ids.length+c.logIds.length+c.briefIds.length)+' removed');render()},
   purge:(id,a)=>{
     if(a.dataset.confirm!=='1'){a.dataset.confirm='1';a.textContent='Tap again to clear '+its().filter(i=>['task','fu','buy','pers','mail','inbox'].includes(i.t)&&i.done).length+' done items';return}
     const old=its().filter(i=>['task','fu','buy','pers','mail','inbox'].includes(i.t)&&i.done);old.forEach(i=>write('items',i.id,null));lastUndo=null;toast('Cleared '+old.length+' done items');
