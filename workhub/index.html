@@ -889,7 +889,7 @@ function attAway(d){const cfg=attCfg();if(!cfg||!cfg.people)return null;const md
   return cfg.people.map(p=>({p,c:attCode(p,d,cfg,md),lv:(cfg.leaves||[]).find(l=>l.pid===p.id&&l.from<=d&&d<=(l.to||l.from))})).filter(x=>x.c&&x.c!=='P')}
 function offTile(prop,away,away2){
   const mine=a=>a?a.filter(x=>x.p.prop===prop||x.p.prop==='Both'):[];
-  const nm=a=>a.map(x=>esc(x.p.name.split(' ')[0])+(x.c!=='O'?' <i>'+x.c+'</i>':'')).join(', ')||'none';
+  const nm=a=>a.map(x=>esc(x.p.name.split(' ').filter((w,i,A)=>!(i<A.length-1&&/^(md|mohd|mohammad)\.?$/i.test(w)))[0])+(x.c!=='O'?' <i>'+x.c+'</i>':'')).join(', ')||'none';
   const a1=mine(away),a2=mine(away2);
   const body=away==null?'<p>Open Attendance once on this device to see who is off.</p>':'<p><b>Today</b> '+nm(a1)+'</p><p><b>Tomorrow</b> '+nm(a2)+'</p>';
   return '<a class="offt" href="../attendance/" style="text-decoration:none;color:inherit"><h3><span style="color:var(--'+prop.toLowerCase()+'-t)">'+prop+' off</span><b>'+(away==null?'–':a1.length)+'</b></h3>'+body+'</a>';

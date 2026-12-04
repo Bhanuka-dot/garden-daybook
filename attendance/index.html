@@ -376,7 +376,7 @@ function writeDoc(path, getData){
       q.dirty = false;
       const data = JSON.parse(JSON.stringify(getData()));
       try{
-        if(S.db) await S.db.doc(path).set(data); else ls("gl-att/" + path, data);
+        if(S.db) await S.db.doc(path).set(data); ls("gl-att/" + path, data);
       }catch(e){
         try{ if(S.db){ await new Promise(r => setTimeout(r, 900)); await S.db.doc(path).set(data); } }
         catch(e2){ toast("Could not save. Check the connection and mark again."); }
