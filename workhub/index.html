@@ -803,7 +803,7 @@ function metaLine(i,o){
   if(o.kind)b.push('<span class="tag kind">'+esc(DEST[i.t]||'')+'</span>');
   if(i.prop)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
   if(i.due){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
-  if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n:'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>')}
+  if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1,m=i.ogTo?dDiff(i.ogTo,i.ogFrom||t)+1:0;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n+(m>=n?' of '+m:''):'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>');if(i.ogTo)b.push('<span class="tag'+(i.ogTo<t?' carry':'')+'">'+(i.ogTo<t?'Past finish ':'Finish ')+fmtDay(i.ogTo)+'</span>')}
   else if(i.carry&&!isDone(i)&&(i.t==='task'||i.t==='buy'))b.push('<span class="tag carry">↻ Carried '+i.carry+' day'+(i.carry>1?'s':'')+'</span>');
   if(o.list&&i.list)b.push('<span>'+esc(i.list)+'</span>');
   if(i.who)b.push('<span>'+esc(i.who)+'</span>');
@@ -979,7 +979,7 @@ function buildBrief(t){
   const P=planData(),D=deskData();
   sec('Important',P.imp.map(tag));
   sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')').concat(P.dm.map(tag)));
-  sec('Ongoing tasks',P.tasks.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)));
+  sec('Ongoing tasks',P.tasks.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)+(i.ogTo?' of '+(dDiff(i.ogTo,i.ogFrom||t)+1)+', finish '+fmtDay(i.ogTo):'')));
   const carried=P.tasks.filter(i=>!i.og&&i.carry&&(i.t==='task'||i.t==='buy')).sort((a,b)=>b.carry-a.carry);
   sec('Carried from earlier',carried.map(i=>tag(i)+' – carried '+i.carry+' day'+(i.carry>1?'s':'')));
   sec('Tasks',P.tasks.filter(i=>!i.carry&&!i.og).map(tag));
@@ -1166,7 +1166,7 @@ function vHub(){
   const th=lsGet('wh.theme')||'auto';
   const th2=th==='light'?'light':'matte';h+=fold('look','Appearance',th2==='light'?'Light':'Matte dark','<div class="card-b"><div class="seg" style="margin:0">'+[['matte','Matte dark'],['light','Light']].map(([k,l])=>'<button class="'+(th2===k?'on':'')+'" data-act="theme" data-t="'+k+'">'+l+'</button>').join('')+'</div></div>');
   const modeTx={live:'Saved on this device',cache:'Saved on this device',local:'Saved on this device · works offline',connecting:'Loading…'}[S.mode];
-  h+=fold('sync','Sync and backup','<span class="sync '+S.mode+'"></span>','<div class="kv"><span>Status</span><span>'+modeTx+'</span></div><div class="kv"><span>Items</span><span>'+all.length+' items · '+Object.keys(S.logs).length+' log days · '+Object.keys(S.briefs).length+' briefs</span></div><div class="card-f"><button class="btn sm primary" data-act="bexport">Save backup file</button><button class="btn sm" data-act="bimport">Restore from file</button><button class="btn sm" data-act="copy">Copy backup</button><button class="btn sm danger" data-act="purge">Clear done items</button></div><div class="empty" style="padding-top:4px">Data stays on this device only. Save a backup each week. To move data to another device, save the file, AirDrop it, then Restore there. Restore merges: newer edits win.</div>');
+  h+=fold('sync','Sync and backup','<span class="sync '+S.mode+'"></span>','<div class="kv"><span>Status</span><span>'+modeTx+'</span></div><div class="kv"><span>App version</span><span>'+(window.APPV?'v'+APPV:'–')+'</span></div><div class="kv"><span>Items</span><span>'+all.length+' items · '+Object.keys(S.logs).length+' log days · '+Object.keys(S.briefs).length+' briefs</span></div><div class="card-f"><button class="btn sm primary" data-act="bexport">Save backup file</button><button class="btn sm" data-act="bimport">Restore from file</button><button class="btn sm" data-act="copy">Copy backup</button><button class="btn sm danger" data-act="purge">Clear done items</button></div><div class="empty" style="padding-top:4px">Data stays on this device only. Save a backup each week. To move data to another device, save the file, AirDrop it, then Restore there. Restore merges: newer edits win.</div>');
   h+=fold('install','Add to Home Screen','','<ol class="steps"><li>Open the link once in Safari while online.</li><li>Tap Share, then <b>Add to Home Screen</b>. On a Mac: Safari › File › <b>Add to Dock</b>.</li><li>Open it from the icon. It now works with no internet.</li></ol>');
   return h+'</div>';
 }
@@ -1344,7 +1344,8 @@ function openEdit(id){
     f+='<label class="lb">Status</label>'+seg('done',[['0','Balance left'],['1','Done']],it.done?'1':'0');
   }else{
     f+='<label class="lb">Island</label>'+seg('prop',[['','None'],['OXA','OXA'],['OSL','OSL']],it.prop||'');
-    if(it.t==='task')f+='<label class="lb">Runs</label>'+seg('og',[['','One day'],['1','Ongoing · several days']],it.og?'1':'');
+    if(it.t==='task'){f+='<label class="lb">Progress</label>'+seg('og',[['','Not started'],['1','Started · ongoing']],it.og?'1':'');
+      f+='<label class="lb" for="e-ogto">Expected finish · for work that takes a few days</label><input class="field" type="date" id="e-ogto" value="'+esc(it.ogTo||'')+'"><div class="form-row" style="margin-top:8px">'+[['2','2 days'],['3','3 days'],['5','5 days'],['7','1 week'],['','Clear']].map(([d,l])=>'<button class="btn sm" data-act="ogpick" data-d="'+d+'">'+l+'</button>').join('')+'</div>'}
     if(it.t==='fu')f+='<label class="lb" for="e-who">Person</label><input class="field" id="e-who" value="'+esc(it.who||'')+'" placeholder="e.g. GM">';
     f+=dueField(it)+impField(it);
     f+='<label class="lb">Move to</label>'+seg('t',[['task','Task'],['fu','Follow-up'],['buy','Buy'],['mail','Mail'],['info','Info']],it.t,' wrap');
@@ -1356,6 +1357,7 @@ function openEdit(id){
 }
 function dueField(it){return '<label class="lb" for="e-due">Date</label><input class="field" type="date" id="e-due" value="'+esc(it.due||'')+'"><div class="form-row" style="margin-top:8px"><button class="btn sm" data-act="duepick" data-d="0">Today</button><button class="btn sm" data-act="duepick" data-d="1">Tomorrow</button><button class="btn sm" data-act="duepick" data-d="7">In a week</button><button class="btn sm" data-act="duepick" data-d="">Clear</button></div>'}
 function impField(it){return '<div class="form-row" style="justify-content:space-between;margin-top:14px"><span style="font-weight:600">★ Important</span><button class="switch'+(it.pin?' on':'')+'" id="e-pin" data-act="pinsw" role="switch" aria-checked="'+!!it.pin+'" aria-label="Important"></button></div>'}
+window.APPV='';try{caches.keys().then(k=>{const v=k.filter(x=>/^daybook-v\d+$/.test(x)).map(x=>+x.slice(9)).sort((a,b)=>b-a)[0];if(v){APPV=v;if(S.ui.view==='hub')render()}}).catch(()=>{})}catch(e){}
 function readSeg(name){const b=document.querySelector('[data-seg="'+name+'"] button.on');return b?b.dataset.v:null}
 function saveEdit(id){
   const cur=S.items[id];if(!cur)return;const p={text:$('#e-text').value.trim()||cur.text,note:($('#e-note')||{}).value||''};
@@ -1367,7 +1369,8 @@ function saveEdit(id){
   else{if($('#e-who'))p.who=$('#e-who').value.trim();
     if($('#e-due'))p.due=$('#e-due').value||'';
     const pr=readSeg('prop');if(pr!=null)p.prop=pr;
-    const og=readSeg('og');if(og!=null){p.og=og==='1';if(p.og&&!cur.og){p.ogFrom=(p.due&&p.due>todayStr())?p.due:todayStr();if(!p.due)p.due=todayStr();p.carry=0}}
+    const og=readSeg('og');if(og!=null){p.og=og==='1';if(p.og&&!cur.og){p.ogFrom=todayStr();p.due=todayStr();p.carry=0}}
+    if($('#e-ogto'))p.ogTo=$('#e-ogto').value||'';
     if($('#e-pin'))p.pin=$('#e-pin').classList.contains('on');
     const tt=readSeg('t');if(tt&&tt!==cur.t){p.t=tt;p.list=LISTNAME[tt]}
   }
@@ -1525,6 +1528,7 @@ const ACT={
   capkeep:(id,a)=>{a.classList.toggle('on');const on=a.classList.contains('on');a.setAttribute('aria-checked',on);lsSet('wh.capKeep',on?'1':'0');haptic()},
   qcadd:()=>qcAdd(),
   segpick:(id,a)=>{a.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===a));haptic()},
+  ogpick:(id,a)=>{const d=a.dataset.d;$('#e-ogto').value=d===''?'':addDays(todayStr(),+d-1);if(d!=='')document.querySelectorAll('[data-seg="og"] button').forEach(b=>b.classList.toggle('on',b.dataset.v==='1'));haptic()},
   duepick:(id,a)=>{const d=a.dataset.d;$('#e-due').value=d===''?'':addDays(todayStr(),+d)},
   pinsw:(id,a)=>{a.classList.toggle('on');a.setAttribute('aria-checked',a.classList.contains('on'));haptic()},
   esave:(id,a)=>saveEdit(a.dataset.id),
