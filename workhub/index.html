@@ -802,8 +802,8 @@ function groupBy(arr,key){const m=new Map();for(const x of arr){const k=x[key]||
 function metaLine(i,o){
   o=o||{};const b=[];const t=todayStr();
   if(o.kind)b.push('<span class="tag kind">'+esc(DEST[i.t]||'')+'</span>');
-  if(i.prop)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
-  if(i.due){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
+  if(i.prop&&!o.meet)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
+  if(i.due&&!(o.meet&&(dDiff(i.due,t)>=0||isDone(i)))){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
   if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n+'':'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>')}
   else if(i.carry&&!isDone(i)&&(i.t==='task'||i.t==='buy'))b.push('<span class="tag carry">↻ Carried '+i.carry+' day'+(i.carry>1?'s':'')+'</span>');
   if(o.list&&i.list)b.push('<span>'+esc(i.list)+'</span>');
@@ -924,7 +924,7 @@ function planData(){
   return {imp,monthly:D.monthly,dm,tasks,plan,fu,todayLog:[],ong:[],n:imp.length+docs+tasks.length+plan.length+fu.length};
 }
 function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id}));return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
-function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+({done:'Done',ongoing:'Ongoing',plan:'Tomorrow'}[x.s]||'')+'</span></button>'}
+function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'&&!x.meet?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+({done:'Done',ongoing:'Ongoing',plan:'Tomorrow'}[x.s]||'')+'</span></button>'}
 function subH(label,n,add){return '<div class="group-h"><span>'+label+(n!=null?' · '+n:'')+'</span>'+(add||'')+'</div>'}
 
 function vToday(){
@@ -1056,40 +1056,29 @@ function vLists(){
 
 /* Ongoing: daily log lines and walk-through works, by island, date and section */
 function vWalk(){
-  const isl=S.ui.oprop||'OXA',t=todayStr(),tm=addDays(t,1),yd=addDays(t,-1);
-  const inIsl=p=>isl==='All'||!p||p==='Gen'||p===isl;
+  const t=todayStr(),tm=addDays(t,1),yd=addDays(t,-1);
+  const isl=p=>p==='OXA'||p==='OSL'?p:'';
+  const G={OXA:{d:[],o:[],m:[]},OSL:{d:[],o:[],m:[]},'':{d:[],o:[],m:[]}};
+  /* daily lines: yesterday + today, latest state per line */
   const key=x=>(x.p+'|'+x.sec+'|'+String(x.x||'').toLowerCase().replace(/\W+/g,' ').trim());
-  /* only yesterday and today */
-  const LL=logLines().filter(x=>inIsl(x.p)&&x.date&&x.date>=yd).sort((a,b)=>a.date.localeCompare(b.date)||a.ix-b.ix);
-  const last=new Map(),first=new Map();
-  LL.forEach(x=>{const k=key(x);if(!first.has(k))first.set(k,x.date);last.set(k,x)});
-  const ongL=[],tmrL=[],doneL=[];
-  for(const [k,x] of last){
-    const s=x.s||'ongoing',f=first.get(k);
-    if(s==='done')doneL.push({kind:'l',x,sec:x.sec});
-    else if(s==='plan'&&x.date>=t)tmrL.push({kind:'l',x,sec:x.sec});
-    else ongL.push({kind:'l',x:Object.assign({},x,{since:f<t?f:''}),sec:x.sec});
+  const LL=logLines().filter(x=>x.date&&x.date>=yd).sort((a,b)=>a.date.localeCompare(b.date)||a.ix-b.ix);
+  const last=new Map();LL.forEach(x=>last.set(key(x),x));
+  for(const x of last.values()){const g=G[isl(x.p)],s=x.s||'ongoing',e={kind:'l',x};
+    if(s==='done'){if(x.date===t)g.d.push(e)}else if(s==='plan'){if(x.date>=t)g.m.push(e)}else g.o.push(e)}
+  /* tasks */
+  its().filter(i=>i.t==='task').forEach(i=>{const g=G[isl(i.prop)],e={kind:'i',i};
+    if(isDone(i)){const d=ymd(new Date(i.doneAt||i.up||0));if(d===t)g.d.push(e);return}
+    if(i.og){(((i.ogFrom||t)<=t)?g.o:g.m).push(e);return}
+    if(!i.due||i.due<=t)g.o.push(e);else if(i.due===tm)g.m.push(e)});
+  const row=e=>{if(e.kind==='i')return rowItem(e.i,{meet:1});const x=e.x,dn=x.s==='done';
+    return '<div class="mrow'+(dn?' done':'')+'"><button class="chk" data-act="linest" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'" data-s="'+(dn?'ongoing':'done')+'" aria-label="'+(dn?'Mark ongoing':'Mark done')+'">'+ic.tick+'</button>'+lineRow(Object.assign({},x,{meet:1}))+'</div>'};
+  const grp=(lab,arr)=>'<div class="sec-h">'+lab+'<span>'+arr.length+'</span></div>'+(arr.length?arr.map(row).join(''):'<div class="empty" style="padding:2px 16px 10px">Nothing yet</div>');
+  let h=title('Ongoing','4 PM meeting · '+fmtDay(t))+'<div class="flow">';
+  for(const k of ['OXA','OSL','']){const g=G[k];
+    if(!k&&!g.d.length&&!g.o.length&&!g.m.length)continue;
+    h+=card(k||'No island',plusB('D '+(k?k+' ':'')+'tmrw '),grp('Done today',g.d)+grp('Ongoing',g.o)+grp('Starting tomorrow',g.m));
   }
-  const I=its().filter(i=>i.t==='task'&&inIsl(i.prop));
-  I.filter(i=>i.og).forEach(i=>{
-    if(isDone(i)){const d=i.up?ymd(new Date(i.up)):'';if(d>=yd)doneL.push({kind:'i',i,sec:'Tasks'});return}
-    const from=i.ogFrom||i.due||t;
-    if(from<=t)ongL.push({kind:'i',i,sec:'Tasks'});else if(from===tm)tmrL.push({kind:'i',i,sec:'Tasks'});
-  });
-  I.filter(i=>!i.og&&!isDone(i)&&i.due===tm).forEach(i=>tmrL.push({kind:'i',i,sec:'Tasks'}));
-  const mrow=e=>{if(e.kind==='i')return rows([e.i]);const x=e.x,dn=x.s==='done';
-    return '<div class="mrow'+(dn?' done':'')+'"><button class="chk" data-act="linest" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'" data-s="'+(dn?'ongoing':'done')+'" aria-label="'+(dn?'Mark ongoing':'Mark done')+'">'+ic.tick+'</button>'+lineRow(Object.assign({},x,{sec:''}))+'</div>'};
-  const body=arr=>{const m=new Map();arr.forEach(e=>{if(!m.has(e.sec))m.set(e.sec,[]);m.get(e.sec).push(e)});let b='';
-    for(const [sec,a] of m){b+='<div class="sec-h">'+esc(sec)+'<span>'+a.length+'</span></div>'+a.map(mrow).join('')}return b};
-  const pre=isl==='All'?'':isl+' ';
-  let h=title('Ongoing','4 PM meeting · '+fmtDay(t));
-  h+='<div class="seg">'+[['OXA','OXA'],['OSL','OSL'],['All','All']].map(([k,l])=>'<button class="'+(isl===k?'on':'')+'" data-act="oprop" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
-  h+='<div class="hint" style="margin:-4px 2px 10px">Tap the circle to mark done. Tap it again to put it back to ongoing.</div>';
-  h+='<div class="flow">';
-  h+=card('Ongoing · '+ongL.length,plusB('D '+pre),ongL.length?body(ongL):'<div class="empty">Nothing ongoing from yesterday or today. Capture <b>D '+(pre||'OXA ')+'Pool deck: trimming ongoing</b>.</div>');
-  h+=card('Starting tomorrow · '+tmrL.length,plusB('D '+pre+'tmrw '),tmrL.length?body(tmrL):'<div class="empty">Add meeting points with <b>+</b>. They move to Ongoing tomorrow.</div>');
-  h+=card('Done · today & yesterday · '+doneL.length,'',doneL.length?body(doneL):'<div class="empty">Nothing marked done yet.</div>');
-  return h+'</div>';
+  return h+'</div><div class="hint" style="margin:8px 2px">Tap a circle to mark done. <b>+</b> adds a point for tomorrow.</div>';
 }
 function vLog(){
   const t=todayStr();
