@@ -1,5 +1,5 @@
 /* Offline cache for Garden Daybook. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v20';
+const VERSION = 'daybook-v21';
 const FILES = [
   './',
   './index.html',

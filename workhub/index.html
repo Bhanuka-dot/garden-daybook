@@ -596,7 +596,7 @@ const WDS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday
 const MOS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WDMAP={sun:0,sunday:0,mon:1,monday:1,tue:2,tues:2,tus:2,tuesday:2,wed:3,wen:3,weds:3,wednesday:3,thu:4,thur:4,thurs:4,thus:4,thursday:4,fri:5,friday:5,sat:6,saturday:6};
 const MOMAP={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
-const PFX={D:'log',R:'fu',T:'task',W:'walk',M:'meet',B:'buy',E:'mail',C:'doc',N:'info',P:'proj'};
+const PFX={D:'log',R:'fu',T:'task',M:'meet',B:'buy',E:'mail',C:'doc',N:'info',P:'proj'};
 const DEST={log:'Daily updates',fu:'Follow-ups',task:'Tasks',walk:'Walk-through',meet:'Team briefing',buy:'Purchasing',mail:'Mails',doc:'Documents',info:'Information',proj:'Information',inbox:'Inbox',off:'Off days',pers:'Personal'};
 const DATED=new Set(['fu','task','buy','proj','inbox','mail','doc','info','walk']);
 const STOP=new Set('the and for with from that this area side main road plants plant add remove trim more some all into over near new done get got'.split(' '));
@@ -773,7 +773,7 @@ function writeErr(e){
   else if(c==='resource_exhausted')toast('Saving too fast. Wait a moment and try again');
   else toast('Could not save. Check your connection');
 }
-function hidden(v){return !v||v.t==='off'||v.t==='pers'||(v.t==='proj'&&v.list==='Family villa replanting')}
+function hidden(v){return !v||v.t==='walk'||v.t==='off'||v.t==='pers'||(v.t==='proj'&&v.list==='Family villa replanting')}
 function its(){return Object.entries(S.items).filter(([id,v])=>!hidden(v)).map(([id,v])=>Object.assign({},v,{id}))}
 function patchItem(id,patch){const cur=S.items[id];if(!cur)return;lastUndo={col:'items',id,prev:cur};write('items',id,Object.assign({},cur,patch,{up:Date.now()}))}
 function isDone(i){if(i.t==='walk')return i.st==='done';if(i.t==='doc')return i.once?!!i.done:docNext(i).done;if(i.t==='off'||i.t==='ref')return false;return !!i.done}
@@ -804,7 +804,7 @@ function metaLine(i,o){
   if(o.kind)b.push('<span class="tag kind">'+esc(DEST[i.t]||'')+'</span>');
   if(i.prop)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>');
   if(i.due){const dd=dDiff(i.due,t);b.push('<span class="tag due'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
-  if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1,m=i.ogTo?dDiff(i.ogTo,i.ogFrom||t)+1:0;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n+(m>=n?' of '+m:''):'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>');if(i.ogTo)b.push('<span class="tag'+(i.ogTo<t?' carry':'')+'">'+(i.ogTo<t?'Past finish ':'Finish ')+fmtDay(i.ogTo)+'</span>')}
+  if(i.og&&!isDone(i)){const n=dDiff(t,i.ogFrom||t)+1;b.push('<span class="tag carry">'+(n>0?'Ongoing · day '+n+'':'Ongoing · starts '+fmtDay(i.ogFrom))+'</span>')}
   else if(i.carry&&!isDone(i)&&(i.t==='task'||i.t==='buy'))b.push('<span class="tag carry">↻ Carried '+i.carry+' day'+(i.carry>1?'s':'')+'</span>');
   if(o.list&&i.list)b.push('<span>'+esc(i.list)+'</span>');
   if(i.who)b.push('<span>'+esc(i.who)+'</span>');
@@ -980,7 +980,7 @@ function buildBrief(t){
   const P=planData(),D=deskData();
   sec('Important',P.imp.map(tag));
   sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')').concat(P.dm.map(tag)));
-  sec('Ongoing tasks',P.tasks.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)+(i.ogTo?' of '+(dDiff(i.ogTo,i.ogFrom||t)+1)+', finish '+fmtDay(i.ogTo):'')));
+  sec('Ongoing tasks',P.tasks.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)));
   const carried=P.tasks.filter(i=>!i.og&&i.carry&&(i.t==='task'||i.t==='buy')).sort((a,b)=>b.carry-a.carry);
   sec('Carried from earlier',carried.map(i=>tag(i)+' – carried '+i.carry+' day'+(i.carry>1?'s':'')));
   sec('Tasks',P.tasks.filter(i=>!i.carry&&!i.og).map(tag));
@@ -1159,7 +1159,7 @@ function vHub(){
     h+=card('In vacation',vac.length+' today',(cfg?(vac.length?vac.map(x=>'<div class="kv"><span>'+esc(x.p.name)+'</span><span>'+esc(x.p.prop||'')+(x.lv?' · back '+fmtDay(addDays(x.lv.to||x.lv.from,1)):'')+'</span></div>').join(''):'<div class="empty">Nobody on annual leave today.</div>')+(next.filter(l=>l.from>t).length?'<div class="group-h"><span>Coming up</span></div>'+next.filter(l=>l.from>t).map(l=>'<div class="kv"><span>'+esc(nm(l.pid))+'</span><span>'+fmtDay(l.from)+' – '+fmtDay(l.to||l.from)+'</span></div>').join(''):''):'<div class="empty">Open Attendance once on this device to see leave here.</div>')+'<div class="card-f"><a class="btn sm" href="../attendance/" style="text-decoration:none">Open Attendance</a></div>')}
   else if(hk==='briefs'){const bs=latestBrief();h+='<div class="flow">'+(bs.length?bs.slice(0,10).map(b=>briefCard(b,false)).join(''):card('Briefings','','<div class="empty">Your morning brief appears here every day from 7:00 AM.</div>'))+'</div>'}
   h+='<div class="sect">Settings and help</div><div class="flow">';
-  h+=fold('codes','Capture codes','','<table class="codes"><tbody>'+[['D','Daily work','D OXA Family villas: block 8 done'],['R','Follow-ups','R Thu supplier jetty pots'],['T','Tasks','T OSL find magu for 101'],['W','Walk-through','W Block 10 red plants removed'],['M','Team briefing','M name tags must be worn from Monday'],['B','Purchasing','B hand gloves ×5'],['E','Mails','E To HR: replacement approval Mon'],['C','Documents','C budget sheet 5 Dec'],['N','Information','N Green Globe audit 12 Dec'],['P','Projects / notes','P hydroponic budget sent']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'<br><code>'+esc(r[2])+'</code></td></tr>').join('')+'</tbody></table><div class="empty" style="padding-top:8px">Buttons in Capture: <b>OXA</b>, <b>OSL</b>, <b>★ Important</b> and a date. Typing them also works: OXA/OSL, <b>!</b> for important, dates like today, tmrw, Thu, 21 Nov, in 3 days. On a D line, text before <b>:</b> is the section (Family villas: …), <b>tmrw</b> makes it tomorrow\'s plan.</div>');
+  h+=fold('codes','Capture codes','','<table class="codes"><tbody>'+[['D','Daily work','D OXA Family villas: block 8 done'],['R','Follow-ups','R Thu supplier jetty pots'],['T','Tasks','T OSL find magu for 101'],['M','Team briefing','M name tags must be worn from Monday'],['B','Purchasing','B hand gloves ×5'],['E','Mails','E To HR: replacement approval Mon'],['C','Documents','C budget sheet 5 Dec'],['N','Information','N Green Globe audit 12 Dec'],['P','Projects / notes','P hydroponic budget sent']].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'<br><code>'+esc(r[2])+'</code></td></tr>').join('')+'</tbody></table><div class="empty" style="padding-top:8px">Buttons in Capture: <b>OXA</b>, <b>OSL</b>, <b>★ Important</b> and a date. Typing them also works: OXA/OSL, <b>!</b> for important, dates like today, tmrw, Thu, 21 Nov, in 3 days. On a D line, text before <b>:</b> is the section (Family villas: …), <b>tmrw</b> makes it tomorrow\'s plan.</div>');
   const th=lsGet('wh.theme')||'auto';
   const th2=th==='light'?'light':'matte';h+=fold('look','Appearance',th2==='light'?'Light':'Matte dark','<div class="card-b"><div class="seg" style="margin:0">'+[['matte','Matte dark'],['light','Light']].map(([k,l])=>'<button class="'+(th2===k?'on':'')+'" data-act="theme" data-t="'+k+'">'+l+'</button>').join('')+'</div></div>');
   const modeTx={live:'Saved on this device',cache:'Saved on this device',local:'Saved on this device · works offline',connecting:'Loading…'}[S.mode];
@@ -1341,8 +1341,7 @@ function openEdit(id){
     f+='<label class="lb">Status</label>'+seg('done',[['0','Balance left'],['1','Done']],it.done?'1':'0');
   }else{
     f+='<label class="lb">Island</label>'+seg('prop',[['','None'],['OXA','OXA'],['OSL','OSL']],it.prop||'');
-    if(it.t==='task'){f+='<label class="lb">Progress</label>'+seg('og',[['','Not started'],['1','Started · ongoing']],it.og?'1':'');
-      f+='<label class="lb" for="e-ogto">Expected finish · for work that takes a few days</label><input class="field" type="date" id="e-ogto" value="'+esc(it.ogTo||'')+'"><div class="form-row" style="margin-top:8px">'+[['2','2 days'],['3','3 days'],['5','5 days'],['7','1 week'],['','Clear']].map(([d,l])=>'<button class="btn sm" data-act="ogpick" data-d="'+d+'">'+l+'</button>').join('')+'</div>'}
+    if(it.t==='task'&&!isDone(it))f+=it.og?'<div class="form-row" style="justify-content:space-between;margin-top:14px"><span class="tag carry">Ongoing · day '+(dDiff(todayStr(),it.ogFrom||todayStr())+1)+'</span><button class="btn sm" data-act="ogset" data-id="'+id+'" data-v="0">Stop ongoing</button></div>':'<button class="btn" style="width:100%;margin-top:14px" data-act="ogset" data-id="'+id+'" data-v="1">↻ Continue tomorrow · ongoing</button>';
     if(it.t==='fu')f+='<label class="lb" for="e-who">Person</label><input class="field" id="e-who" value="'+esc(it.who||'')+'" placeholder="e.g. GM">';
     f+=dueField(it)+impField(it);
     f+='<label class="lb">Move to</label>'+seg('t',[['task','Task'],['fu','Follow-up'],['buy','Buy'],['mail','Mail'],['info','Info']],it.t,' wrap');
@@ -1366,8 +1365,6 @@ function saveEdit(id){
   else{if($('#e-who'))p.who=$('#e-who').value.trim();
     if($('#e-due'))p.due=$('#e-due').value||'';
     const pr=readSeg('prop');if(pr!=null)p.prop=pr;
-    const og=readSeg('og');if(og!=null){p.og=og==='1';if(p.og&&!cur.og){p.ogFrom=todayStr();p.due=todayStr();p.carry=0}}
-    if($('#e-ogto'))p.ogTo=$('#e-ogto').value||'';
     if($('#e-pin'))p.pin=$('#e-pin').classList.contains('on');
     const tt=readSeg('t');if(tt&&tt!==cur.t){p.t=tt;p.list=LISTNAME[tt]}
   }
@@ -1453,7 +1450,7 @@ function ctxText(){
   L.push('\nDAILY UPDATES TODAY:\n'+(tl&&tl.lines&&tl.lines.length?fmtLines(tl):'none logged'));
   const prev=logs.find(x=>x.id!==t);if(prev)L.push('\nMOST RECENT EARLIER LOG ('+(prev.date||prev.label)+'):\n'+fmtLines(prev));
   const walk=all.filter(i=>i.t==='walk'&&i.st!=='done');
-  L.push('\nWALK-THROUGH OPEN ITEMS:\n'+walk.map(i=>'- ['+STL[i.st||'']+'] '+i.list+' | '+(i.loc||'')+': '+i.text+(i.who?' (waiting on '+i.who+')':'')+(i.note?' — '+i.note:'')).join('\n'));
+  if(walk.length)L.push('\nWALK-THROUGH OPEN ITEMS:\n'+walk.map(i=>'- ['+STL[i.st||'']+'] '+i.list+' | '+(i.loc||'')+': '+i.text+(i.who?' (waiting on '+i.who+')':'')+(i.note?' — '+i.note:'')).join('\n'));
   const sec=(lab,arr)=>{if(arr.length)L.push('\n'+lab+':\n'+arr.map(i=>'- '+(i.pin?'[PINNED] ':'')+(i.prop?'['+i.prop+'] ':'')+i.text+(i.due?' (due '+i.due+')':'')+(i.who?' (who: '+i.who+')':'')+(i.note?' — '+i.note:'')).join('\n'))};
   sec('FOLLOW-UPS OPEN',all.filter(i=>i.t==='fu'&&!i.done).sort(sortItems));
   sec('TASKS OPEN',all.filter(i=>i.t==='task'&&!i.done).sort(sortItems));
@@ -1525,7 +1522,7 @@ const ACT={
   capkeep:(id,a)=>{a.classList.toggle('on');const on=a.classList.contains('on');a.setAttribute('aria-checked',on);lsSet('wh.capKeep',on?'1':'0');haptic()},
   qcadd:()=>qcAdd(),
   segpick:(id,a)=>{a.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===a));haptic()},
-  ogpick:(id,a)=>{const d=a.dataset.d;$('#e-ogto').value=d===''?'':addDays(todayStr(),+d-1);if(d!=='')document.querySelectorAll('[data-seg="og"] button').forEach(b=>b.classList.toggle('on',b.dataset.v==='1'));haptic()},
+  ogset:(id,a)=>{const k=a.dataset.id,i=S.items[k];if(!i)return;const on=a.dataset.v==='1';patchItem(k,on?{og:true,ogFrom:i.ogFrom||todayStr(),due:todayStr(),carry:0}:{og:false});haptic();closeSheet();toast(on?'Ongoing · shows again tomorrow until you tick it':'Ongoing stopped',true)},
   duepick:(id,a)=>{const d=a.dataset.d;$('#e-due').value=d===''?'':addDays(todayStr(),+d)},
   pinsw:(id,a)=>{a.classList.toggle('on');a.setAttribute('aria-checked',a.classList.contains('on'));haptic()},
   esave:(id,a)=>saveEdit(a.dataset.id),
