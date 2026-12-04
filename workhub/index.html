@@ -285,6 +285,9 @@ button{font-family:inherit;color:inherit;cursor:pointer;font-variant-numeric:inh
 .sheet.on{transform:none;visibility:visible}
 .sheet.top{top:calc(env(safe-area-inset-top) + 8px);bottom:auto;max-height:calc(var(--vvh,100vh) - env(safe-area-inset-top) - 20px);transform:translateY(-120%)}
 .sheet.top.on{transform:none}
+.sheet.full{bottom:calc(env(safe-area-inset-bottom) + 8px);min-height:calc(var(--vvh,100vh) - env(safe-area-inset-top) - 20px)}
+.tag.mg{color:var(--accent);background:var(--fill)}
+#capKinds button,#capOpts button{min-height:44px}
 .grab{width:36px;height:5px;border-radius:3px;background:var(--ink-3);opacity:.45;margin:2px auto 8px}
 .sh-h{display:flex;align-items:center;justify-content:space-between;margin:2px 0 12px;gap:10px}
 .sh-h h3{font:700 22px var(--display);letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:8px}
@@ -562,9 +565,6 @@ ol.steps{margin:0;padding:4px 16px 14px 36px;font-size:15px;line-height:1.5;colo
 <div class="topbar" id="topbar"><span class="sync" id="sync2"></span><span id="tbTitle">Today</span><button class="icon-btn tb-s" id="tbS" data-act="search" aria-label="Search"></button></div>
 <div id="app">
   <div id="capbar">
-    <input class="field" id="qc" type="text" autocomplete="off" aria-label="Capture a line" placeholder="Capture a line, e.g. R Thu OXA supplier jetty pots !">
-    <span class="hint" id="qcDest" aria-live="polite"></span>
-    <button class="btn primary" data-act="qcadd">Add</button>
     <button class="icon-btn" id="cbS" data-act="search" aria-label="Search"></button>
   </div>
   <main id="main"></main>
@@ -698,7 +698,7 @@ const STL={ns:'Not started',ip:'In progress',wait:'Waiting for approval from man
 const STS=Object.assign({},STL,{wait:'Mgmt approval'});
 const WALK_NEW='New walk-through items';
 function walkLists(){const set=new Set();for(const v of Object.values(S.items))if(v&&v.t==='walk'&&v.list)set.add(v.list);const a=[...set].filter(x=>x!==WALK_NEW).sort();if(set.has(WALK_NEW))a.push(WALK_NEW);return a.map(k=>[k,k===WALK_NEW?'New':k])}
-const VIEWS_T={today:'Today',lists:'Lists',walk:'Ongoing',log:'Log',hub:'Hub'};
+const VIEWS_T={today:'Today',lists:'Tasks',walk:'Ongoing',log:'Log',hub:'Hub'};
 const FOCUS_T=['task','fu','mail','buy','doc','info','walk'];
 const LISTNAME={task:'Open',fu:'Open follow-ups',buy:'Purchasing',mail:'Mails',info:'Information'};
 const ic={
@@ -920,49 +920,39 @@ function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-a
 function subH(label,n,add){return '<div class="group-h"><span>'+label+(n!=null?' · '+n:'')+'</span>'+(add||'')+'</div>'}
 
 function vToday(){
-  const t=todayStr(),d=new Date(),hr=d.getHours();
-  const P=planData(),D=deskData(),FU=fuOpen(true);
-  const tt=S.ui.tt||'plan';
+  const t=todayStr(),tm=addDays(t,1),d=new Date(),hr=d.getHours();
+  const P=planData(),D=deskData();
+  let tt=S.ui.tt;if(!['plan','imp','desk'].includes(tt))tt='plan';
   let h='<header class="hd"><div><div class="wd">'+(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()]+'</div><h1>'+d.getDate()+' '+MOS[d.getMonth()]+'</h1></div>'+
     '<div class="side"><button class="icon-btn side-s" data-act="search" aria-label="Search">'+ic.search+'</button></div></header>';
   const tile=(k,n,label,c)=>'<button class="st'+(n?'':' zero')+(tt===k?' on':'')+'" style="--c:var('+c+');--c-rgb:var('+c+'-rgb)" data-act="tt" data-k="'+k+'" aria-pressed="'+(tt===k)+'"><b>'+n+'</b><span>'+label+'</span></button>';
-  h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Today','--accent')+tile('fu',FU.length,'Follow-ups','--warn-t')+tile('desk',D.n,'Docs · mails · info','--dec-t')+'</div>';
-  const away=attAway(t);
-  h+='<div class="offg">'+offTile('OXA',away)+offTile('OSL',away)+'</div>';
-
-  /* team briefing: only M lines */
+  h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Today','--accent')+tile('imp',P.impAll.length,'★ Important','--warn-t')+tile('desk',D.n,'Docs · mails','--dec-t')+'</div>';
+  const a1=attAway(t),a2=attAway(tm);
+  h+='<div class="offg">'+offTile('OXA',a1,a2)+offTile('OSL',a1,a2)+'</div>';
+  const monC=D.monthly.length?card('Monthly docs',String(D.monthly.length),D.monthly.map(docRow).join('')):'';
   const TP=teamPoints(),tpOpen=TP.filter(x=>!x.done);
-  let tb=tpOpen.length?tpOpen.slice(0,12).map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+esc(fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">No points yet. Capture <b>M name tags must be worn from Monday</b>. Tick a point once you have told the team.</div>';
-  const teamC=card('Team briefing',(tpOpen.length?tpOpen.length+' to tell':'')+plusB('M '),tb);
-
-  /* the list for the selected tile */
+  let tb=tpOpen.length?tpOpen.slice(0,12).map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+esc(fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">No points yet. Tap + to add one. Tick a point once you have told the team.</div>';
+  const teamC=card('Team briefing',(tpOpen.length?tpOpen.length+' to tell':'')+plusB('M'),tb);
+  const grp=(lab,arr)=>arr.length?subH(lab,arr.length)+rows(arr):'';
   let body='',ttl='',add='';
   if(tt==='plan'){
-    ttl='Today';add=plusB('T ');
-    body+=P.imp.length?subH('Important',P.imp.length)+rows(P.imp,{kind:true}):'';
-    body+=(P.monthly.length||P.dm.length)?subH('Monthly docs',P.monthly.length+P.dm.length)+P.monthly.map(docRow).join('')+rows(P.dm,{kind:true}):'';
-    body+=P.tasks.length?subH('Tasks',P.tasks.length,plusB('T '))+rows(P.tasks,{kind:true,chips:'late'}):'';
-    body+=P.plan.length?subH('Plan for today',P.plan.length)+P.plan.map(lineRow).join(''):'';
-    body+=P.fu.length?subH('Follow-ups due',P.fu.length,plusB('R '))+rows(P.fu):'';
-    if(!body)body='<div class="empty">Nothing for today. Capture <b>T</b> for a task, <b>R</b> for a follow-up. ★ Important items always show at the top.</div>';
-  }else if(tt==='fu'){
-    ttl='Follow-ups';add=plusB('R ');
-    const G=fuGroups(FU);
-    body=G.length?G.map(([k,arr])=>'<div class="group-h"><span>'+esc(k)+' · '+arr.length+'</span>'+plusB(fuAddP(k,arr),' data-who="'+esc(k)+'"')+'</div>'+rows(arr.slice(0,6))+(arr.length>6?'<div class="card-f"><button class="btn ghost sm" data-act="goto" data-v="lists" data-l="p:'+esc(k)+'">All '+arr.length+' for '+esc(k)+'</button></div>':'')).join(''):'<div class="empty">No open follow-ups.</div>';
+    ttl='Today';add=plusB('T');
+    body=grp('Management',P.mg)+grp('Important',P.im)+grp('Today',P.td)+grp('No date · until finished',P.nd);
+    if(!body)body='<div class="empty">Nothing for today. Tap + to add a task. A task with no date stays here until you finish it.</div>';
+  }else if(tt==='imp'){
+    ttl='Important';add=plusB('T');
+    body=grp('Management',P.impAll.filter(i=>i.mgmt))+grp('Important',P.impAll.filter(i=>!i.mgmt));
+    if(!body)body='<div class="empty">No important tasks. Use ★ Important or Management task when you add one.</div>';
   }else{
-    ttl='Docs · mails · info';add=plusB('E ');
-    body+=D.mails.length?subH('Mails to send',D.mails.length,plusB('E '))+rows(D.mails):'';
-    body+=D.docs.length?subH('Documents',D.docs.length,plusB('C '))+D.docs.map(docRow).join(''):'';
-    body+=D.info.length?subH('Information',D.info.length,plusB('N '))+rows(D.info):'';
-    body+=D.dated.length?subH('Coming up · 7 days',D.dated.length)+rows(D.dated,{kind:true}):'';
-    if(!body)body='<div class="empty">Nothing on the desk. Capture <b>E</b> mail, <b>C</b> document, <b>N</b> information, with a date like <b>Thu</b> or <b>5 Dec</b>.</div>';
+    ttl='Docs · mails';add=plusB('E');
+    body+=D.mails.length?subH('Mails to send',D.mails.length,plusB('E'))+rows(D.mails):'';
+    body+=D.docs.length?subH('Documents',D.docs.length,plusB('C'))+D.docs.map(docRow).join(''):'';
+    if(!body)body='<div class="empty">No mails or documents waiting. Tap + to add one.</div>';
   }
   const listC=card(ttl,add,body,'','feed');
-
-  /* morning brief at the bottom */
   const mb=latestBrief().find(b=>b.date===t&&b.kind==='morning');
   const briefC=mb?briefCard(mb,true):card('Morning brief',hr<7?'7:00 AM':'','<div class="empty">'+(hr<7?'Your brief is made automatically at 7:00 AM.':'Not made yet today.')+'</div><div class="card-f"><button class="btn sm primary" data-act="mkbrief">Make it now</button></div>');
-  h+='<div class="cols"><div class="col">'+teamC+'</div><div class="col">'+listC+'</div><div class="col">'+briefC+'</div></div>';
+  h+=monC+'<div class="cols"><div class="col">'+teamC+'</div><div class="col">'+listC+'</div><div class="col">'+briefC+'</div></div>';
   return h;
 }
 /* ---------- offline morning brief: built from this device's data, no internet ---------- */
@@ -970,16 +960,16 @@ function buildBrief(t){
   const L=[];const sec=(h,arr)=>{if(!arr.length)return;L.push('#### '+h+' ('+arr.length+')');arr.slice(0,8).forEach(x=>L.push('- '+x));if(arr.length>8)L.push('- +'+(arr.length-8)+' more in the app')};
   const tag=i=>(i.pin?'★ ':'')+(i.prop?'**'+i.prop+'** ':'')+i.text+(i.who?' – '+i.who:'')+(i.due&&i.due!==t?' ('+fmtDue(i.due).toLowerCase()+')':'');
   const P=planData(),D=deskData();
-  sec('Important',P.imp.map(tag));
-  sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')').concat(P.dm.map(tag)));
-  sec('Ongoing tasks',P.tasks.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)));
-  const carried=P.tasks.filter(i=>!i.og&&i.carry&&(i.t==='task'||i.t==='buy')).sort((a,b)=>b.carry-a.carry);
-  sec('Carried from earlier',carried.map(i=>tag(i)+' – carried '+i.carry+' day'+(i.carry>1?'s':'')));
-  sec('Tasks',P.tasks.filter(i=>!i.carry&&!i.og).map(tag));
-  sec('Plan for today',P.plan.map(x=>(x.p!=='Gen'?'**'+x.p+'** ':'')+(x.sec!=='General'?x.sec+': ':'')+x.x));
+  const rest=[...P.td,...P.nd];
+  sec('Management tasks',P.mg.map(tag));
+  sec('Important',P.im.map(tag));
+  sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')'));
+  sec('Ongoing tasks',rest.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)));
+  sec('Carried from earlier',rest.filter(i=>!i.og&&i.carry).sort((a,b)=>b.carry-a.carry).map(i=>tag(i)+' – carried '+i.carry+' day'+(i.carry>1?'s':'')));
+  sec('Tasks',rest.filter(i=>!i.carry&&!i.og).map(tag));
   sec('Team briefing',teamPoints().filter(x=>!x.done).map(x=>x.x));
-  sec('Follow-ups',fuGroups(fuOpen(true)).map(([k,arr])=>k+': '+arr.length+' open'));
-  sec('Coming up',D.dated.map(tag));
+  sec('Mails to send',D.mails.map(tag));
+  sec('Documents',D.docs.map(tag));
   if(!L.length)L.push('Nothing due or pending. Clear day.');
   return L.join('\n');
 }
@@ -1024,24 +1014,31 @@ function aiCard(cls){
 }
 
 function vLists(){
-  const all=its(),FU=fuOpen(),G=fuGroups(FU);
-  let cur=S.ui.list;if(!cur||cur==='pers'||cur==='fu')cur=G.length?'p:'+G[0][0]:'task';
-  if(cur.startsWith('p:')&&!G.some(([k])=>'p:'+k===cur))cur=G.length?'p:'+G[0][0]:'task';
-  let h=title('Lists')+'<div class="chips">';
-  for(const [k,arr] of G)h+='<button class="chip'+(cur==='p:'+k?' on':'')+'" data-act="list" data-l="p:'+esc(k)+'">'+esc(k)+'<span class="n">'+arr.length+'</span></button>';
-  for(const [k,l] of [['buy','Purchasing'],['task','Tasks']]){const n=all.filter(i=>i.t===k&&!i.done).length;h+='<button class="chip'+(cur===k?' on':'')+'" data-act="list" data-l="'+k+'">'+l+'<span class="n">'+n+'</span></button>'}
-  h+='</div><div class="flow">';
-  if(cur.startsWith('p:')){
-    const k=cur.slice(2);const open=(G.find(g=>g[0]===k)||[k,[]])[1];
-    const done=all.filter(i=>(i.t==='fu'||i.t==='walk')&&isDone(i)&&fuKey(i)===k).sort((a,b)=>(b.up||0)-(a.up||0));
-    h+=card(esc(k),open.length+' open'+plusB(fuAddP(k,open),' data-who="'+esc(k)+'"'),(open.length?rows(open):'<div class="empty">All done for '+esc(k)+'.</div>')+doneBlock('p:'+k,done));
+  const t=todayStr(),all=its();
+  let cur=['task','up','mail','doc'].includes(S.ui.list)?S.ui.list:'task';
+  const ls=S.ui.ls==='done'?'done':'open';
+  const T=all.filter(i=>i.t==='task'),openT=T.filter(i=>!isDone(i));
+  const M=all.filter(i=>i.t==='mail'),DOC=all.filter(i=>i.t==='doc'&&i.once),MON=all.filter(i=>i.t==='doc'&&!i.once);
+  const cnt={task:openT.filter(i=>!i.due||i.due<=t).length,up:openT.filter(i=>i.due&&i.due>t).length,mail:M.filter(i=>!isDone(i)).length,doc:DOC.filter(i=>!isDone(i)).length};
+  let h=title('Tasks')+'<div class="chips">'+[['task','Tasks'],['up','Upcoming'],['mail','Mails'],['doc','Documents']].map(([k,l])=>'<button class="chip'+(cur===k?' on':'')+'" data-act="list" data-l="'+k+'">'+l+'<span class="n">'+cnt[k]+'</span></button>').join('')+'</div>';
+  if(cur!=='up')h+='<div class="seg">'+[['open','Ongoing'],['done','Done']].map(([k,l])=>'<button class="'+(ls===k?'on':'')+'" data-act="lseg" data-k="'+k+'">'+l+'</button>').join('')+'</div>';
+  const doneSort=(a,b)=>(b.doneAt||b.up||0)-(a.doneAt||a.up||0);
+  h+='<div class="flow">';
+  if(cur==='task'){
+    const arr=ls==='open'?openT.filter(i=>!i.due||i.due<=t).sort(sortItems):T.filter(isDone).sort(doneSort).slice(0,60);
+    h+=card(ls==='open'?'Tasks':'Done tasks',arr.length+plusB('T'),arr.length?rows(arr):'<div class="empty">'+(ls==='open'?'All clear. Tap + to add a task. Tasks stay here until you finish them.':'Nothing finished yet.')+'</div>');
+  }else if(cur==='up'){
+    const arr=openT.filter(i=>i.due&&i.due>t).sort((a,b)=>a.due<b.due?-1:a.due>b.due?1:sortItems(a,b));
+    const g=new Map();arr.forEach(i=>{if(!g.has(i.due))g.set(i.due,[]);g.get(i.due).push(i)});
+    let b='';for(const [d,a] of g)b+=subH(fmtDay(d),a.length)+rows(a);
+    h+=card('Upcoming tasks',arr.length+plusB('T',' data-due="'+addDays(t,1)+'"'),b||'<div class="empty">No dated tasks. Pick Tomorrow or a date when you add a task, and it shows here until its day.</div>');
+  }else if(cur==='mail'){
+    const arr=ls==='open'?M.filter(i=>!isDone(i)).sort(sortItems):M.filter(isDone).sort(doneSort).slice(0,60);
+    h+=card(ls==='open'?'Mails to send':'Mails sent',arr.length+plusB('E'),arr.length?rows(arr):'<div class="empty">'+(ls==='open'?'No mails waiting.':'Nothing sent yet.')+'</div>');
   }else{
-    const arr=all.filter(i=>i.t===cur);
-    const open=arr.filter(i=>!i.done).sort(sortItems),done=arr.filter(i=>i.done).sort((a,b)=>(b.up||0)-(a.up||0));
-    const g=groupBy(open,'list');const keys=[...g.keys()];const plain=new Set(['','Open','Purchasing']);
-    const P0=cur==='buy'?'B ':'T ';
-    if(!keys.length)h+=card(cur==='buy'?'Purchasing':'Tasks',plusB(P0),'<div class="empty" style="padding-top:16px">All clear. Tap + to add.</div>'+doneBlock(cur,done));
-    keys.forEach((key,ix)=>{h+=card(esc(plain.has(key)?(cur==='buy'?'Purchasing':'Tasks'):key),g.get(key).length+plusB(P0),rows(g.get(key))+(ix===keys.length-1?doneBlock(cur,done):''))});
+    const arr=ls==='open'?DOC.filter(i=>!isDone(i)).sort(sortItems):DOC.filter(isDone).sort(doneSort).slice(0,60);
+    let b=(ls==='open'&&MON.length?subH('Monthly',MON.length)+MON.map(docRow).join(''):'')+(arr.length?(ls==='open'&&MON.length?subH('Other',arr.length):'')+arr.map(docRow).join(''):'');
+    h+=card(ls==='open'?'Documents':'Documents done',arr.length+plusB('C'),b||'<div class="empty">'+(ls==='open'?'No documents waiting.':'Nothing done yet.')+'</div>');
   }
   return h+'</div>';
 }
@@ -1069,7 +1066,7 @@ function vWalk(){
   let h=title('Ongoing','4 PM meeting · '+fmtDay(t))+'<div class="flow">';
   for(const k of ['OXA','OSL','']){const g=G[k];
     if(!k&&!g.d.length&&!g.o.length&&!g.m.length)continue;
-    h+=card(k||'No island · tap OXA or OSL',plusB(k?'D '+k+' tmrw ':'T '),grp('Done today',g.d,!k)+grp('Ongoing',g.o,!k)+grp('Starting tomorrow',g.m,!k));
+    h+=card(k||'No island · tap OXA or OSL',plusB('T',k?' data-prop="'+k+'" data-due="'+tm+'"':''),grp('Done today',g.d,!k)+grp('Ongoing',g.o,!k)+grp('Starting tomorrow',g.m,!k));
   }
   return h+'</div><div class="hint" style="margin:8px 2px">Tap a circle to mark done. <b>+</b> adds a point for tomorrow.</div>';
 }
@@ -1168,7 +1165,7 @@ function updateChrome(){
     today:[open.filter(i=>i.due&&i.due<t&&['task','fu','buy','mail','doc','info'].includes(i.t)).length,''],
     lists:[0,''],walk:[0,'']
   };
-  const labels={today:'Today',lists:'Lists',walk:'Ongoing',log:'Log',hub:'Hub'};
+  const labels={today:'Today',lists:'Tasks',walk:'Ongoing',log:'Log',hub:'Hub'};
   for(const v of Object.keys(VIEWS)){const b=$('#tab-'+v);b.classList.toggle('on',S.ui.view===v);b.setAttribute('aria-current',S.ui.view===v?'page':'false');b.innerHTML=ic[v]+'<span>'+labels[v]+'</span>'+(bd[v]&&bd[v][0]?'<span class="badge'+bd[v][1]+'">'+bd[v][0]+'</span>':'')}
   $('#tabInd').style.setProperty('--i',Object.keys(VIEWS).indexOf(S.ui.view));
   $('#tbTitle').textContent=VIEWS_T[S.ui.view];
@@ -1228,7 +1225,7 @@ function toast(msg,undo){const t=$('#toast');$('#toastTx').textContent=msg;t.cla
 let sheetCtx=null;
 const shH=t=>'<div class="sh-h"><h3>'+t+'</h3><button class="icon-btn" data-act="close" aria-label="Close">'+ic.x+'</button></div>';
 function openSheet(html,opts){
-  opts=opts||{};const sh=$('#sheet');sh.className='sheet'+(opts.top?' top':'');sh.innerHTML=(opts.top?'':'<div class="grab"></div>')+html;sh.scrollTop=0;
+  opts=opts||{};const sh=$('#sheet');sh.className='sheet'+(opts.top?' top':'')+(opts.full?' full':'');sh.innerHTML=(opts.top?'':'<div class="grab"></div>')+html;sh.scrollTop=0;
   sheetCtx=opts;void sh.offsetHeight;sh.classList.add('on');$('#scrim').classList.add('on');
   /* focus synchronously so iOS raises the keyboard inside the tap */
   if(opts.focus){const f=sh.querySelector(opts.focus);if(f){try{f.focus({preventScroll:true})}catch(e){f.focus()}try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}}
@@ -1236,32 +1233,34 @@ function openSheet(html,opts){
 function closeSheet(){const sh=$('#sheet');sh.classList.remove('on');$('#scrim').classList.remove('on');if(sheetCtx&&sheetCtx.onClose)sheetCtx.onClose();sheetCtx=null;if(aiAbort){aiAbort.abort();aiAbort=null}setTimeout(()=>{if(!sh.classList.contains('on'))sh.innerHTML=''},360)}
 
 /* capture */
-let capOpt={prop:'',imp:false,due:'',who:''};
-function syncCapOpts(){const C=capOpt;document.querySelectorAll('#capOpts [data-k]').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',k===C.prop||(k==='imp'&&C.imp)||(k==='t0'&&C.due===todayStr())||(k==='t1'&&C.due===addDays(todayStr(),1)))});const d=$('#capDate');if(d&&d.value!==C.due&&C.due!==todayStr()&&C.due!==addDays(todayStr(),1))d.value=C.due;if(d&&(C.due===todayStr()||C.due===addDays(todayStr(),1)))d.value=''}
-function openCapture(prefill,who){
-  capOpt={prop:'',imp:false,due:'',who:who||''};
-  const ctx={lists:{task:'T ',buy:'B '}[S.ui.list]||(String(S.ui.list||'').startsWith('p:')?'R ':''),log:{daily:'D ',meet:'M '}[S.ui.log]};
-  const pre=prefill!=null?prefill:(S.ui.view==='lists'?ctx.lists:S.ui.view==='log'?ctx.log||'':S.ui.view==='walk'?'D ':'')||'';
+let capOpt={prop:'',imp:false,mg:false,due:'',kind:'T'};
+function syncCapOpts(){const C=capOpt;document.querySelectorAll('#capOpts [data-k]').forEach(b=>{const k=b.dataset.k;b.classList.toggle('on',k===C.prop||(k==='imp'&&C.imp)||(k==='mg'&&C.mg)||(k==='t0'&&C.due===todayStr())||(k==='t1'&&C.due===addDays(todayStr(),1)))});document.querySelectorAll('#capKinds [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===C.kind));const d=$('#capDate');if(d&&d.value!==C.due&&C.due!==todayStr()&&C.due!==addDays(todayStr(),1))d.value=C.due;if(d&&(C.due===todayStr()||C.due===addDays(todayStr(),1)))d.value=''}
+const CAPK=[['T','Task'],['M','Team briefing'],['E','Mail'],['C','Document']];
+function openCapture(o){
+  if(typeof o==='string')o={text:o};o=o||{};
+  let k=String(o.kind||'').trim()[0]||'';k=k.toUpperCase();
+  if(!'TMEC'.includes(k)||!k)k=({task:'T',up:'T',mail:'E',doc:'C'}[S.ui.list])&&S.ui.view==='lists'?{task:'T',up:'T',mail:'E',doc:'C'}[S.ui.list]:'T';
+  capOpt={prop:o.prop||'',imp:false,mg:false,due:o.due||'',kind:k};
   const keep=lsGet('wh.capKeep')==='1';
   openSheet(shH('Capture')+
-    '<div class="capopts" id="capOpts"><button data-act="capopt" data-k="OXA">OXA</button><button data-act="capopt" data-k="OSL">OSL</button><button data-act="capopt" data-k="imp">★ Important</button><button data-act="capopt" data-k="t0">Today</button><button data-act="capopt" data-k="t1">Tomorrow</button><input type="date" id="capDate" aria-label="Pick a date"></div>'+
-    (who?'<div class="hint" style="margin:-4px 2px 8px">Adds to <b>'+esc(who)+'</b></div>':'')+
-    '<textarea class="field" id="cap" rows="2" placeholder="D Family villas: block 8 done" autocapitalize="sentences">'+esc(pre)+'</textarea>'+
-    '<div class="pfx">'+Object.entries(PFX).map(([k,v])=>'<button data-act="pfx" data-k="'+k+'"><b>'+k+'</b>'+DEST[v]+'</button>').join('')+'</div>'+
+    '<div class="lb" style="margin-top:2px">What is it</div><div class="capopts" id="capKinds">'+CAPK.map(([c,l])=>'<button data-act="capkind" data-k="'+c+'">'+l+'</button>').join('')+'</div>'+
+    '<textarea class="field" id="cap" rows="5" placeholder="Type the point. One line per item." autocapitalize="sentences">'+esc(o.text||'')+'</textarea>'+
+    '<div class="lb">Options</div><div class="capopts" id="capOpts"><button data-act="capopt" data-k="OXA">OXA</button><button data-act="capopt" data-k="OSL">OSL</button><button data-act="capopt" data-k="t0">Today</button><button data-act="capopt" data-k="t1">Tomorrow</button><input type="date" id="capDate" aria-label="Pick a date"><button data-act="capopt" data-k="imp">★ Important</button><button data-act="capopt" data-k="mg">Management task</button></div>'+
     '<div class="prev" id="capPrev"></div>'+
     '<div class="form-row" style="justify-content:space-between;margin-top:14px"><span style="font-weight:600;font-size:14.5px">Keep open after adding</span><button class="switch'+(keep?' on':'')+'" id="capKeep" data-act="capkeep" role="switch" aria-checked="'+keep+'" aria-label="Keep open after adding"></button></div>'+
-    '<div class="sh-actions stick" style="align-items:center"><span class="hint">'+(coarse()?'One line per item. Return starts a new line.':'One line per item. Enter adds, Shift+Enter starts a new line.')+'</span><button class="btn primary" data-act="capadd" id="capAdd">Add</button></div>',{top:true,focus:'#cap'});
+    '<div class="sh-actions stick" style="align-items:center"><span class="hint">'+(coarse()?'Return starts a new line.':'Enter adds, Shift+Enter starts a new line.')+'</span><button class="btn primary" data-act="capadd" id="capAdd">Add</button></div>',{top:true,full:true,focus:'#cap'});
   const ta=$('#cap');
   $('#capDate').addEventListener('change',e=>{capOpt.due=e.target.value||'';syncCapOpts();capPreview()});
   ta.addEventListener('input',()=>{autoGrow(ta);capPreview()});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey||(!coarse()&&!e.shiftKey))){e.preventDefault();capAdd()}});
-  autoGrow(ta);capPreview();
+  autoGrow(ta);syncCapOpts();capPreview();
 }
-function applyCap(r){if(!r)return r;const C=capOpt;if(C.prop&&!r.prop)r.prop=C.prop;if(C.imp)r.pin=true;if(C.due&&!r.due&&r.t!=='log'&&r.t!=='meet')r.due=C.due;if(C.who){if(r.t==='fu'&&!r.who)r.who=C.who;if(r.t==='walk')r.list=C.who}return r}
+const capRaw=l=>capOpt.kind+' '+l;
+function applyCap(r){if(!r)return r;const C=capOpt;if(C.prop&&!r.prop)r.prop=C.prop;if(C.imp)r.pin=true;if(C.mg&&r.t==='task'){r.mgmt=true;r.pin=true}if(C.due&&!r.due&&r.t!=='log'&&r.t!=='meet')r.due=C.due;return r}
 function autoGrow(ta){ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+2,240)+'px'}
 function capPreview(){
   const ta=$('#cap');if(!ta)return;const all=its();
-  const lines=ta.value.split('\n').map(l=>applyCap(parseLine(l))).filter(Boolean);
+  const lines=ta.value.split('\n').filter(l=>l.trim()).map(l=>applyCap(parseLine(capRaw(l)))).filter(Boolean);
   $('#capAdd').disabled=!lines.length;
   $('#capAdd').textContent=lines.length>1?'Add '+lines.length:'Add';
   $('#capPrev').innerHTML=lines.map(r=>{
@@ -1295,7 +1294,7 @@ function fileLine(r){
 }
 function capAdd(){
   const ta=$('#cap');if(!ta)return;
-  const lines=ta.value.split('\n').map(l=>applyCap(parseLine(l))).filter(Boolean);if(!lines.length)return;
+  const lines=ta.value.split('\n').filter(l=>l.trim()).map(l=>applyCap(parseLine(capRaw(l)))).filter(Boolean);if(!lines.length)return;
   const dests=lines.map(fileLine);haptic();lastUndo=null;
   ta.value='';
   if(lsGet('wh.capKeep')==='1'){autoGrow(ta);capPreview();ta.focus()}else closeSheet();
@@ -1326,7 +1325,8 @@ function openEdit(id){
     if(it.t==='task'&&!isDone(it))f+=it.og?'<div class="form-row" style="justify-content:space-between;margin-top:14px"><span class="tag carry">Ongoing · day '+(dDiff(todayStr(),it.ogFrom||todayStr())+1)+'</span><button class="btn sm" data-act="ogset" data-id="'+id+'" data-v="0">Stop ongoing</button></div>':'<button class="btn" style="width:100%;margin-top:14px" data-act="ogset" data-id="'+id+'" data-v="1">↻ Continue tomorrow · ongoing</button>';
     if(it.t==='fu')f+='<label class="lb" for="e-who">Person</label><input class="field" id="e-who" value="'+esc(it.who||'')+'" placeholder="e.g. GM">';
     f+=dueField(it)+impField(it);
-    f+='<label class="lb">Move to</label>'+seg('t',[['task','Task'],['fu','Follow-up'],['buy','Buy'],['mail','Mail'],['info','Info']],it.t,' wrap');
+    if(it.t==='task')f+='<div class="form-row" style="justify-content:space-between;margin-top:14px"><span style="font-weight:600">Management task</span><button class="switch'+(it.mgmt?' on':'')+'" id="e-mg" data-act="pinsw" role="switch" aria-checked="'+!!it.mgmt+'" aria-label="Management task"></button></div>';
+    f+='<label class="lb">Move to</label>'+seg('t',[['task','Task'],['mail','Mail']],it.t,' wrap');
   }
   f+='<label class="lb" for="e-note">Note</label><textarea class="field" id="e-note" rows="2">'+esc(it.note||'')+'</textarea>';
   f+='<div class="sh-actions stick"><button class="btn danger" data-act="edel" data-id="'+id+'">'+ic.trash+'Delete</button><button class="btn primary" data-act="esave" data-id="'+id+'">Save</button></div>';
@@ -1348,6 +1348,7 @@ function saveEdit(id){
     if($('#e-due'))p.due=$('#e-due').value||'';
     const pr=readSeg('prop');if(pr!=null)p.prop=pr;
     if($('#e-pin'))p.pin=$('#e-pin').classList.contains('on');
+    if($('#e-mg')){p.mgmt=$('#e-mg').classList.contains('on');if(p.mgmt)p.pin=true}
     const tt=readSeg('t');if(tt&&tt!==cur.t){p.t=tt;p.list=LISTNAME[tt]}
   }
   patchItem(id,p);closeSheet();toast('Saved',true);
@@ -1462,7 +1463,9 @@ function completeWithAnim(id){
 const ACT={
   tab:(id,a)=>{haptic();go(a.dataset.v)},
   goto:(id,a)=>{const o={};if(a.dataset.l)o.list=a.dataset.l;if(a.dataset.wf){o.wf=a.dataset.wf;o.walk='all'}go(a.dataset.v,o)},
-  capture:(id,a)=>{haptic();openCapture(a.dataset.p,a.dataset.who)},
+  capture:(id,a)=>{haptic();openCapture({kind:a.dataset.p,prop:a.dataset.prop,due:a.dataset.due})},
+  capkind:(id,a)=>{capOpt.kind=a.dataset.k;if(capOpt.kind!=='T')capOpt.mg=false;syncCapOpts();capPreview();haptic()},
+  lseg:(id,a)=>{S.ui.ls=a.dataset.k;render()},
   close:()=>closeSheet(),
   toggle:id=>completeWithAnim(id),
   edit:id=>{if(id)openEdit(id)},
@@ -1522,7 +1525,7 @@ const ACT={
   hk:(id,a)=>{const k=a.dataset.k;haptic();if(k==='ongoing'){go('walk');return}if(k==='fu'){go('lists');return}S.ui.hk=S.ui.hk===k?'':k;render()},
   oprop:(id,a)=>{S.ui.oprop=a.dataset.k;render()},
   ost:(id,a)=>{S.ui.ost=a.dataset.k;render()},
-  capopt:(id,a)=>{const k=a.dataset.k,C=capOpt;if(k==='OXA'||k==='OSL')C.prop=C.prop===k?'':k;else if(k==='imp')C.imp=!C.imp;else if(k==='t0')C.due=C.due===todayStr()?'':todayStr();else if(k==='t1')C.due=C.due===addDays(todayStr(),1)?'':addDays(todayStr(),1);syncCapOpts();capPreview();haptic()},
+  capopt:(id,a)=>{const k=a.dataset.k,C=capOpt;if(k==='OXA'||k==='OSL')C.prop=C.prop===k?'':k;else if(k==='imp')C.imp=!C.imp;else if(k==='mg'){C.mg=!C.mg;if(C.mg)C.kind='T'}else if(k==='t0')C.due=C.due===todayStr()?'':todayStr();else if(k==='t1')C.due=C.due===addDays(todayStr(),1)?'':addDays(todayStr(),1);syncCapOpts();capPreview();haptic()},
   mkbrief:()=>{makeBrief(true);haptic();toast('Morning brief ready')},
   bcopy:(id,a)=>{const b=S.briefs[a.dataset.b];if(!b)return;const txt=briefText(b);
     try{navigator.clipboard.writeText(txt).then(()=>toast('Copied · paste in WhatsApp or email'),()=>fallbackCopy(txt))}catch(e){fallbackCopy(txt)}},
