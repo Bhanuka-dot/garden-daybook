@@ -862,7 +862,7 @@ function docsDue(){const t=todayStr();return its().filter(i=>i.t==='doc').map(i=
 const plusB=(p,extra)=>'<button class="plus" data-act="capture" data-p="'+esc(p)+'"'+(extra||'')+' aria-label="Add">'+ic.plus2+'</button>';
 /* follow-ups by person: walk-through lists (one per person) and R follow-ups (by who, else list) */
 function fuKey(i){const k=i.t==='walk'?(i.list===WALK_NEW?'Walk-through':(i.list||'Walk-through')):(i.who||((i.list&&!/^Open follow-ups$/.test(i.list))?i.list:'Follow-ups'));return /^(purchasing|tasks)$/i.test(k)?k+' follow-ups':k}
-function fuOpen(){return its().filter(i=>(i.t==='fu'||i.t==='walk')&&!isDone(i))}
+function fuOpen(noWalk){return its().filter(i=>(i.t==='fu'||(!noWalk&&i.t==='walk'))&&!isDone(i))}
 function fuGroups(arr){const g=new Map();(arr||fuOpen()).sort(sortItems).forEach(i=>{const k=fuKey(i);if(!g.has(k))g.set(k,[]);g.get(k).push(i)});return [...g.entries()].sort((a,b)=>b[1].length-a[1].length)}
 function fuAddP(k,arr){const w=(arr||[]).some(i=>i.t==='walk');return w?'W ':'R '}
 /* daily log lines with their day and section */
@@ -893,24 +893,28 @@ function deskData(){
   const monthly=all.filter(i=>i.t==='doc'&&!i.once).map(i=>Object.assign({},i,docNext(i))).filter(i=>!i.done&&dDiff(i.due,t)<=5);
   const docs=open.filter(i=>i.t==='doc'&&i.once&&(!i.due||i.due<=addDays(t,3)));
   const mails=open.filter(i=>i.t==='mail'&&(!i.due||i.due<=t));
-  const disc=open.filter(i=>i.t==='walk'&&i.st==='dec'&&!(i.snz&&i.snz>t));
-  const used=new Set([...docs,...mails,...disc].map(i=>i.id));
-  const dated=open.filter(i=>i.due&&!used.has(i.id)&&['info','proj','fu','buy','walk','mail','doc','task'].includes(i.t)&&i.due>t&&dDiff(i.due,t)<=7).sort(sortItems);
+  /* walk-through points stay in Ongoing / Lists only */
+  const disc=[];
+  const used=new Set([...docs,...mails].map(i=>i.id));
+  const dated=open.filter(i=>i.due&&!used.has(i.id)&&['info','proj','fu','buy','mail','doc','task'].includes(i.t)&&i.due>t&&dDiff(i.due,t)<=7).sort(sortItems);
   const info=open.filter(i=>i.t==='info'&&(!i.due||i.due<=t));
-  return {monthly,docs,mails,disc,dated,info,n:monthly.length+docs.length+mails.length+disc.length+dated.length+info.length};
+  return {monthly,docs,mails,disc,dated,info,n:docs.length+mails.length+dated.length+info.length};
 }
-/* work plan: important first, then today's plan, tasks, docs/mails due, ongoing works */
+/* Today list, one order: important → monthly docs → tasks (due today on top) → plan → follow-ups due. No walk-through points. */
 function planData(){
   const t=todayStr(),all=its(),open=all.filter(i=>!isDone(i));
   const imp=open.filter(i=>i.pin&&i.t!=='walk').sort(sortItems);
   const ids=new Set(imp.map(i=>i.id));
-  const tasks=open.filter(i=>!ids.has(i.id)&&['task','buy','fu','info','proj'].includes(i.t)&&i.due&&i.due<=t).sort(sortItems);
+  const D=deskData();
   const dm=open.filter(i=>!ids.has(i.id)&&(i.t==='mail'||(i.t==='doc'&&i.once))&&i.due&&i.due<=t);
+  const docs=D.monthly.length+dm.length;
+  const dueNow=i=>i.due&&i.due<=t;
+  const tasks=open.filter(i=>!ids.has(i.id)&&((i.t==='task'&&(!i.due||i.due<=t))||(['buy','info','proj'].includes(i.t)&&dueNow(i))))
+    .sort((a,b)=>(dueNow(b)-dueNow(a))||sortItems(a,b));
   const LL=logLines();const prev=LL.filter(x=>x.date&&x.date<t).map(x=>x.date).sort().pop();
   const plan=LL.filter(x=>(x.date===t||x.date===prev)&&x.s==='plan');
-  const todayLog=LL.filter(x=>x.date===t&&x.s!=='plan');
-  const ong=open.filter(i=>i.t==='walk'&&i.st==='ip'&&!ids.has(i.id));
-  return {imp,tasks,dm,plan,todayLog,ong,n:imp.length+tasks.length+dm.length+plan.length+ong.length};
+  const fu=open.filter(i=>!ids.has(i.id)&&i.t==='fu'&&dueNow(i)).sort(sortItems);
+  return {imp,monthly:D.monthly,dm,tasks,plan,fu,todayLog:[],ong:[],n:imp.length+docs+tasks.length+plan.length+fu.length};
 }
 function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id}));return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
 function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.p&&x.p!=='Gen'?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+({done:'Done',ongoing:'Ongoing',plan:'Plan'}[x.s]||'')+'</span></button>'}
@@ -918,12 +922,12 @@ function subH(label,n,add){return '<div class="group-h"><span>'+label+(n!=null?'
 
 function vToday(){
   const t=todayStr(),d=new Date(),hr=d.getHours();
-  const P=planData(),D=deskData(),FU=fuOpen();
+  const P=planData(),D=deskData(),FU=fuOpen(true);
   const tt=S.ui.tt||'plan';
   let h='<header class="hd"><div><div class="wd">'+(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()]+'</div><h1>'+d.getDate()+' '+MOS[d.getMonth()]+'</h1></div>'+
     '<div class="side"><button class="icon-btn side-s" data-act="search" aria-label="Search">'+ic.search+'</button></div></header>';
   const tile=(k,n,label,c)=>'<button class="st'+(n?'':' zero')+(tt===k?' on':'')+'" style="--c:var('+c+');--c-rgb:var('+c+'-rgb)" data-act="tt" data-k="'+k+'" aria-pressed="'+(tt===k)+'"><b>'+n+'</b><span>'+label+'</span></button>';
-  h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Work plan','--accent')+tile('fu',FU.length,'Follow-ups','--warn-t')+tile('desk',D.n,'Docs · mails · info','--dec-t')+'</div>';
+  h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Today','--accent')+tile('fu',FU.length,'Follow-ups','--warn-t')+tile('desk',D.n,'Docs · mails · info','--dec-t')+'</div>';
   const away=attAway(t);
   h+='<div class="offg">'+offTile('OXA',away)+offTile('OSL',away)+'</div>';
 
@@ -935,24 +939,21 @@ function vToday(){
   /* the list for the selected tile */
   let body='',ttl='',add='';
   if(tt==='plan'){
-    ttl='Work plan';add=plusB('T ');
+    ttl='Today';add=plusB('T ');
     body+=P.imp.length?subH('Important',P.imp.length)+rows(P.imp,{kind:true}):'';
+    body+=(P.monthly.length||P.dm.length)?subH('Monthly docs',P.monthly.length+P.dm.length)+P.monthly.map(docRow).join('')+rows(P.dm,{kind:true}):'';
+    body+=P.tasks.length?subH('Tasks',P.tasks.length,plusB('T '))+rows(P.tasks,{kind:true,chips:'late'}):'';
     body+=P.plan.length?subH('Plan for today',P.plan.length)+P.plan.map(lineRow).join(''):'';
-    body+=P.tasks.length?subH('Tasks due',P.tasks.length)+rows(P.tasks,{kind:true,chips:'late'}):'';
-    body+=P.dm.length?subH('Docs and mails due',P.dm.length)+rows(P.dm,{kind:true}):'';
-    body+=P.todayLog.length?subH('Logged today',P.todayLog.length)+P.todayLog.map(lineRow).join(''):'';
-    body+=P.ong.length?subH('Ongoing works',P.ong.length)+rows(P.ong.slice(0,10))+(P.ong.length>10?'<div class="card-f"><button class="btn ghost sm" data-act="goto" data-v="walk">All '+P.ong.length+' ongoing</button></div>':''):'';
-    if(!body)body='<div class="empty">Nothing planned. Capture <b>D OXA Pool area: trimming tmrw</b> for tomorrow\'s plan, or <b>T</b> for a task. ★ Important items always show here.</div>';
+    body+=P.fu.length?subH('Follow-ups due',P.fu.length,plusB('R '))+rows(P.fu):'';
+    if(!body)body='<div class="empty">Nothing for today. Capture <b>T</b> for a task, <b>R</b> for a follow-up. ★ Important items always show at the top.</div>';
   }else if(tt==='fu'){
     ttl='Follow-ups';add=plusB('R ');
     const G=fuGroups(FU);
     body=G.length?G.map(([k,arr])=>'<div class="group-h"><span>'+esc(k)+' · '+arr.length+'</span>'+plusB(fuAddP(k,arr),' data-who="'+esc(k)+'"')+'</div>'+rows(arr.slice(0,6))+(arr.length>6?'<div class="card-f"><button class="btn ghost sm" data-act="goto" data-v="lists" data-l="p:'+esc(k)+'">All '+arr.length+' for '+esc(k)+'</button></div>':'')).join(''):'<div class="empty">No open follow-ups.</div>';
   }else{
     ttl='Docs · mails · info';add=plusB('E ');
-    body+=D.monthly.length?subH('Monthly deadlines',D.monthly.length)+D.monthly.map(docRow).join(''):'';
     body+=D.mails.length?subH('Mails to send',D.mails.length,plusB('E '))+rows(D.mails):'';
     body+=D.docs.length?subH('Documents',D.docs.length,plusB('C '))+D.docs.map(docRow).join(''):'';
-    body+=D.disc.length?subH('To discuss',D.disc.length)+rows(D.disc,{chips:'dec'}):'';
     body+=D.info.length?subH('Information',D.info.length,plusB('N '))+rows(D.info):'';
     body+=D.dated.length?subH('Coming up · 7 days',D.dated.length)+rows(D.dated,{kind:true}):'';
     if(!body)body='<div class="empty">Nothing on the desk. Capture <b>E</b> mail, <b>C</b> document, <b>N</b> information, with a date like <b>Thu</b> or <b>5 Dec</b>.</div>';
@@ -971,13 +972,11 @@ function buildBrief(t){
   const tag=i=>(i.pin?'★ ':'')+(i.prop?'**'+i.prop+'** ':'')+i.text+(i.who?' – '+i.who:'')+(i.due&&i.due!==t?' ('+fmtDue(i.due).toLowerCase()+')':'');
   const P=planData(),D=deskData();
   sec('Important',P.imp.map(tag));
+  sec('Monthly docs',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')').concat(P.dm.map(tag)));
+  sec('Tasks',P.tasks.map(tag));
   sec('Plan for today',P.plan.map(x=>(x.p!=='Gen'?'**'+x.p+'** ':'')+(x.sec!=='General'?x.sec+': ':'')+x.x));
-  sec('Tasks due',P.tasks.map(tag));
-  sec('Docs and mails due',P.dm.map(tag));
-  sec('Monthly deadlines',D.monthly.map(i=>i.text+' (by '+fmtDay(i.due)+')'));
   sec('Team briefing',teamPoints().filter(x=>!x.done).map(x=>x.x));
-  sec('Follow-ups',fuGroups().map(([k,arr])=>k+': '+arr.length+' open'));
-  sec('To discuss',D.disc.map(tag));
+  sec('Follow-ups',fuGroups(fuOpen(true)).map(([k,arr])=>k+': '+arr.length+' open'));
   sec('Coming up',D.dated.map(tag));
   if(!L.length)L.push('Nothing due or pending. Clear day.');
   return L.join('\n');
