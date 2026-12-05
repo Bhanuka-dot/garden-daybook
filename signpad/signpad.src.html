@@ -108,6 +108,17 @@ var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'
 var MONFULL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 function safeName(s){return String(s).replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'')||'x'}
 function saveFile(name,blob){
+  /* Inside a Claude artifact the browser blocks normal downloads; the downloads capability saves instead. */
+  if(window.claude&&window.claude.use){
+    window.claude.use('downloads').then(function(d){
+      if(!d){saveFile2(name,blob);return}
+      return d.save({filename:name,data:blob}).catch(function(e){if(!e||e.code!=='declined')toast('The file could not be saved. Try again.')});
+    }).catch(function(){saveFile2(name,blob)});
+    return;
+  }
+  saveFile2(name,blob);
+}
+function saveFile2(name,blob){
   try{var f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
   var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);
 }
@@ -540,7 +551,7 @@ document.addEventListener('click',function(e){
     savePeople();closeSheet();if(S.cap)openCap(S.cap);render();toast('Saved');
   }
   else if(a==='pdel'){
-    if(!confirm('Remove this person and their signature?'))return;
+    if(!el.dataset.armed){el.dataset.armed='1';el.textContent='Tap again to remove';return}
     var rid=el.dataset.id;S.people=S.people.filter(function(x){return x.id!==rid});['nm/','sg/'].forEach(function(p){lsDel(p+rid)});delete IMG[rid];savePeople();closeSheet();closeCap();
   }
   else if(a==='pdf')doPdf();
