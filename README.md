@@ -1,12 +1,13 @@
 # Garden Daybook: offline edition
 
-Three apps, one Atmosphere Core look (theme/matte.css), that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
+Four apps, one Atmosphere Core look (theme/matte.css), that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
 
 | App | Path | What it does |
 |---|---|---|
-| Work Hub | `workhub/` | Smart capture (D R T W M B E C N P codes), Today work plan, follow-ups by person, Ongoing, Log, Hub |
+| Work Hub | `workhub/` | Capture (Task, Team briefing, Mail, Document), Today plan with OXA / OSL off tiles, Tasks, Leaders meeting points, monthly docs |
 | G&L Attendance | `attendance/` | Daily marks, month grid, people / leave / Friday rota, Excel export |
-| PR Planner | `pr/` | Purchase requests per resort, budget left, price history, PR text and sheet lines |
+| PR Planner | `pr/` | Purchase requests per resort, budget left, price history, PR text and sheet lines, Spend tab per year |
+| Doc Hub | `dochub/` | Reviews, training, mail and photo documents |
 
 ## Publish (one time)
 GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* → pick the branch with these files, folder `/ (root)` → Save.
@@ -18,8 +19,8 @@ Link: `https://<user>.github.io/garden-daybook/`
 - Add **only the Daybook icon**. On iPhone each Home Screen icon has its own separate storage.
 
 ## Backup and moving data
-- Work Hub: Hub → Sync and backup → **Save backup file** / **Restore from file**.
-- Attendance: Export → **Save backup file** / **Restore from backup file**.
+- Work Hub: Today → Sync and backup → **Save backup file** / **Restore from file**.
+- Attendance: Export → **Save backup file** / **Restore from backup file** / **Replace everything from backup file**.
 - Move data between devices: save the file → AirDrop → Restore there. Restore merges records.
 
 ## Updating
