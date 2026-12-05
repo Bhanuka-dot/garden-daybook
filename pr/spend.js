@@ -3,7 +3,7 @@
    New data lives in the same saved object S: raised, spendBudget, manual, map, show800018. */
 "use strict";
 const SP_ACC=['630026','800018'];
-const SP_DEF={'630026':{OXA:1757.90,OSL:800.00},'800018':{OXA:124.00,OSL:104.00}};
+const SP_DEF={'630026':{OXA:1760.00,OSL:800.00},'800018':{OXA:124.00,OSL:104.00}};
 const SP_MAPDEF={Tool:'800018',Fuel:'800018',Bags:'800018',Equipment:'800018'};
 const SP_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const SP=(()=>{const d=new Date();return {year:d.getFullYear(),month:d.getMonth(),acc:'630026'};})();
@@ -38,14 +38,14 @@ function renderSpend(){
   spInit();
   const res=S.resort,acc=S.show800018?SP.acc:'630026',y=SP.year,rows=spYear(res,acc,y);
   const yb=round2(rows.reduce((a,r)=>a+r.b,0)),ys=round2(rows.reduce((a,r)=>a+r.s,0)),bal=round2(yb-ys),ml=spMonthsLeft(y);
-  const safe=ml>0?round2(bal/ml):null;
+  const cy=new Date().getFullYear(),cm=new Date().getMonth(),tm=y===cy?rows[cm]:(y>cy?rows[0]:null);
   let h='<div class="sect" style="margin-top:16px">Spend · '+res+' <span>'+(S.show800018?'Account '+acc:'Account 630026')+'</span></div>';
   h+='<div class="seg" role="group" aria-label="Year">'+[...new Set([2026,2027,y])].sort().map(v=>'<button type="button" data-sp="year" data-v="'+v+'" aria-pressed="'+(v===y)+'">'+v+'</button>').join('')+'</div>';
   if(S.show800018)h+='<div class="seg" role="group" aria-label="Account">'+SP_ACC.map(a=>'<button type="button" data-sp="acc" data-v="'+a+'" aria-pressed="'+(a===acc)+'">'+a+(a==='800018'?' supplies':'')+'</button>').join('')+'</div>';
   /* top card */
-  h+='<div class="card sp-top"><div class="sp-k"><span>Year budget</span><b>'+fmt(yb)+'</b></div><div class="sp-k"><span>Spent so far</span><b>'+fmt(ys)+'</b></div>'+
-    '<div class="sp-k"><span>Balance</span><b class="'+(bal<0?'neg':'pos')+'">'+fmt(bal)+'</b></div><div class="sp-k"><span>Months left</span><b>'+ml+'</b></div>'+
-    '<div class="sp-k wide"><span>Safe to spend per month for the rest of the year</span><b class="'+(safe!=null&&safe<0?'neg':'pos')+'">'+(safe==null?'–':fmt(safe))+'</b></div></div>';
+  h+='<div class="card sp-top"><div class="sp-k"><span>'+y+' budget</span><b>'+fmt(yb)+'</b></div><div class="sp-k"><span>Spent so far</span><b>'+fmt(ys)+'</b></div>'+
+    '<div class="sp-k"><span>'+y+' balance left'+(y===cy&&ml<=1?' (year ends)':'')+'</span><b class="'+(bal<0?'neg':'pos')+'">'+fmt(bal)+'</b></div><div class="sp-k"><span>Months left</span><b>'+ml+'</b></div>'+
+    (tm?'<div class="sp-k wide"><span>This month · '+SP_MON[tm.m]+'</span><b class="'+(tm.bal<0?'neg':'pos')+'">'+fmt(tm.bal)+' left</b><small style="display:block;color:var(--mut,#9a9ea6);font-weight:400">Budget '+fmt(tm.b)+' · spent '+fmt(tm.s)+'</small></div>':'')+'</div>';
   /* chart */
   const mx=Math.max(1,...rows.map(r=>Math.max(r.s,r.b)))*1.15,W=360,H=170,top=10,bot=24,ch=H-top-bot,bw=W/12;
   const yv=v=>top+ch-(v/mx)*ch;
