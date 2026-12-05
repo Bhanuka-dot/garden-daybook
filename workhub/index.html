@@ -187,6 +187,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;font-variant-numeric:inh
 .rt{flex:1;min-width:0;cursor:pointer}
 .tx{font-size:17px;line-height:1.32;letter-spacing:-.01em;overflow-wrap:anywhere}
 .done .tx{text-decoration:line-through;color:var(--ink-3)}
+.nostrike .done .tx{text-decoration:none;color:var(--ink-2)}.nostrike .mp .tx{font-size:18px;line-height:1.4}.mpline{display:flex;gap:10px;align-items:center;margin:2px 2px 10px;padding:12px 14px;border-radius:16px;background:var(--fill);color:var(--ink);text-decoration:none;font:600 15px var(--body);border:0;width:100%;text-align:left}.mpline b{color:var(--accent)}
 .loc{font:600 12.5px var(--body);text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);margin-bottom:2px}
 .nt{font-size:14.5px;color:var(--ink-2);margin-top:5px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
 .mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13.5px;color:var(--ink-2);align-items:center}
@@ -913,7 +914,7 @@ function planData(){
   const impAll=open.filter(i=>i.mgmt||i.pin).sort(sortItems);
   return {mg,im,td,nd,tasks:today,imp:[...mg,...im],impAll,monthly:deskData().monthly,dm:[],plan:[],fu:[],n:today.length};
 }
-function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id}));return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
+function teamPoints(){const out=[];for(const [id,m] of Object.entries(S.meetings))(m.items||[]).forEach((x,ix)=>{if(x.done&&(m.date||id)<todayStr())return;out.push({m:id,ix,x:x.x,done:!!x.done,date:m.date||id})});return out.sort((a,b)=>(a.done-b.done)||(b.date||'').localeCompare(a.date||''))}
 function lineRow(x){return '<button class="lg-line" data-s="'+esc(x.s)+'" data-act="line" data-log="'+esc(x.log)+'" data-ix="'+x.ix+'"><span class="d"></span><span>'+(x.sec&&x.sec!=='General'?'<b>'+esc(x.sec)+'</b> · ':'')+esc(x.x)+(x.since?' <span class="since">since '+esc(fmtDay(x.since))+'</span>':'')+(x.p&&x.p!=='Gen'&&!x.meet?' <span class="tag '+esc(x.p.toLowerCase())+'">'+esc(x.p)+'</span>':'')+'</span><span class="s">'+(x.meet?'':({done:'Done',ongoing:'Ongoing',plan:'Tomorrow'}[x.s]||''))+'</span></button>'}
 function subH(label,n,add){return '<div class="group-h"><span>'+label+(n!=null?' · '+n:'')+'</span>'+(add||'')+'</div>'}
 
@@ -927,6 +928,8 @@ function vToday(){
   h+='<div class="stats st3" role="group" aria-label="Today">'+tile('plan',P.n,'Today','--accent')+tile('imp',P.impAll.length,'★ Important','--warn-t')+tile('desk',D.n,'Docs · mails','--dec-t')+'</div>';
   const a1=attAway(t),a2=attAway(tm);
   h+='<div class="offg">'+offTile('OXA',a1,a2)+offTile('OSL',a1,a2)+'</div>';
+  const mpN=its().filter(i=>i.t==='mtg'&&!isDone(i)).length;
+  h+='<button class="mpline" data-act="tab" data-v="walk"><span>Leaders meeting</span><span style="margin-left:auto"><b>'+mpN+'</b> to mention ›</span></button>';
   const monC=D.monthly.length?card('Monthly docs',String(D.monthly.length),D.monthly.map(docRow).join('')):'';
   const TP=teamPoints(),tpOpen=TP.filter(x=>!x.done);
   let tb=tpOpen.length?tpOpen.slice(0,12).map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+esc(fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">No points yet. Tap + to add one. Tick a point once you have told the team.</div>';
@@ -1066,8 +1069,8 @@ function vWalk(){
   const mOpen=MT.filter(i=>!isDone(i)).sort((a,b)=>(a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:(a.ord||0)-(b.ord||0));
   const mDone=MT.filter(isDone).sort((a,b)=>(b.doneAt||b.up||0)-(a.doneAt||a.up||0)).slice(0,100);
   const mrowI=(i,c)=>rowItem(Object.assign({},i,{due:'',note:fmtDay(i.due||t)+(c&&i.doneAt?' · cleared '+fmtDay(ymd(new Date(i.doneAt))):'')+(i.note?' · '+i.note:'')}),{});
-  let h=title('Leaders meeting points',fmtDay(t))+'<div class="flow">';
-  h+=card('Mention in the meeting',mOpen.length+plusB('T',' data-mtg="1"'),mOpen.length?mOpen.map(i=>mrowI(i,0)).join(''):'<div class="empty">Nothing to mention. Tap + to add a point you want to raise or clear with the leaders. Tick it once cleared; it stays in the list below with its date.</div>');
+  let h=title('Leaders meeting points',fmtDay(t))+'<div class="flow nostrike">';
+  h+=card('Mention in the meeting',(mOpen.length?'<button class="btn sm" data-act="mtgcopy">Copy</button>':'')+plusB('T',' data-mtg="1"'),mOpen.length?'<div class="mp">'+mOpen.map((i,n)=>mrowI(Object.assign({},i,{text:(n+1)+'. '+i.text}),0)).join('')+'</div>':'<div class="empty">Nothing to mention. Tap + to add a point you want to raise or clear with the leaders. Tick it once cleared; it stays in the list below with its date.</div>');
   if(mDone.length)h+=fold('mcl','Cleared with the leaders',mDone.length,'<div style="padding:0 0 6px">'+mDone.map(i=>mrowI(i,1)).join('')+'</div>');
   for(const k of ['OXA','OSL','']){const g=G[k];
     if(!k&&!g.d.length&&!g.o.length&&!g.m.length)continue;
@@ -1432,6 +1435,7 @@ function completeWithAnim(id){
 }
 const ACT={
   tab:(id,a)=>{haptic();go(a.dataset.v)},
+  mtgcopy:()=>{const o=its().filter(i=>i.t==='mtg'&&!isDone(i)).sort((a,b)=>(a.due||'')<(b.due||'')?-1:(a.due||'')>(b.due||'')?1:(a.ord||0)-(b.ord||0));const txt='Leaders meeting · '+fmtDay(todayStr())+'\n'+o.map((i,n)=>(n+1)+'. '+i.text).join('\n');try{navigator.clipboard.writeText(txt).then(()=>toast('Copied · paste in WhatsApp or email'),()=>fallbackCopy(txt))}catch(e){fallbackCopy(txt)}},
   goto:(id,a)=>{const o={};if(a.dataset.l)o.list=a.dataset.l;if(a.dataset.wf){o.wf=a.dataset.wf;o.walk='all'}go(a.dataset.v,o)},
   capture:(id,a)=>{haptic();openCapture({kind:a.dataset.p,prop:a.dataset.prop,due:a.dataset.due,mtg:a.dataset.mtg==='1'})},
   capkind:(id,a)=>{capOpt.kind=a.dataset.k;if(capOpt.kind!=='T')capOpt.mg=false;syncCapOpts();capPreview();haptic()},
