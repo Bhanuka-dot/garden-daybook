@@ -76,7 +76,7 @@ function renderSpend(){
   h+='<div class="sect">Mark raised</div><div class="card">'+
     (ls.length?'<p class="hint" style="margin:0 2px 10px">Current '+res+' list: PR <b>'+spEsc(S.pr||'–')+'</b> · '+ls.length+' line'+(ls.length>1?'s':'')+' · <b>'+fmt(tot)+'</b></p>'+
       '<label class="sp-lab" for="spDate">Date raised</label><input id="spDate" class="field sp-in" type="date" value="'+today+'"><button class="btn primary" type="button" data-sp="raise">Mark current list raised</button>'
-      :'<p class="hint" style="margin:0">The '+res+' list is empty. Build a list in Add, then mark it raised here.</p>');
+      :'<p class="hint" style="margin:0">The '+res+' list is empty. Build a list in List, then mark it raised here.</p>');
   const rl=S.raised.filter(r=>r.res===res&&String(r.date).slice(0,4)===String(y)).sort((a,b)=>b.date.localeCompare(a.date));
   h+=rl.length?'<div class="sp-sub">Raised in '+y+'</div>'+rl.map(r=>'<div class="sp-raised"><div><b>'+spEsc(r.pr||'No PR no.')+'</b><span>'+r.date+' · '+r.lines.length+' line'+(r.lines.length===1?'':'s')+'</span></div><b>'+fmt(r.total)+'</b><button type="button" class="sp-x" data-sp="unraise" data-v="'+r.id+'" aria-label="Remove '+spEsc(r.pr)+'">✕</button></div>').join(''):'';
   h+='</div>';

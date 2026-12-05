@@ -1,13 +1,12 @@
 # Garden Daybook: offline edition
 
-Four apps, one Atmosphere Core look (theme/matte.css), that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
+Three apps, one Atmosphere Core look (theme/matte.css), that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
 
 | App | Path | What it does |
 |---|---|---|
 | Work Hub | `workhub/` | Capture (Task, Team briefing, Mail, Document), Today plan with OXA / OSL off tiles, Tasks, Leaders meeting points, monthly docs |
 | G&L Attendance | `attendance/` | Daily marks, month grid, people / leave / Friday rota, Excel export |
-| PR Planner | `pr/` | Purchase requests per resort, budget left, price history, PR text and sheet lines, Spend tab per year |
-| Doc Hub | `dochub/` | Reviews, training, mail and photo documents |
+| PR Planner | `pr/` | Price list checked against the monthly budget (under or above), Spend tab per year |
 
 ## Publish (one time)
 GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* → pick the branch with these files, folder `/ (root)` → Save.

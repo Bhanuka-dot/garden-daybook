@@ -286,6 +286,7 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
 .sp-mrow span i{font-style:normal;font-size:11px;color:var(--accent)}
 .sp-all{display:flex;gap:8px;margin-bottom:6px}
 .sp-all .btn{width:auto}
+.addrow{display:flex;gap:8px;margin:10px 0}.addrow .field{flex:1}.addrow .btn{flex:none;width:auto;padding:0 18px}
 </style>
 </head>
 <body>
@@ -295,67 +296,46 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
 <div id="app">
   <header class="hd">
     <div><a href="../" style="display:inline-block;font:600 15px var(--body);color:var(--accent);text-decoration:none;margin:0 0 6px">‹ All apps</a><div class="wd" id="wd">Purchase request</div><h1>PR planner</h1></div>
-    <div class="prbox"><label for="pr">PR number</label><input id="pr" class="field" autocomplete="off" autocapitalize="off" aria-label="PR number"></div>
+    <input id="pr" type="hidden">
   </header>
 
   <div class="stats">
-    <div class="st"><input id="budget" class="v" inputmode="decimal" aria-label="Budget in dollars"><span class="k">Budget $</span></div>
+    <div class="st"><input id="budget" class="v" readonly inputmode="decimal" aria-label="Budget in dollars"><span class="k">Month budget $</span></div>
     <div class="st"><b class="v" id="planned">0.00</b><span class="k">Planned</span></div>
-    <div class="st left" id="leftCell"><b class="v" id="left">0.00</b><span class="k">Left</span></div>
+    <div class="st left" id="leftCell"><b class="v" id="left">0.00</b><span class="k" id="leftK">Under by</span></div>
   </div>
   <div class="meter" id="bar"><i id="barI"></i></div>
   <div class="islands" role="group" aria-label="Resort">
-    <button class="isl on" id="rOXA" type="button" aria-pressed="true"><i style="background:var(--oxa)"></i>OXA <b id="nOXA">0</b></button>
-    <button class="isl" id="rOSL" type="button" aria-pressed="false"><i style="background:var(--osl)"></i>OSL <b id="nOSL">0</b></button>
+    <button class="isl on" id="rOXA" type="button" aria-pressed="true"><i style="background:var(--oxa)"></i>OXA <b id="nOXA" hidden>0</b></button>
+    <button class="isl" id="rOSL" type="button" aria-pressed="false"><i style="background:var(--osl)"></i>OSL <b id="nOSL" hidden>0</b></button>
   </div>
-  <div class="other" id="other"></div>
+  <div class="other" id="other" hidden></div>
 
-  <section id="vAdd" class="vin">
-    <div class="sect" style="margin-top:16px">Find item <span id="histNote"></span></div>
-    <input id="q" class="field search" type="search" placeholder="Type 2 letters, tap to add" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search items">
-    <div class="chips" id="chips" role="group" aria-label="Category"></div>
-    <ul class="ig" id="sugg"></ul>
-  </section>
-
-  <section id="vList" hidden>
+  <div id="oldAdd" hidden><span id="histNote"></span><div class="chips" id="chips"></div><ul class="ig" id="sugg"></ul></div>
+  <section id="vList">
     <div class="sect" id="lnHead" style="margin-top:16px">List</div>
+    <div class="addrow"><input id="q" class="field" placeholder="Item name, then Add" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Item name"><button class="btn primary" id="addBtn" type="button" style="margin:0">Add</button></div>
     <ul class="ig" id="lines"></ul>
-  </section>
-
-  <section id="vSpend" hidden></section>
-
-  <section id="vCopy" hidden>
-    <div class="sect" style="margin-top:16px">Copy out</div>
-    <div class="card">
-      <div class="seg" role="group" aria-label="Output type">
-        <button id="tPR" type="button" aria-pressed="true">PR text</button>
-        <button id="tSH" type="button" aria-pressed="false">Sheet lines</button>
-      </div>
-      <textarea id="out" readonly aria-label="Output text" spellcheck="false"></textarea>
-      <p class="hint" id="outHint"></p>
-      <button class="btn primary" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg>Copy</button>
-    </div>
-    <div class="sect">After you submit</div>
-    <div class="card">
-      <button class="btn" id="saveHist" type="button" style="margin-top:0">Save prices to history</button>
-      <p class="hint">Next suggestions will use these prices and quantities.</p>
-      <button class="btn danger" id="clear" type="button">Clear this list</button>
-    </div>
+    <div class="card" style="margin-top:14px"><button class="btn danger" id="clear" type="button" style="margin-top:0">Clear this list</button></div>
     <div class="sect">Backup <span id="bkInfo"></span></div>
     <div class="card">
       <button class="btn primary" id="bkSave" type="button" style="margin-top:0">Save backup file</button>
       <button class="btn" id="bkLoad" type="button">Restore from file</button>
-      <p class="hint">Saved on this device only. Save a backup each week. To move to another device, AirDrop the file and Restore there. Restore adds items you don't have and keeps your lists.</p>
+      <p class="hint">Saved on this device only. Save a backup each week. Restore adds items you don't have and keeps your lists.</p>
       <p class="hint" id="appVer" style="margin-top:4px">App version: checking…</p>
     </div>
   </section>
+
+  <section id="vSpend" hidden></section>
+
+
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="Views">
   <span class="tab-ind" id="tabInd"></span>
-  <button class="tab" id="tabAdd" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span>Add</span></button>
+  
   <button class="tab" id="tabList" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><span>List</span><span class="badge" id="badge" hidden>0</span></button>
-  <button class="tab" id="tabCopy" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg><span>Copy</span></button>
+  
   <button class="tab" id="tabSpend" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6.5 16v-5M11 16V7M15.5 16v-3M20 16V9"/></svg><span>Spend</span></button>
 </nav>
 <button class="fab" id="fab" type="button" aria-label="Find an item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -456,7 +436,7 @@ let S={pr:'',resort:'OXA',budget:{OXA:0,OSL:0},lines:{OXA:[],OSL:[]},hist:{},cus
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&typeof j==='object')S=Object.assign(S,j);}catch(e){}
 S.lines=S.lines||{};RES.forEach(r=>{if(!Array.isArray(S.lines[r]))S.lines[r]=[];});
 S.budget=Object.assign({OXA:0,OSL:0},S.budget||{});S.hist=S.hist||{};S.custom=S.custom||[];
-let view='add';
+let view='list';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -470,12 +450,11 @@ const curLines=()=>S.lines[S.resort];
 /* ---------- render ---------- */
 function setView(v){
   view=v;
-  [['add','vAdd','tabAdd'],['list','vList','tabList'],['copy','vCopy','tabCopy'],['spend','vSpend','tabSpend']].forEach(([n,sec,tab],i)=>{
+  [['list','vList','tabList'],['spend','vSpend','tabSpend']].forEach(([n,sec,tab],i)=>{
     $(sec).hidden=n!==v;$(tab).setAttribute('aria-pressed',n===v);
     if(n===v)$('tabbar').style.setProperty('--i',i);
   });
-  $('tabInd').style.setProperty('--i',['add','list','copy','spend'].indexOf(v));
-  if(v==='copy')renderOut();
+  $('tabInd').style.setProperty('--i',['list','spend'].indexOf(v));
   if(v==='spend'&&typeof renderSpend==='function')renderSpend();
   window.scrollTo({top:0});
 }
@@ -508,44 +487,33 @@ function lineHTML(l){
   '<div class="l2"><div class="stp"><button type="button" data-a="mn" aria-label="Less">−</button><input data-f="qty" inputmode="decimal" value="'+esc(l.qty)+'" aria-label="Quantity"><button type="button" data-a="pl" aria-label="More">+</button></div><span class="unit">'+esc(l.u)+'</span>'+
   '<label class="px'+(num(l.price)==null?' miss':'')+'">$<input data-f="price" inputmode="decimal" placeholder="price" value="'+(l.price==null?'':esc(l.price))+'" aria-label="Unit price"></label><span class="tot">'+fmt(lineTotal(l))+'</span></div></li>';
 }
+const monthBudget=res=>{try{spInit();const d=new Date();return spBudget(res,'630026',spYM(d.getFullYear(),d.getMonth()))}catch(e){return num(S.budget[res])||0}};
 function renderLines(){
   const ls=curLines();
   $('lnHead').innerHTML=S.resort+' list <span>'+ls.length+' item'+(ls.length===1?'':'s')+'</span>';
-  $('lines').innerHTML=ls.length?ls.map(lineHTML).join(''):'<li class="empty">Nothing on the '+S.resort+' list yet. Use Add to pick items.</li>';
+  $('lines').innerHTML=ls.length?ls.map(lineHTML).join(''):'<li class="empty">Nothing on the '+S.resort+' list yet. Type an item above and tap Add.</li>';
 }
 function updateTotals(){
-  const ls=curLines(),b=num(S.budget[S.resort])||0,p=planned(ls),left=round2(b-p),used=b>0?p/b:(p>0?1:0);
-  $('planned').textContent=fmt(p);$('left').textContent=fmt(left);
+  const ls=curLines(),b=monthBudget(S.resort),p=planned(ls),left=round2(b-p),used=b>0?p/b:(p>0?1:0);
+  $('planned').textContent=fmt(p);$('left').textContent=fmt(Math.abs(left));$('leftK').textContent=left<0?'Above by':'Under by';
   const st=left<0?'over':(b>0&&used>=0.9?'tight':'');
   $('leftCell').className='st left'+(st?' '+st:'');$('bar').className='meter'+(st?' '+st:'');
   $('barI').style.width=Math.min(100,used*100)+'%';
-  const o=other(S.resort),op=planned(S.lines[o]),ol=round2((num(S.budget[o])||0)-op);
+  const o=other(S.resort),op=planned(S.lines[o]),ol=round2(monthBudget(o)-op);
   $('other').textContent=o+': planned '+fmt(op)+' · left '+fmt(ol);
   $('nOXA').textContent=S.lines.OXA.length;$('nOSL').textContent=S.lines.OSL.length;
   $('badge').textContent=ls.length;$('badge').hidden=!ls.length;
   $('tbRes').textContent=S.resort;$('tbDot').style.background=S.resort==='OXA'?'var(--oxa)':'var(--osl)';
-  $('tbLeft').textContent=fmt(left);$('topbar').className='topbar'+(st?' '+st:'')+($('topbar').classList.contains('show')?' show':'');
+  $('tbLeft').textContent=(left<0?'Above ':'Under ')+fmt(Math.abs(left));$('topbar').className='topbar'+(st?' '+st:'')+($('topbar').classList.contains('show')?' show':'');
   document.querySelectorAll('#lines .ln').forEach(el=>{
     const l=ls.find(x=>x.id===el.dataset.id);if(!l)return;
     el.querySelector('.tot').textContent=fmt(lineTotal(l));
     el.querySelector('.px').classList.toggle('miss',num(l.price)==null);
   });
-  if(view==='copy')renderOut();
-}
-function renderOut(){
-  const today=new Date();
-  if(S.tab==='pr'){
-    $('out').value=curLines().length?buildPR(S.resort,S.pr,S.budget[S.resort],curLines(),today):'';
-    $('outHint').textContent='A readable list of the '+S.resort+' lines to key into the material control system.';
-  }else{
-    $('out').value=buildSheet(S.pr,S.lines,today);
-    $('outHint').textContent='OXA and OSL lines as columns A to M. Paste into the first empty row of "perchas update 2026". Total is filled in; Received? and Notes stay blank.';
-  }
-  $('tPR').setAttribute('aria-pressed',S.tab==='pr');$('tSH').setAttribute('aria-pressed',S.tab==='sh');
 }
 function renderAll(){
   ['OXA','OSL'].forEach(r=>{$('r'+r).setAttribute('aria-pressed',S.resort===r);$('r'+r).classList.toggle('on',S.resort===r);});
-  $('pr').value=S.pr;$('budget').value=S.budget[S.resort];
+  $('pr').value=S.pr;$('budget').value=fmt(monthBudget(S.resort));
   renderChips();renderSugg();renderLines();updateTotals();
   if(view==='spend'&&typeof renderSpend==='function')renderSpend();
 }
@@ -603,31 +571,15 @@ $('lines').addEventListener('change',e=>{
 });
 $('lines').addEventListener('focusin',e=>{if(e.target.matches('input'))setTimeout(()=>{try{e.target.select();}catch(x){}},0);});
 ['OXA','OSL'].forEach(r=>$('r'+r).addEventListener('click',()=>{S.resort=r;save();renderAll();}));
-$('pr').addEventListener('input',e=>{S.pr=e.target.value.trim();save();if(view==='copy')renderOut();});
-$('budget').addEventListener('input',e=>{S.budget[S.resort]=e.target.value;save();updateTotals();});
-$('budget').addEventListener('focus',e=>e.target.select());
-$('tabAdd').addEventListener('click',()=>setView('add'));
+$('pr').addEventListener('input',e=>{S.pr=e.target.value.trim();save()});
 $('tabList').addEventListener('click',()=>setView('list'));
-$('tabCopy').addEventListener('click',()=>setView('copy'));
 $('tabSpend').addEventListener('click',()=>setView('spend'));
-$('fab').addEventListener('click',()=>{setView('add');$('q').focus();});
-$('tPR').addEventListener('click',()=>{S.tab='pr';save();renderOut();});
-$('tSH').addEventListener('click',()=>{S.tab='sh';save();renderOut();});
-$('copy').addEventListener('click',async()=>{
-  const ta=$('out');if(!ta.value){toast('Nothing to copy yet');return;}
-  try{await navigator.clipboard.writeText(ta.value);toast('Copied');return;}catch(e){}
-  try{ta.focus();ta.select();if(document.execCommand('copy')){toast('Copied');return;}}catch(e){}
-  toast('Select the text and copy it');
-});
-$('saveHist').addEventListener('click',()=>{
-  const ym=new Date().getFullYear()+'-'+pad(new Date().getMonth()+1);let n=0;
-  for(const res of RES){for(const l of S.lines[res]){
-    const q=num(l.qty),p=num(l.price);if(q==null)continue;
-    const h=S.hist[l.n]=S.hist[l.n]||{};
-    h[res]={qty:q,unit:l.u,month:ym,price:p!=null?p:((h[res]&&h[res].price)??null)};n++;
-  }}
-  save();renderSugg();toast(n?'Saved '+n+' lines to history':'No lines to save');
-});
+$('fab').addEventListener('click',()=>{setView('list');$('q').focus();});
+function addTyped(){const n=$('q').value.trim();if(!n){toast('Type an item name');return}
+  const ex=curLines().find(l=>l.n.toLowerCase()===n.toLowerCase());if(ex){toast('Already on the list');return}
+  addNew(n);}
+$('addBtn').addEventListener('click',addTyped);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addTyped()}});
 let armed=false;
 $('clear').addEventListener('click',()=>{
   const b=$('clear');
@@ -669,7 +621,7 @@ $('bkLoad').addEventListener('click',()=>{
 });
 window.addEventListener('scroll',()=>{$('topbar').classList.toggle('show',window.scrollY>150);},{passive:true});
 $('wd').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-renderAll();setView('add');bkInfo();
+renderAll();setView('list');bkInfo();
 /* Show which cached app version is running, so an update can be confirmed before a restore */
 (function(){const el=$('appVer');if(!el)return;const show=v=>{el.textContent='App version: '+v};
   try{if(window.caches&&caches.keys){caches.keys().then(k=>{const d=k.filter(x=>/^daybook-v\d+$/.test(x)).sort((a,b)=>+b.slice(9)-+a.slice(9))[0];show(d?d.replace('daybook-',''):'not installed yet')}).catch(()=>show('unknown'))}else show('unknown')}catch(e){show('unknown')}})();

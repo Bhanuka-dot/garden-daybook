@@ -1,5 +1,5 @@
 /* Offline cache for Garden Daybook. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v32';
+const VERSION = 'daybook-v33';
 const FILES = [
   './',
   './index.html',
@@ -21,16 +21,6 @@ const FILES = [
   './pr/',
   './pr/index.html',
   './pr/spend.js',
-  './dochub/',
-  './dochub/index.html',
-  './dochub/seeds.js',
-  './dochub/core.js',
-  './dochub/mail.js',
-  './dochub/training.js',
-  './dochub/reviews.js',
-  './dochub/photo.js',
-  './dochub/photolog.js',
-  './dochub/action.js',
   './vendor/jspdf.umd.min.js',
   './vendor/jszip.min.js'
 ];
