@@ -622,6 +622,7 @@ $('bkLoad').addEventListener('click',()=>{
 window.addEventListener('scroll',()=>{$('topbar').classList.toggle('show',window.scrollY>150);},{passive:true});
 $('wd').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
 renderAll();setView('list');bkInfo();
+addEventListener('load',()=>{renderAll()});
 /* Show which cached app version is running, so an update can be confirmed before a restore */
 (function(){const el=$('appVer');if(!el)return;const show=v=>{el.textContent='App version: '+v};
   try{if(window.caches&&caches.keys){caches.keys().then(k=>{const d=k.filter(x=>/^daybook-v\d+$/.test(x)).sort((a,b)=>+b.slice(9)-+a.slice(9))[0];show(d?d.replace('daybook-',''):'not installed yet')}).catch(()=>show('unknown'))}else show('unknown')}catch(e){show('unknown')}})();
