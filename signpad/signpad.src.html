@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="matte">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Signatures">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>Signature Pad</title>
+<!--MATTE_CSS-->
+<style>
+/* Signature Pad. Theme tokens (--m-*) are inlined from theme/matte.css by tools/build_signpad.py. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:#0b0b0d;color:var(--m-text);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0;z-index:0;background:var(--m-bg);pointer-events:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 14px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--m-eyebrow)}
+h1{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:3px 0 0;color:var(--m-head)}
+.sub{color:var(--m-text-2);font-size:14px;line-height:1.4;margin:4px 2px 14px}
+.pill{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;background:var(--m-raised);border:var(--m-border);box-shadow:var(--m-shadow-sm);font-size:13px;font-weight:600;color:var(--m-text-2)}
+.prog{height:8px;border-radius:4px;background:var(--m-well);box-shadow:var(--m-well-shadow);overflow:hidden;margin:0 2px 16px}
+.prog i{display:block;height:100%;background:var(--m-lime);border-radius:4px;transition:width .3s}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.btn{flex:1;min-height:46px;padding:0 16px;border-radius:23px;border:var(--m-border);background:var(--m-raised);box-shadow:var(--m-shadow-sm);font-weight:600;font-size:15px;color:var(--m-text);white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.lime{background:var(--m-lime);color:var(--m-on-lime);border-color:transparent}
+.btn[disabled]{opacity:.45}
+.sect{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--m-eyebrow);margin:18px 4px 8px}
+.list,.card{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-card);overflow:hidden;margin:0 0 14px}
+.card{padding:16px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--m-head)}
+.card p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--m-text-2)}
+.card .btns{margin:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 14px 8px 16px;border:0;background:none;text-align:left;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:rgba(255,255,255,.07)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;font-size:16px;overflow-wrap:anywhere}
+.row .t span{display:block;font-size:12.5px;color:var(--m-text-2);margin-top:2px}
+.thumbs{display:flex;gap:6px;align-items:center}
+.thumbs .th{width:62px;height:38px;border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.thumbs .th img{max-width:58px;max-height:34px;display:block}
+.chip{font-size:12px;font-weight:600;padding:5px 10px;border-radius:12px;background:var(--m-well);color:var(--m-text-2)}
+.chip.ok{background:rgba(164,232,112,.16);color:var(--m-lime)}
+.chev{width:18px;height:18px;color:var(--m-icon-off);flex:none}
+.empty{padding:30px 20px;text-align:center;color:var(--m-text-2);font-size:14px;line-height:1.5}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5;display:flex;gap:6px;padding:7px;border-radius:30px;background:var(--m-nav);box-shadow:var(--m-nav-shadow)}
+.nav button{border:0;background:none;min-height:46px;padding:0 26px;border-radius:23px;font-weight:600;font-size:15px;color:var(--m-icon-off)}
+.nav button[aria-pressed="true"]{background:var(--m-lime);color:var(--m-on-lime)}
+/* capture */
+#cap{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--m-bg);background-color:#0b0b0d}
+#cap.on{display:block}
+.cap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 18px)}
+.caphd{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.caphd .who{flex:1;min-width:0}
+.caphd .who b{display:block;font-size:20px;font-weight:700;color:var(--m-head);overflow-wrap:anywhere}
+.caphd .who span{font-size:13px;color:var(--m-text-2)}
+.ib{flex:none;min-width:44px;height:44px;padding:0 14px;border-radius:22px;border:var(--m-border);background:var(--m-raised);box-shadow:var(--m-shadow-sm);font-weight:600;font-size:15px}
+.padlab{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 6px;font-size:13px;font-weight:600;letter-spacing:.4px;color:var(--m-text)}
+.padlab .mini{display:flex;gap:8px}
+.mini button{min-height:34px;padding:0 14px;border-radius:17px;border:var(--m-border);background:var(--m-raised);font-size:13px;font-weight:600}
+.pad{display:block;width:100%;border-radius:18px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  background:#fff linear-gradient(to bottom,transparent 71%,#c9ccd2 71%,#c9ccd2 calc(71% + 1.5px),transparent calc(71% + 1.5px));box-shadow:inset 0 2px 6px rgba(0,0,0,.25),var(--m-shadow-sm)}
+#padN{aspect-ratio:3.4/1}
+#padS{aspect-ratio:2.4/1}
+.capft{display:flex;gap:10px;margin-top:16px}
+.hint{font-size:12.5px;color:var(--m-text-2);margin:8px 2px 0;line-height:1.4}
+/* sheets */
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:560px;max-height:88vh;overflow-y:auto;background:var(--m-tile-solid);border-radius:26px 26px 0 0;box-shadow:var(--m-sheet-shadow);padding:18px 18px calc(env(safe-area-inset-bottom) + 18px)}
+.sheet h2{margin:0 0 4px;font-size:20px;color:var(--m-head)}
+.sheet .sub{margin:0 0 12px}
+.f{margin:0 0 10px}
+.f label{display:block;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--m-eyebrow);margin:0 0 5px}
+.f input,.f select,.f textarea{width:100%;min-height:46px;padding:10px 14px;border-radius:14px;border:var(--m-border);background:var(--m-input);box-shadow:var(--m-well-shadow);font-size:16px}
+.f textarea{min-height:130px;resize:vertical}
+.danger{color:var(--m-red)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,20px);z-index:60;max-width:88vw;padding:12px 18px;border-radius:22px;background:#0c0c0e;border:var(--m-border);box-shadow:var(--m-shadow);font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="cap"></div>
+<div id="overlay"></div>
+<div id="toast" role="status"></div>
+<!--LIBS-->
+<script>
+"use strict";
+(function(){
+/* ---------- helpers ---------- */
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var K='sp/';
+function lsGet(k,d){try{var t=localStorage.getItem(K+k);return t?JSON.parse(t):d}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){toast('Storage is full or blocked. Save a backup file now.');return false}}
+function lsDel(k){try{localStorage.removeItem(K+k)}catch(e){}}
+function toast(m,keep){var t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);if(!keep)toast.t=setTimeout(function(){t.className=''},2800)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function norm(s){return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim()}
+function pkey(v,n){return norm(v)+'|'+norm(n)}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONFULL=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+function safeName(s){return String(s).replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^_+|_+$/g,'')||'x'}
+function saveFile(name,blob){
+  try{var f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Macintosh/.test(navigator.userAgent)&&'ontouchend' in document){navigator.share({files:[f]}).catch(function(){});return}}catch(e){}
+  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);
+}
+function pick(accept,cb){
+  var i=document.createElement('input');i.type='file';i.accept=accept;i.style.display='none';document.body.appendChild(i);
+  i.onchange=function(){var f=i.files&&i.files[0];i.remove();if(f)cb(f)};i.click();
+}
+function readText(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsText(f)})}
+function readBuf(f){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsArrayBuffer(f)})}
+
+/* ---------- state ---------- */
+var S={people:lsGet('people',[]),tab:'people',cap:null};
+var IMG={};
+function loadImgs(){S.people.forEach(function(p){IMG[p.id]={sg:lsGet('sg/'+p.id,null),nm:lsGet('nm/'+p.id,null)}})}
+loadImgs();
+function signed(p){var m=IMG[p.id];return !!(m&&m.sg&&m.nm)}
+function vendors(){var o=[];S.people.forEach(function(p){if(o.indexOf(p.vendor)<0)o.push(p.vendor)});return o}
+function savePeople(){return lsSet('people',S.people)}
+function setImg(id,type,data){IMG[id]=IMG[id]||{};IMG[id][type]=data;return lsSet(type+'/'+id,data)}
+function findPerson(v,n){var k=pkey(v,n);for(var i=0;i<S.people.length;i++)if(pkey(S.people[i].vendor,S.people[i].name)===k)return S.people[i];return null}
+function nextUnsigned(id){
+  var n=S.people.length,i0=S.people.findIndex(function(p){return p.id===id});
+  for(var k=1;k<=n;k++){var p=S.people[(i0+k)%n];if(p.id!==id&&!signed(p))return p}
+  return null;
+}
+
+/* ---------- pad ---------- */
+function Pad(cv,base){
+  this.cv=cv;this.g=cv.getContext('2d');this.base=base||3;this.strokes=[];this.cur=null;this.W=0;this.raf=0;this.onchange=null;
+  this.fit();this.bind();
+}
+Pad.prototype.fit=function(){
+  var r=this.cv.getBoundingClientRect();if(!r.width)return;
+  var dpr=Math.min(window.devicePixelRatio||1,3);
+  if(this.W&&Math.abs(r.width-this.W)>.5){var k=r.width/this.W;this.strokes.forEach(function(s){s.forEach(function(p){p.x*=k;p.y*=k})})}
+  this.W=r.width;this.dpr=dpr;this.cv.width=Math.round(r.width*dpr);this.cv.height=Math.round(r.height*dpr);this.draw();
+};
+Pad.prototype.pt=function(e,prev){
+  var r=this.cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,t=e.timeStamp||Date.now(),w;
+  if(e.pointerType==='pen'&&e.pressure>0){w=this.base*(.45+e.pressure*1.3)}
+  else{
+    var v=0;if(prev){var dt=Math.max(1,t-prev.t);v=Math.hypot(x-prev.x,y-prev.y)/dt}
+    w=this.base*Math.min(1.5,Math.max(.55,1.5-v*.7));
+  }
+  if(prev)w=prev.w*.65+w*.35;else w=this.base*.9;
+  return {x:x,y:y,t:t,w:w};
+};
+Pad.prototype.bind=function(){
+  var me=this,cv=this.cv;
+  cv.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
+    me.cur=[me.pt(e,null)];me.strokes.push(me.cur);me.sched();
+  });
+  cv.addEventListener('pointermove',function(e){
+    if(!me.cur)return;e.preventDefault();
+    var evs=(e.getCoalescedEvents&&e.getCoalescedEvents())||[];if(!evs.length)evs=[e];
+    for(var i=0;i<evs.length;i++){var p=me.pt(evs[i],me.cur[me.cur.length-1]);var l=me.cur[me.cur.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)>=.6)me.cur.push(p)}
+    me.sched();
+  });
+  function end(e){if(!me.cur)return;me.cur=null;me.sched();if(me.onchange)me.onchange()}
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+};
+Pad.prototype.sched=function(){var me=this;if(me.raf)return;me.raf=requestAnimationFrame(function(){me.raf=0;me.draw()})};
+Pad.drawStroke=function(g,s,k,ox,oy){
+  var n=s.length;g.lineCap='round';g.lineJoin='round';g.fillStyle=g.strokeStyle='#111';
+  if(n===1){g.beginPath();g.arc((s[0].x-ox)*k,(s[0].y-oy)*k,s[0].w*k/2,0,6.2832);g.fill();return}
+  for(var j=0;j<n;j++){
+    var a=j===0?s[0]:{x:(s[j-1].x+s[j].x)/2,y:(s[j-1].y+s[j].y)/2};
+    var b=j===n-1?s[n-1]:{x:(s[j].x+s[j+1].x)/2,y:(s[j].y+s[j+1].y)/2};
+    g.beginPath();g.moveTo((a.x-ox)*k,(a.y-oy)*k);g.quadraticCurveTo((s[j].x-ox)*k,(s[j].y-oy)*k,(b.x-ox)*k,(b.y-oy)*k);
+    g.lineWidth=s[j].w*k;g.stroke();
+  }
+};
+Pad.prototype.draw=function(){var g=this.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,this.cv.width,this.cv.height);for(var i=0;i<this.strokes.length;i++)Pad.drawStroke(g,this.strokes[i],this.dpr,0,0)};
+Pad.prototype.undo=function(){this.strokes.pop();this.draw();if(this.onchange)this.onchange()};
+Pad.prototype.clear=function(){this.strokes=[];this.draw();if(this.onchange)this.onchange()};
+Pad.prototype.empty=function(){return !this.strokes.length};
+/* transparent PNG, cropped to the ink, capped width */
+Pad.prototype.png=function(){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  this.strokes.forEach(function(s){s.forEach(function(p){var r=p.w/2;x0=Math.min(x0,p.x-r);y0=Math.min(y0,p.y-r);x1=Math.max(x1,p.x+r);y1=Math.max(y1,p.y+r)})});
+  var pad=6;x0-=pad;y0-=pad;x1+=pad;y1+=pad;
+  var w=x1-x0,h=y1-y0,k=Math.min(3,640/w);
+  var c=document.createElement('canvas');c.width=Math.max(2,Math.round(w*k));c.height=Math.max(2,Math.round(h*k));
+  var g=c.getContext('2d');this.strokes.forEach(function(s){Pad.drawStroke(g,s,k,x0,y0)});
+  return c.toDataURL('image/png');
+};
+
+/* ---------- Excel reading (shared by import, insert, stamp) ---------- */
+function cellText(c){
+  if(c==null)return '';var v=c.value;
+  if(v&&typeof v==='object'){if(v.richText)v=v.richText.map(function(t){return t.text}).join('');else if(v.result!==undefined)v=v.result;else if(v.text)v=v.text;else v=''}
+  return String(v==null?'':v).trim();
+}
+function parseWb(wb){
+  var out=[],meta={y:new Date().getFullYear(),m:new Date().getMonth()};
+  wb.eachSheet(function(ws){
+    if(/^summary$/i.test(ws.name))return;
+    var hr=0,nameCol=0,empCol=0,sigCol=0,r,vendor=ws.name;
+    for(r=1;r<=12&&!hr;r++){ws.getRow(r).eachCell({includeEmpty:false},function(c,ci){if(!hr&&cellText(c).toUpperCase()==='NAME'){hr=r;nameCol=ci}})}
+    if(!hr)return;
+    ws.getRow(hr).eachCell({includeEmpty:false},function(c,ci){var t=cellText(c).toUpperCase().replace(/\s+/g,' ');if(/^EMP/.test(t))empCol=ci;else if(t==='SIGNATURE')sigCol=ci});
+    ws.getRow(1).eachCell({includeEmpty:false},function(c){var m=/VENDOR NAME:\s*(.+)/i.exec(cellText(c));if(m)vendor=m[1].trim()});
+    var t2=cellText(ws.getCell(2,1)).toUpperCase(),my=/(20\d\d)/.exec(t2);
+    for(var mi=0;mi<12;mi++)if(t2.indexOf(MONFULL[mi])>=0){meta.m=mi;if(my)meta.y=+my[1]}
+    var days=[];ws.getRow(hr+1).eachCell({includeEmpty:false},function(c,ci){var v=Number(cellText(c));if(cellText(c)!==''&&Number.isInteger(v)&&v>=1&&v<=31)days.push({col:ci,day:v})});
+    var people=[];
+    for(r=hr+2;r<hr+80;r++){
+      var nm=cellText(ws.getCell(r,nameCol));if(!nm)break;
+      var marks={};days.forEach(function(d){marks[d.day]=cellText(ws.getCell(r,d.col)).toUpperCase()});
+      people.push({row:r,name:nm,emp:empCol?cellText(ws.getCell(r,empCol)):'',marks:marks});
+    }
+    out.push({ws:ws,vendor:vendor,hr:hr,nameCol:nameCol,empCol:empCol,sigCol:sigCol,days:days,people:people});
+  });
+  out.meta=meta;return out;
+}
+async function loadXlsx(f){
+  if(typeof ExcelJS==='undefined')throw new Error('ExcelJS missing');
+  var wb=new ExcelJS.Workbook();await wb.xlsx.load(await readBuf(f));return wb;
+}
+
+/* ---------- views ---------- */
+function ico(n){return {chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>'}[n]}
+function viewPeople(){
+  var n=S.people.length,done=S.people.filter(signed).length;
+  var h='<div class="bar"><div><div class="eyebrow">G&amp;L casual staff</div><h1>Signature Pad</h1></div><div class="pill">'+done+' / '+n+' signed</div></div>';
+  h+='<div class="prog"><i style="width:'+(n?Math.round(done/n*100):0)+'%"></i></div>';
+  h+='<div class="btns"><button class="btn lime" data-act="import">Import names</button><button class="btn" data-act="add">Add person</button></div>';
+  if(!n)return h+'<div class="list"><div class="empty">No names yet.<br>Tap <b>Import names</b> and choose the casual attendance Excel, or paste a list.</div></div>';
+  vendors().forEach(function(v){
+    var ps=S.people.filter(function(p){return p.vendor===v}),d=ps.filter(signed).length;
+    h+='<div class="sect"><span>'+esc(v)+'</span><span>'+d+' / '+ps.length+'</span></div><div class="list">';
+    ps.forEach(function(p){
+      var m=IMG[p.id]||{};
+      var right=signed(p)?'<span class="thumbs"><span class="th"><img alt="" src="'+m.nm+'"></span><span class="th"><img alt="" src="'+m.sg+'"></span></span>':'<span class="chip">Not signed</span>';
+      h+='<button class="row" data-act="open" data-id="'+p.id+'"><span class="t"><b>'+esc(p.name)+'</b><span>'+esc(p.emp||'No emp ID')+'</span></span>'+right+ico('chev')+'</button>';
+    });
+    h+='</div>';
+  });
+  return h;
+}
+function viewExport(){
+  var n=S.people.length,done=S.people.filter(signed).length;
+  var h='<div class="bar"><div><div class="eyebrow">Use the signatures</div><h1>Export</h1></div><div class="pill">'+done+' / '+n+'</div></div>';
+  h+='<div class="card"><h3>Signature sheet</h3><p>One page per vendor: typed name, handwritten name, signature. Everyone on the list is included; unsigned people stay blank.</p><div class="btns"><button class="btn lime" data-act="pdf">PDF</button><button class="btn" data-act="sheetpng">PNG</button></div></div>';
+  h+='<div class="card"><h3>Individual PNG files</h3><p>A zip with a transparent PNG of each name and each signature, one folder per vendor.</p><div class="btns"><button class="btn lime" data-act="zip">Save zip</button></div></div>';
+  h+='<div class="card"><h3>Put into the attendance Excel</h3><p>Choose the casual attendance .xlsx. Signatures go into the SIGNATURE column and handwritten names into a new column beside it. Your original file stays untouched; a new <b>_Signed</b> copy is saved.</p><div class="btns"><button class="btn lime" data-act="xlsx">Choose Excel</button></div></div>';
+  h+='<div class="card"><h3>Sign-in sheet for the month</h3><p>Builds a day-by-day sheet with each signature stamped on the chosen days. Needs the attendance .xlsx for the month and its marks.</p><div class="f"><label for="stm">Stamp on</label><select id="stm"><option value="P">Present days (P) only</option><option value="all">Every day of the month</option></select></div><div class="btns"><button class="btn lime" data-act="stamp">Choose Excel</button></div></div>';
+  h+='<div class="card"><h3>Backup</h3><p>Names and signatures live only on this device. Save a backup file after collecting. Restore merges by person.</p><div class="btns"><button class="btn lime" data-act="bk">Save backup</button><button class="btn" data-act="rs">Restore</button></div></div>';
+  return h;
+}
+function render(){
+  $('#app').innerHTML=(S.tab==='people'?viewPeople():viewExport())+
+    '<nav class="nav"><button data-act="tab" data-t="people" aria-pressed="'+(S.tab==='people')+'">People</button><button data-act="tab" data-t="export" aria-pressed="'+(S.tab==='export')+'">Export</button></nav>';
+}
+
+/* ---------- capture ---------- */
+var padN=null,padS=null;
+function openCap(id){
+  var p=S.people.find(function(x){return x.id===id});if(!p)return;S.cap=id;
+  var had=signed(p);
+  $('#cap').innerHTML='<div class="cap"><div class="caphd"><button class="ib" data-act="capback">‹ Back</button><div class="who"><b>'+esc(p.name)+'</b><span>'+esc(p.vendor)+(p.emp?' · '+esc(p.emp):'')+'</span></div><button class="ib" data-act="edit" data-id="'+id+'" aria-label="Edit person">Edit</button></div>'+
+    '<div class="padlab"><span>1 · Write your name</span><span class="mini"><button data-act="undo" data-p="N">Undo</button><button data-act="clear" data-p="N">Clear</button></span></div><canvas class="pad" id="padN" aria-label="Write your name here"></canvas>'+
+    '<div class="padlab"><span>2 · Sign</span><span class="mini"><button data-act="undo" data-p="S">Undo</button><button data-act="clear" data-p="S">Clear</button></span></div><canvas class="pad" id="padS" aria-label="Sign here"></canvas>'+
+    (had?'<p class="hint">Already saved. Drawing again replaces the old one.</p>':'<p class="hint">Use your finger or a stylus. Write on the line.</p>')+
+    '<div class="capft"><button class="btn lime" data-act="capsave">Save and next</button></div></div>';
+  $('#cap').className='on';$('#cap').scrollTop=0;document.documentElement.style.overflow='hidden';
+  padN=new Pad($('#padN'),3.2);padS=new Pad($('#padS'),3.4);
+}
+function closeCap(){S.cap=null;$('#cap').className='';$('#cap').innerHTML='';padN=padS=null;document.documentElement.style.overflow='';render()}
+function capSave(){
+  if(!padN||!padS)return;
+  if(padN.empty()||padS.empty()){toast(padN.empty()?'Write the name first.':'Sign in the second box.');return}
+  var id=S.cap,a=setImg(id,'nm',padN.png()),b=setImg(id,'sg',padS.png());
+  if(!a||!b)return;
+  var nx=nextUnsigned(id);
+  if(nx){toast('Saved');openCap(nx.id)}else{closeCap();toast('Saved. Everyone has signed.')}
+  render();
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){$('#overlay').innerHTML='<div class="scrim" data-act="closesheet"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>'}
+function closeSheet(){$('#overlay').innerHTML=''}
+function importSheet(){
+  openSheet('<h2>Import names</h2><p class="sub">Choose the attendance Excel, or paste a list. Existing people and signatures are kept.</p>'+
+    '<div class="btns"><button class="btn lime" data-act="impx">Choose Excel</button></div>'+
+    '<div class="f"><label for="pl">Or paste a list</label><textarea id="pl" placeholder="Vendor, Emp ID, Name&#10;Titanium, TPOBX001, Example Name&#10;(one name per line also works)"></textarea></div>'+
+    '<div class="f"><label for="pv">Vendor for lines with only a name</label><input id="pv" value="" placeholder="e.g. Titanium"></div>'+
+    '<div class="btns"><button class="btn" data-act="closesheet">Cancel</button><button class="btn lime" data-act="impp">Add pasted names</button></div>');
+}
+function addPeople(list){
+  var add=0,upd=0;
+  list.forEach(function(x){
+    if(!x.name)return;var ex=findPerson(x.vendor,x.name);
+    if(ex){if(!ex.emp&&x.emp){ex.emp=x.emp;upd++}}
+    else{S.people.push({id:uid(),vendor:x.vendor||'Casual',emp:x.emp||'',name:x.name});add++}
+  });
+  savePeople();loadImgs();render();return {add:add,upd:upd};
+}
+async function doImportXlsx(f){
+  try{
+    var sh=parseWb(await loadXlsx(f)),list=[];
+    sh.forEach(function(s){s.people.forEach(function(p){list.push({vendor:s.vendor,emp:p.emp,name:p.name})})});
+    if(!list.length){toast('No NAME column found in that file.');return}
+    var r=addPeople(list);closeSheet();toast('Added '+r.add+' people'+(r.upd?', updated '+r.upd:''));
+  }catch(e){toast('Could not read that Excel file.')}
+}
+function doImportPaste(){
+  var lines=($('#pl').value||'').split(/\r?\n/),dv=($('#pv').value||'').trim()||'Casual',list=[];
+  lines.forEach(function(l){
+    l=l.trim();if(!l)return;var c=l.split(/\t|,/).map(function(s){return s.trim()});
+    if(c.length>=3)list.push({vendor:c[0]||dv,emp:c[1],name:c.slice(2).join(' ')});
+    else if(c.length===2)list.push({vendor:dv,emp:c[0],name:c[1]});
+    else list.push({vendor:dv,emp:'',name:c[0]});
+  });
+  if(!list.length){toast('Nothing to add.');return}
+  var r=addPeople(list);closeSheet();toast('Added '+r.add+' people');
+}
+function personSheet(id){
+  var p=id?S.people.find(function(x){return x.id===id}):{id:'',vendor:'',emp:'',name:''};
+  var vs=vendors().map(function(v){return '<option value="'+esc(v)+'">'}).join('');
+  openSheet('<h2>'+(id?'Edit person':'Add person')+'</h2>'+
+    '<div class="f"><label for="pn">Name</label><input id="pn" value="'+esc(p.name)+'" autocomplete="off"></div>'+
+    '<div class="f"><label for="pe">Emp ID</label><input id="pe" value="'+esc(p.emp)+'" autocomplete="off"></div>'+
+    '<div class="f"><label for="pvn">Vendor</label><input id="pvn" list="vl" value="'+esc(p.vendor)+'" autocomplete="off"><datalist id="vl">'+vs+'</datalist></div>'+
+    '<div class="btns"><button class="btn" data-act="closesheet">Cancel</button><button class="btn lime" data-act="psave" data-id="'+id+'">Save</button></div>'+
+    (id?'<div class="btns"><button class="btn danger" data-act="pdel" data-id="'+id+'">Remove person and signature</button></div>':''));
+}
+
+/* ---------- drawing sheets (one layout, two back-ends) ---------- */
+var IM={};
+function preload(urls){
+  return Promise.all(urls.filter(function(u){return u&&!IM[u]}).map(function(u){return new Promise(function(res){var i=new Image();i.onload=function(){IM[u]=i;res()};i.onerror=function(){res()};i.src=u})}));
+}
+function fit(u,bw,bh){var i=IM[u];if(!i)return null;var r=Math.min(bw/i.naturalWidth,bh/i.naturalHeight);return {w:i.naturalWidth*r,h:i.naturalHeight*r}}
+var ALIAS={},ALIASN=0;
+function pdfBack(doc){return{
+  rect:function(x,y,w,h,fill){if(fill){doc.setFillColor(fill[0],fill[1],fill[2]);doc.rect(x,y,w,h,'F')}else{doc.rect(x,y,w,h,'S')}},
+  line:function(x1,y1,x2,y2,wd,c){doc.setDrawColor(c[0],c[1],c[2]);doc.setLineWidth(wd);doc.line(x1,y1,x2,y2)},
+  text:function(s,x,y,pt,bold,al,c){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(pt);doc.setTextColor(c[0],c[1],c[2]);doc.text(String(s),x,y,{align:al||'left',baseline:'middle'})},
+  image:function(u,x,y,w,h){if(!ALIAS[u])ALIAS[u]='i'+(++ALIASN);doc.addImage(u,'PNG',x,y,w,h,ALIAS[u],'FAST')}
+}}
+function canvasBack(cv,pxmm){var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  var col=function(c){return 'rgb('+c[0]+','+c[1]+','+c[2]+')'};
+  return{
+  rect:function(x,y,w,h,fill){if(fill){g.fillStyle=col(fill);g.fillRect(x*pxmm,y*pxmm,w*pxmm,h*pxmm)}},
+  line:function(x1,y1,x2,y2,wd,c){g.strokeStyle=col(c);g.lineWidth=Math.max(1,wd*pxmm);g.beginPath();g.moveTo(x1*pxmm,y1*pxmm);g.lineTo(x2*pxmm,y2*pxmm);g.stroke()},
+  text:function(s,x,y,pt,bold,al,c){g.fillStyle=col(c);g.font=(bold?'bold ':'')+(pt*25.4/72*pxmm)+'px Helvetica,Arial,sans-serif';g.textAlign=al==='center'?'center':al==='right'?'right':'left';g.textBaseline='middle';g.fillText(String(s),x*pxmm,y*pxmm)},
+  image:function(u,x,y,w,h){var i=IM[u];if(i)g.drawImage(i,x*pxmm,y*pxmm,w*pxmm,h*pxmm)}
+}}
+var PW=297,PH=210,MG=12,INK=[20,20,24],GREY=[110,112,120],LINE=[170,172,178],HEAD=[232,234,238];
+function grid(d,x,y,widths,rowH,n,hdrH){
+  var tw=widths.reduce(function(a,b){return a+b},0),yy=y;
+  d.rect(x,y,tw,hdrH,HEAD);
+  d.line(x,y,x+tw,y,.3,INK);d.line(x,y+hdrH,x+tw,y+hdrH,.3,INK);
+  for(var r=1;r<=n;r++){yy=y+hdrH+r*rowH;d.line(x,yy,x+tw,yy,.2,LINE)}
+  var xx=x;for(var c=0;c<=widths.length;c++){d.line(xx,y,xx,y+hdrH+n*rowH,.2,c===0||c===widths.length?INK:LINE);xx+=widths[c]||0}
+}
+function drawSignPage(d,vendor,rows,pg,pgs,label){
+  d.text('Ground and Landscaping  ·  Casual staff signatures',MG,MG+4,15,true,'left',INK);
+  d.text(vendor+'  ·  '+label,MG,MG+11,10.5,false,'left',GREY);
+  var W=[12,34,62,82,PW-2*MG-190],rowH=14,hdrH=9,x0=MG,y0=MG+20;
+  grid(d,x0,y0,W,rowH,rows.length,hdrH);
+  var heads=['SR','EMP ID','NAME','NAME (HANDWRITTEN)','SIGNATURE'],xx=x0;
+  heads.forEach(function(h,i){d.text(h,xx+W[i]/2,y0+hdrH/2,8.5,true,'center',INK);xx+=W[i]});
+  rows.forEach(function(r,i){
+    var y=y0+hdrH+i*rowH,cy=y+rowH/2,x=x0;
+    d.text(r.sr,x+W[0]/2,cy,9,false,'center',INK);x+=W[0];
+    d.text(r.emp||'',x+2,cy,8.5,false,'left',INK);x+=W[1];
+    d.text(r.name,x+2,cy,9.5,true,'left',INK);x+=W[2];
+    var a=r.nm&&fit(r.nm,W[3]-6,rowH-3);if(a)d.image(r.nm,x+(W[3]-a.w)/2,y+(rowH-a.h)/2,a.w,a.h);x+=W[3];
+    var b=r.sg&&fit(r.sg,W[4]-6,rowH-3);if(b)d.image(r.sg,x+(W[4]-b.w)/2,y+(rowH-b.h)/2,b.w,b.h);
+  });
+  d.text('Page '+pg+' of '+pgs,PW-MG,PH-MG+2,8,false,'right',GREY);
+}
+function signPages(){
+  var pages=[];
+  vendors().forEach(function(v){
+    var ps=S.people.filter(function(p){return p.vendor===v}),per=11;
+    for(var i=0;i<ps.length;i+=per){
+      pages.push({vendor:v,rows:ps.slice(i,i+per).map(function(p,k){var m=IMG[p.id]||{};return {sr:i+k+1,emp:p.emp,name:p.name,nm:m.nm,sg:m.sg}})});
+    }
+  });
+  return pages;
+}
+function periodLabel(){var d=new Date();return MON[d.getMonth()]+'-'+d.getFullYear()}
+function allImgUrls(){var o=[];S.people.forEach(function(p){var m=IMG[p.id]||{};if(m.nm)o.push(m.nm);if(m.sg)o.push(m.sg)});return o}
+async function doPdf(){
+  if(!S.people.length){toast('Add names first.');return}
+  toast('Building PDF…',true);await preload(allImgUrls());
+  var pages=signPages(),doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),b=pdfBack(doc);
+  pages.forEach(function(p,i){if(i)doc.addPage();drawSignPage(b,p.vendor,p.rows,i+1,pages.length,periodLabel())});
+  saveFile('OXA-OSL_CasualSignatureSheet_'+periodLabel()+'.pdf',doc.output('blob'));toast('PDF ready');
+}
+function canvasToBlob(cv){return new Promise(function(res){cv.toBlob(res,'image/png')})}
+async function doSheetPng(){
+  if(!S.people.length){toast('Add names first.');return}
+  toast('Building PNG…',true);await preload(allImgUrls());
+  var pages=signPages(),files=[];
+  for(var i=0;i<pages.length;i++){
+    var cv=document.createElement('canvas');cv.width=PW*8;cv.height=PH*8;
+    drawSignPage(canvasBack(cv,8),pages[i].vendor,pages[i].rows,i+1,pages.length,periodLabel());
+    files.push({name:'OXA-OSL_CasualSignatureSheet_'+safeName(pages[i].vendor)+'_'+(i+1)+'.png',blob:await canvasToBlob(cv)});
+  }
+  if(files.length===1)saveFile(files[0].name,files[0].blob);
+  else{var z=new JSZip();files.forEach(function(f){z.file(f.name,f.blob)});saveFile('OXA-OSL_CasualSignatureSheet_'+periodLabel()+'_png.zip',await z.generateAsync({type:'blob'}))}
+  toast('PNG ready');
+}
+async function doZip(){
+  var ps=S.people.filter(signed);if(!ps.length){toast('Nobody has signed yet.');return}
+  toast('Building zip…',true);var z=new JSZip();
+  ps.forEach(function(p){var m=IMG[p.id],base=safeName(p.vendor)+'/'+safeName(p.name);
+    z.file(base+'_name.png',m.nm.split(',')[1],{base64:true});z.file(base+'_signature.png',m.sg.split(',')[1],{base64:true})});
+  saveFile('OXA-OSL_CasualSignatures_'+periodLabel()+'.zip',await z.generateAsync({type:'blob'}));toast('Zip saved');
+}
+
+/* ---------- Excel insert ---------- */
+async function doXlsx(f){
+  try{
+    toast('Reading Excel…',true);await preload(allImgUrls());
+    var wb=await loadXlsx(f),sheets=parseWb(wb),put=0,miss=[];
+    sheets.forEach(function(sh){
+      var ws=sh.ws,sc=sh.sigCol;
+      if(!sc){sc=ws.getRow(sh.hr).cellCount+1;ws.getCell(sh.hr,sc).value='SIGNATURE';ws.getCell(sh.hr,sc).style=JSON.parse(JSON.stringify(ws.getCell(sh.hr,sh.nameCol).style||{}))}
+      var nc=sc+1,hs=ws.getCell(sh.hr,sc).style||{};
+      ws.getCell(sh.hr,nc).value='NAME (HANDWRITTEN)';ws.getCell(sh.hr,nc).style=JSON.parse(JSON.stringify(hs));
+      try{ws.mergeCells(sh.hr,nc,sh.hr+1,nc)}catch(e){}
+      ws.getColumn(sc).width=26;ws.getColumn(nc).width=30;
+      var colPx=26*7+5,colPx2=30*7+5,rowPt=44,rowPx=rowPt*4/3;
+      sh.people.forEach(function(p){
+        var me=findPerson(sh.vendor,p.name)||S.people.find(function(x){return norm(x.name)===norm(p.name)});
+        var m=me&&IMG[me.id];if(!m||!m.sg||!m.nm){miss.push(p.name);return}
+        ws.getRow(p.row).height=rowPt;
+        ws.getCell(p.row,nc).style=JSON.parse(JSON.stringify(ws.getCell(p.row,sc).style||{}));
+        [[m.sg,sc,colPx],[m.nm,nc,colPx2]].forEach(function(t){
+          var a=fit(t[0],t[2]-10,rowPx-8);if(!a)return;
+          var id=wb.addImage({base64:t[0],extension:'png'});
+          ws.addImage(id,{tl:{col:t[1]-1+((t[2]-a.w)/2)/t[2],row:p.row-1+((rowPx-a.h)/2)/rowPx},ext:{width:a.w,height:a.h},editAs:'oneCell'});
+        });put++;
+      });
+    });
+    var buf=await wb.xlsx.writeBuffer(),base=f.name.replace(/\.xlsx$/i,'');
+    saveFile(base+'_Signed.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+    toast('Saved with '+put+' signatures'+(miss.length?'. Not signed yet: '+miss.length:''));
+  }catch(e){toast('Could not build the Excel file.')}
+}
+
+/* ---------- monthly sign-in sheet ---------- */
+function drawStampPage(d,vendor,rows,days,y,m,half,halves,pg,pgs){
+  d.text('Ground and Landscaping  ·  Casual staff sign-in',MG,MG+4,15,true,'left',INK);
+  d.text(vendor+'  ·  '+MONFULL[m].charAt(0)+MONFULL[m].slice(1).toLowerCase()+' '+y+(halves>1?'  ·  days '+days[0]+' to '+days[days.length-1]:''),MG,MG+11,10.5,false,'left',GREY);
+  var fixed=8+40,cw=(PW-2*MG-fixed)/days.length,W=[8,40];days.forEach(function(){W.push(cw)});
+  var rowH=13,hdrH=11,x0=MG,y0=MG+20;
+  grid(d,x0,y0,W,rowH,rows.length,hdrH);
+  d.text('SR',x0+4,y0+hdrH/2,7.5,true,'center',INK);d.text('NAME',x0+8+20,y0+hdrH/2,8,true,'center',INK);
+  var DOW=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  days.forEach(function(dd,i){var cx=x0+fixed+i*cw+cw/2;d.text(dd,cx,y0+3.6,8,true,'center',INK);d.text(DOW[new Date(y,m,dd).getDay()],cx,y0+8,6.5,false,'center',GREY)});
+  rows.forEach(function(r,i){
+    var yy=y0+hdrH+i*rowH,cy=yy+rowH/2;
+    d.text(r.sr,x0+4,cy,8,false,'center',INK);d.text(r.name,x0+8+2,cy,8.5,true,'left',INK);
+    days.forEach(function(dd,k){
+      var cx=x0+fixed+k*cw,code=r.marks[dd];
+      if(r.stamp(dd)&&r.sg){var a=fit(r.sg,cw-1.6,rowH-3);if(a)d.image(r.sg,cx+(cw-a.w)/2,yy+(rowH-a.h)/2,a.w,a.h)}
+      else if(code&&code!=='P')d.text(code,cx+cw/2,cy,7,false,'center',GREY);
+    });
+  });
+  d.text('Page '+pg+' of '+pgs,PW-MG,PH-MG+2,8,false,'right',GREY);
+}
+async function doStamp(f,mode){
+  try{
+    toast('Building sign-in sheet…',true);await preload(allImgUrls());
+    var sheets=parseWb(await loadXlsx(f)),meta=sheets.meta,y=meta.y,m=meta.m,dim=new Date(y,m+1,0).getDate();
+    var halves=[[],[]];for(var d=1;d<=dim;d++)halves[d<=16?0:1].push(d);
+    var pages=[],doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+    sheets.forEach(function(sh){
+      var rows=sh.people.map(function(p,i){
+        var me=findPerson(sh.vendor,p.name)||S.people.find(function(x){return norm(x.name)===norm(p.name)}),mm=me&&IMG[me.id];
+        return {sr:i+1,name:p.name,marks:p.marks,sg:mm&&mm.sg,stamp:function(dd){return mode==='all'?true:p.marks[dd]==='P'}};
+      });
+      for(var i=0;i<rows.length;i+=11)halves.forEach(function(h,hi){pages.push({vendor:sh.vendor,rows:rows.slice(i,i+11),days:h,half:hi})});
+    });
+    if(!pages.length){toast('No people found in that Excel.');return}
+    var b=pdfBack(doc);
+    pages.forEach(function(p,i){if(i)doc.addPage();drawStampPage(b,p.vendor,p.rows,p.days,y,m,p.half,2,i+1,pages.length)});
+    saveFile('OXA-OSL_CasualSignInSheet_'+MON[m]+'-'+y+'.pdf',doc.output('blob'));toast('Sign-in sheet ready');
+  }catch(e){toast('Could not build the sign-in sheet.')}
+}
+
+/* ---------- backup ---------- */
+function doBackup(){
+  var o={app:'signpad',v:1,at:Date.now(),people:S.people,img:IMG};
+  saveFile('OXA-OSL_SignaturePadBackup_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}));toast('Backup saved');
+}
+function doRestore(f){
+  readText(f).then(function(t){
+    var o=JSON.parse(t);if(o.app!=='signpad')throw 0;var add=0;
+    (o.people||[]).forEach(function(bp){
+      var ex=findPerson(bp.vendor,bp.name),id;
+      if(ex)id=ex.id;else{id=uid();S.people.push({id:id,vendor:bp.vendor,emp:bp.emp||'',name:bp.name});add++}
+      var im=(o.img||{})[bp.id]||{};if(im.nm)setImg(id,'nm',im.nm);if(im.sg)setImg(id,'sg',im.sg);
+    });
+    savePeople();loadImgs();render();toast('Restored · '+add+' new people');
+  }).catch(function(){toast('That is not a Signature Pad backup.')});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.dataset.act;
+  if(a==='closesheet'){if(el.classList.contains('scrim')&&e.target!==el)return;closeSheet();return}
+  if(a==='tab'){S.tab=el.dataset.t;render();window.scrollTo(0,0)}
+  else if(a==='open')openCap(el.dataset.id);
+  else if(a==='capback')closeCap();
+  else if(a==='capsave')capSave();
+  else if(a==='undo'){(el.dataset.p==='N'?padN:padS).undo()}
+  else if(a==='clear'){(el.dataset.p==='N'?padN:padS).clear()}
+  else if(a==='import')importSheet();
+  else if(a==='impx')pick('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',doImportXlsx);
+  else if(a==='impp')doImportPaste();
+  else if(a==='add')personSheet('');
+  else if(a==='edit')personSheet(el.dataset.id);
+  else if(a==='psave'){
+    var n=($('#pn').value||'').trim(),v=($('#pvn').value||'').trim()||'Casual',em=($('#pe').value||'').trim();
+    if(!n){toast('Name is needed.');return}
+    var id=el.dataset.id;
+    if(id){var p=S.people.find(function(x){return x.id===id});p.name=n;p.vendor=v;p.emp=em}
+    else S.people.push({id:uid(),vendor:v,emp:em,name:n});
+    savePeople();closeSheet();if(S.cap)openCap(S.cap);render();toast('Saved');
+  }
+  else if(a==='pdel'){
+    if(!confirm('Remove this person and their signature?'))return;
+    var rid=el.dataset.id;S.people=S.people.filter(function(x){return x.id!==rid});['nm/','sg/'].forEach(function(p){lsDel(p+rid)});delete IMG[rid];savePeople();closeSheet();closeCap();
+  }
+  else if(a==='pdf')doPdf();
+  else if(a==='sheetpng')doSheetPng();
+  else if(a==='zip')doZip();
+  else if(a==='xlsx')pick('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',doXlsx);
+  else if(a==='stamp'){var mode=$('#stm').value;pick('.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',function(f){doStamp(f,mode)})}
+  else if(a==='bk')doBackup();
+  else if(a==='rs')pick('.json,application/json',doRestore);
+});
+var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){if(padN)padN.fit();if(padS)padS.fit()},120)});
+render();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){}
+window.__sp={S:S,IMG:IMG};
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@ Three apps, one Atmosphere Core look (theme/matte.css), that work with no intern
 | Work Hub | `workhub/` | Smart capture (D R T W M B E C N P codes), Today work plan, follow-ups by person, Ongoing, Log, Hub |
 | G&L Attendance | `attendance/` | Daily marks, month grid, people / leave / Friday rota, Excel export |
 | PR Planner | `pr/` | Purchase requests per resort, budget left, price history, PR text and sheet lines |
+| Signature Pad | `signpad/signpad.html` | Standalone single file. Casual staff write their name and sign; exports signature sheet PDF/PNG, PNG zip, attendance Excel with signatures, monthly sign-in sheet. Rebuild with `python3 tools/build_signpad.py` |
 
 ## Publish (one time)
 GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* → pick the branch with these files, folder `/ (root)` → Save.
