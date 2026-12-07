@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <title>PR Planner</title>
 <link rel="stylesheet" href="../theme/matte.css">
-<script>try{if(localStorage.getItem("wh.theme")!=="light")document.documentElement.setAttribute("data-theme","matte")}catch(e){document.documentElement.setAttribute("data-theme","matte")}</script>
+<script>document.documentElement.setAttribute("data-theme","matte")</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="PR Planner">
@@ -319,9 +319,9 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
     <div class="card" style="margin-top:14px"><button class="btn danger" id="clear" type="button" style="margin-top:0">Clear this list</button></div>
     <div class="sect">Backup <span id="bkInfo"></span></div>
     <div class="card">
-      <button class="btn primary" id="bkSave" type="button" style="margin-top:0">Save backup file</button>
+      <button class="btn primary" id="bkSave" type="button" style="margin-top:0">Save backup · all apps</button>
       <button class="btn" id="bkLoad" type="button">Restore from file</button>
-      <p class="hint">Saved on this device only. Save a backup each week. Restore adds items you don't have and keeps your lists.</p>
+      <p class="hint">Saved on this device only. One backup file holds all three apps. Restore adds items you don&#39;t have and keeps your lists.</p>
       <p class="hint" id="appVer" style="margin-top:4px">App version: checking…</p>
     </div>
   </section>
@@ -341,6 +341,7 @@ textarea{width:100%;min-height:190px;border:1px solid var(--hair);border-radius:
 <button class="fab" id="fab" type="button" aria-label="Find an item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../shared/core.js"></script>
 <script>
 /* Catalogue lives on this device (restore your backup file); none is kept in the code. */
 let CATALOG=(()=>{try{const c=JSON.parse(localStorage.getItem('pr.catalog')||'null');return Array.isArray(c)?c:[]}catch(e){return []}})();
@@ -437,9 +438,10 @@ try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&typeof j==='object')S=Ob
 S.lines=S.lines||{};RES.forEach(r=>{if(!Array.isArray(S.lines[r]))S.lines[r]=[];});
 S.budget=Object.assign({OXA:0,OSL:0},S.budget||{});S.hist=S.hist||{};S.custom=S.custom||[];
 let view='list';
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+let saveWarned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!saveWarned){saveWarned=true;try{toast('Storage is full or blocked. Save a backup file now');}catch(e2){}}}};
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let uidN=Date.now();const uid=()=>'l'+(uidN++);
 let curList=[];
 const ICON_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -594,14 +596,12 @@ function saveFile(name,blob){
   try{const f=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad/.test(navigator.userAgent)){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000);
 }
-$('bkSave').addEventListener('click',()=>{
-  const o={app:'pr',v:1,at:Date.now(),catalog:CATALOG,state:S};
-  saveFile('OXA-OSL_PRPlannerBackup_'+isoDate(new Date())+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}));toast('Backup saved');
-});
+$('bkSave').addEventListener('click',()=>{save();saveCatalog();Daybook.backupAll();toast('Backup saved · all apps');});
 $('bkLoad').addEventListener('click',()=>{
   const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
   i.onchange=()=>{const f=i.files&&i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{
     let o;try{o=JSON.parse(String(r.result))}catch(e){toast('That file is not a backup');return}
+    if(o&&o.app==='daybook'){try{const m=Daybook.importAny(o);toast('Restored · '+m);setTimeout(()=>location.reload(),900)}catch(e){toast(e.message)}i.remove();return}
     if(!o||o.app!=='pr'||!Array.isArray(o.catalog)){toast('Not a PR Planner backup');return}
     let added=0;const have=new Map(CATALOG.map((c,ix)=>[c.n,ix]));
     o.catalog.forEach(c=>{if(have.has(c.n))CATALOG[have.get(c.n)]=c;else{CATALOG.push(c);added++}});saveCatalog();
@@ -627,7 +627,7 @@ addEventListener('load',()=>{renderAll()});
 (function(){const el=$('appVer');if(!el)return;const show=v=>{el.textContent='App version: '+v};
   try{if(window.caches&&caches.keys){caches.keys().then(k=>{const d=k.filter(x=>/^daybook-v\d+$/.test(x)).sort((a,b)=>+b.slice(9)-+a.slice(9))[0];show(d?d.replace('daybook-',''):'not installed yet')}).catch(()=>show('unknown'))}else show('unknown')}catch(e){show('unknown')}})();
 if(!CATALOG.length){const s0=document.getElementById('sugg');if(s0&&!S.custom.length)s0.insertAdjacentHTML('afterbegin','<li class="empty">Catalogue is empty. Go to <b>Copy › Restore from file</b> to load your item list, or type a name to add a new item.</li>')}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('../sw.js').catch(()=>{}));
+Daybook.persist();Daybook.registerSW('../sw.js',()=>toast('New version ready · reopen the app'));
 </script>
 <script src="spend.js"></script>
 </body>

@@ -1,31 +1,47 @@
-# Garden Daybook: offline edition
+# Garden Daybook v36 (offline)
 
-Three apps, one Atmosphere Core look (theme/matte.css), that work with no internet on Mac, iPhone and iPhone 7 (iOS 15). Data stays on each device.
+Three apps in one install, one matte dark look, and no internet needed after the first open. Data stays on each device.
 
-| App | Path | What it does |
+| App | Path | What it's for |
 |---|---|---|
-| Work Hub | `workhub/` | Capture (Task, Team briefing, Mail, Document), Today plan with OXA / OSL off tiles, Tasks, Leaders meeting points, monthly docs |
-| G&L Attendance | `attendance/` | Daily marks, month grid, people / leave / Friday rota, Excel export |
-| PR Planner | `pr/` | Price list checked against the monthly budget (under or above), Spend tab per year |
+| Work Hub | `workhub/` | **Today**: who is off (from Attendance), today's tasks by priority, docs and mails due, morning brief. **Upcoming**: everything dated after today. **Docs**: monthly deadlines, mails, documents. **Meeting**: 8:30 team points, 4 PM leaders points. |
+| G&L Attendance | `attendance/` | Daily marks, month grid, people, leave, Friday rota, Excel export. It decides who is off. |
+| PR Planner | `pr/` | Price list against the monthly budget, Spend tab. |
 
-## Publish (one time)
-GitHub repo → **Settings → Pages** → Source: *Deploy from a branch* → pick the branch with these files, folder `/ (root)` → Save.
-Link: `https://<user>.github.io/garden-daybook/`
+## Where it runs
+GitHub Pages from this repo (`main`, folder `/ (root)`): `https://bhanuka-dot.github.io/garden-daybook/`.
+A push to `main` updates every installed device the next time it opens online. Data on the phone stays.
+(The `_headers` file is only used if the same folder is ever put on Netlify.)
 
-## Install on each device (online once)
-- **iPhone / iPhone 7:** open the link in **Safari** → Share → **Add to Home Screen**.
-- **Mac:** Safari → File → **Add to Dock** (or Chrome → Install).
-- Add **only the Daybook icon**. On iPhone each Home Screen icon has its own separate storage.
+## Install (online once per device)
+- **iPhone:** open the link in **Safari** → Share → **Add to Home Screen**. Add only the Daybook icon.
+- **Mac:** Safari → File → **Add to Dock**.
+- Open **Work Hub**, **Attendance** and **PR Planner** once while online, so they're saved for offline use.
+- New device only: front page → **Restore from file** → pick your latest backup file.
 
-## Backup and moving data
-- Work Hub: Today → Sync and backup → **Save backup file** / **Restore from file**.
-- Attendance: Export → **Save backup file** / **Restore from backup file** / **Replace everything from backup file**.
-- Move data between devices: save the file → AirDrop → Restore there. Restore merges records.
+## Adding tasks fast
+Tap **+**. Type one item per line. In the text you can use:
+- `OXA` or `OSL` to set the island
+- a day such as `tomorrow`, `fri` or `12 dec`
+- `!` for Important, `!!` for Management
 
-## Updating
-Edit files, then bump `VERSION` in `sw.js` (e.g. `daybook-v2`). Devices fetch the new version the next time they open the app online.
+Tap ☆ on any task to change its priority: Normal → ★ Important → Management.
+
+Swipe a task right to mark it done. Swipe left for Tomorrow or Delete.
+
+iPhone Shortcut link: `…/workhub/#add=Your task text` adds a task straight away.
+
+## Backup
+One file holds all three apps: front page → **Save backup** (also under ⚙ in Work Hub). Save it weekly to Files or iCloud Drive.
+
+To move to another device, AirDrop the file and **Restore** there. Restore merges: the newest edit of each item wins, and deleted items stay deleted.
+
+Restore also accepts the old single-app backup files.
+
+## Releasing a change
+Edit the files, change `VERSION` in `sw.js` (for example `daybook-v37`), push to `main`. Each device updates the next time it opens online.
 
 ## Notes
-- `vendor/exceljs.min.js` is ExcelJS 4.4.0 (MIT), bundled so Excel export works offline.
-- Every `color-mix()` has a plain `rgba()` fallback in front of it, so colours still show on Safari 15.
-- No names or staff data in the code. All records live in each device's local storage.
+- No staff names or data are in the code (this repo is public). Data lives on each device and moves by backup file only.
+- `vendor/exceljs.min.js` is ExcelJS 4.4.0 (MIT), bundled so Excel export works offline. Poppins font: OFL.
+- On first open, v36 removes the old walk-through, follow-ups, purchasing, notes and daily logs from Work Hub. It keeps one copy, which you can save under ⚙ → **Save old v35 data**.

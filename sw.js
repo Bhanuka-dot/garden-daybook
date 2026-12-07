@@ -1,55 +1,39 @@
-/* Offline cache for Garden Daybook. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v34';
+/* Garden Daybook offline cache. Bump VERSION on every release so devices pick up the new files. */
+const VERSION = 'daybook-v36';
 const FILES = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './theme/matte.css',
-  './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './workhub/',
-  './workhub/index.html',
-  './attendance/',
-  './attendance/index.html',
-  './attendance/logic.js',
+  './', './index.html', './manifest.webmanifest', './theme/matte.css', './shared/core.js',
+  './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
+  './workhub/', './workhub/index.html',
+  './attendance/', './attendance/index.html', './attendance/logic.js',
+  './pr/', './pr/index.html', './pr/spend.js',
   './vendor/exceljs.min.js',
-  './vendor/fonts/poppins-latin-400-normal.woff2',
-  './vendor/fonts/poppins-latin-500-normal.woff2',
-  './vendor/fonts/poppins-latin-600-normal.woff2',
-  './vendor/fonts/poppins-latin-700-normal.woff2',
-  './pr/',
-  './pr/index.html',
-  './pr/spend.js',
-  './vendor/jspdf.umd.min.js',
-  './vendor/jszip.min.js'
+  './vendor/fonts/poppins-latin-400-normal.woff2', './vendor/fonts/poppins-latin-500-normal.woff2',
+  './vendor/fonts/poppins-latin-600-normal.woff2', './vendor/fonts/poppins-latin-700-normal.woff2'
 ];
 
+/* Install: fetch every file fresh (skip the browser cache) so a release never mixes old and new files. */
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION)
+    .then(c => Promise.all(FILES.map(f => fetch(new Request(f, { cache: 'reload' })).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return c.put(f, r); }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('daybook-') && k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 
-/* Cache first, so it opens instantly with no signal. Refresh the copy in the background when online. */
+/* Cache first: opens instantly with no signal. Pages and links like /workhub/#add=... match their cached copy. */
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(
-    caches.open(VERSION).then(cache =>
-      cache.match(req, { ignoreSearch: true }).then(hit => {
-        const net = fetch(req).then(res => {
-          if (res && res.ok) cache.put(req, res.clone());
-          return res;
-        }).catch(() => hit);
-        return hit || net;
-      })
-    )
-  );
+  e.respondWith(caches.open(VERSION).then(cache =>
+    cache.match(req, { ignoreSearch: true }).then(hit => {
+      if (hit) return hit;
+      return fetch(req).then(res => {
+        if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
+        return res;
+      }).catch(() => req.mode === 'navigate' ? cache.match('./index.html') : Response.error());
+    })));
 });

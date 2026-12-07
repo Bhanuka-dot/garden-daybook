@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <title>G&amp;L Attendance</title>
 <link rel="stylesheet" href="../theme/matte.css">
-<script>try{if(localStorage.getItem("wh.theme")!=="light")document.documentElement.setAttribute("data-theme","matte")}catch(e){document.documentElement.setAttribute("data-theme","matte")}</script>
+<script>document.documentElement.setAttribute("data-theme","matte")</script>
 <style>
 /* Plan: iOS system look. A soft colour wash sits behind translucent materials; content lives in
    inset grouped lists; a floating glass tab bar carries navigation. Type follows the iOS text styles
@@ -330,6 +330,7 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 <div id="overlay"></div>
 <script src="../vendor/exceljs.min.js"></script>
 <script src="logic.js"></script>
+<script src="../shared/core.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -356,35 +357,26 @@ const IC = {
 const S = {
   tab:"today", date:TODAY, filter:"All", code:"",
   ym: ymOf(TODAY), grp:"TIT", ptab:"staff", xym: ymOf(TODAY),
-  cfg:null, months:{}, ready:false, storage:"loading", db:null, downloads:null, slow:false, flash:""
+  cfg:null, months:{}, ready:false, slow:false, flash:""
 };
 
-/* ---------- storage: artifact database, with this browser as a fallback ---------- */
+/* ---------- storage: this device (localStorage), shared with Work Hub for the off-day tiles ---------- */
 const queues = {};
-function ls(k, v){ try{ if(v === undefined){ const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } localStorage.setItem(k, JSON.stringify(v)); }catch(e){} return null; }
-async function readDoc(path){
-  if(S.db){ const snap = await S.db.doc(path).get(); return snap.exists ? JSON.parse(JSON.stringify(snap.data())) : null; }
-  return ls("gl-att/" + path);
-}
+let lsWarned = false;
+function ls(k, v){ try{ if(v === undefined){ const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } localStorage.setItem(k, JSON.stringify(v)); }catch(e){ if(v !== undefined && !lsWarned){ lsWarned = true; toast("Storage is full or blocked. Save a backup file now."); } } return null; }
+async function readDoc(path){ return ls("gl-att/" + path); }
+/* writes are batched per document: many taps in a row save once */
 function writeDoc(path, getData){
-  const q = queues[path] || (queues[path] = {busy:false, dirty:false});
-  q.dirty = true;
-  if(q.busy) return;
-  (async () => {
-    q.busy = true;
-    while(q.dirty){
-      q.dirty = false;
-      const data = JSON.parse(JSON.stringify(getData()));
-      try{
-        if(S.db) await S.db.doc(path).set(data); ls("gl-att/" + path, data);
-      }catch(e){
-        try{ if(S.db){ await new Promise(r => setTimeout(r, 900)); await S.db.doc(path).set(data); } }
-        catch(e2){ toast("Could not save. Check the connection and mark again."); }
-      }
-    }
-    q.busy = false;
-  })();
+  const q = queues[path] || (queues[path] = {t:0});
+  clearTimeout(q.t);
+  q.t = setTimeout(() => { let data; try{ data = JSON.parse(JSON.stringify(getData())); }catch(e){ return; } ls("gl-att/" + path, data); }, 120);
 }
+function flushWrites(){ Object.keys(queues).forEach(p => { const q = queues[p]; if(q.t){ clearTimeout(q.t); q.t = 0; } }); ls("gl-att/att/config", S.cfg); Object.keys(S.months).forEach(ym => ls("gl-att/months/" + ym, S.months[ym])); }
+addEventListener("pagehide", () => { if(S.ready) flushWrites(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.hidden){ if(S.ready) flushWrites(); return; }
+  const d = new Date(); if(ymd(d.getFullYear(), d.getMonth()+1, d.getDate()) !== TODAY){ if(S.ready) flushWrites(); S.ready = false; location.reload(); }
+});
 const saveCfg = () => writeDoc("att/config", () => S.cfg);
 const saveMonth = ym => writeDoc("months/" + ym, () => S.months[ym]);
 async function needMonths(yms){
@@ -393,15 +385,7 @@ async function needMonths(yms){
 }
 async function boot(){
   const slowT = setTimeout(() => { S.slow = true; if(!S.ready) render(); }, 10000);
-  try{
-    if(window.claude && typeof window.claude.use === "function"){
-      const [db, dl] = await Promise.all([window.claude.use("db"), window.claude.use("downloads")]);
-      S.db = db; S.downloads = dl;
-    }
-  }catch(e){}
-  S.storage = S.db ? "db" : "local";
-  let cfg = null;
-  try{ cfg = await readDoc("att/config"); }catch(e){ S.storage = "local"; S.db = null; cfg = ls("gl-att/att/config"); }
+  const cfg = await readDoc("att/config");
   S.cfg = cfg || {people:[], leaves:[], rota:[]};
   S.cfg.people ||= []; S.cfg.leaves ||= []; S.cfg.rota ||= [];
   await needMonths([ymOf(TODAY), shiftYM(ymOf(TODAY), -1)]);
@@ -522,39 +506,26 @@ function viewExport(){
     const t = {P:0,O:0,SL:0,AB:0,AL:0}; ps.forEach(p => { const c = countRow(p,dates,S.cfg,S.months); CODES.forEach(k => t[k] += c[k]); });
     h += `<div class="sumcard"><div class="sumhead">${g.name}<span>${ps.length} ${ps.length === 1 ? "person" : "people"}</span></div><div class="sumgrid">${CODES.map(k => `<div class="c-${k}"><b>${t[k]}</b><span>${k}</span></div>`).join("")}</div></div>`; });
   h += `<div class="sec"><span>Backup</span><span>On this device only</span></div>
-    <button class="cta ghost" data-act="bexport">Save backup file</button>
-    <button class="cta ghost" data-act="bimport">Restore from backup file</button>
-    <button class="cta danger" data-act="breplace">Replace everything from backup file</button>
-    <p class="note">Everything is saved on this device. Save a backup each week. To move to another device, save the file, AirDrop it, then Restore there. Restore merges people, leave, rota and marks.</p>`;
+    <button class="cta ghost" data-act="bexport">Save backup · all apps</button>
+    <button class="cta ghost" data-act="bimport">Restore from file</button>
+    <button class="cta danger" data-act="breplace">Replace attendance from file</button>
+    <p class="note">Everything is saved on this device and works with no signal. One backup file holds Work Hub, Attendance and PR Planner. Save it each week; to move to another device, AirDrop it and Restore there. Restore merges people, leave, rota and marks.</p>`;
   return h;
 }
 function saveFile(name, blob){
-  try{ const f = new File([blob], name, {type:blob.type}); if(navigator.canShare && navigator.canShare({files:[f]}) && /iPhone|iPad/.test(navigator.userAgent)){ navigator.share({files:[f]}).catch(() => {}); return; } }catch(e){}
+  /* iOS drops the share sheet when the Excel build took long enough to expire the tap, so fall back to a plain download */
+  try{ const f = new File([blob], name, {type:blob.type}); if(navigator.canShare && navigator.canShare({files:[f]}) && /iPhone|iPad/.test(navigator.userAgent)){ navigator.share({files:[f]}).catch(err => { if(!err || err.name !== "AbortError") downloadBlob(name, blob); }); return; } }catch(e){}
+  downloadBlob(name, blob);
+}
+function downloadBlob(name, blob){
   const u = URL.createObjectURL(blob), a = document.createElement("a"); a.href = u; a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(u); a.remove(); }, 4000);
 }
 function allMonthKeys(){ const out = []; try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf("gl-att/months/") === 0) out.push(k.slice(14)); } }catch(e){} return out; }
-async function backupExport(){
-  await needMonths(allMonthKeys());
-  const o = {app:"attendance", v:1, at:Date.now(), cfg:S.cfg, months:S.months};
-  saveFile("OXA-OSL_AttendanceBackup_" + TODAY + ".json", new Blob([JSON.stringify(o)], {type:"application/json"}));
-  toast("Backup saved");
-}
+function backupExport(){ flushWrites(); Daybook.backupAll(); toast("Backup saved · all apps"); }
 function backupImport(replace){
-  const i = document.createElement("input"); i.type = "file"; i.accept = ".json,application/json"; i.style.display = "none"; document.body.appendChild(i);
-  i.onchange = () => { const f = i.files && i.files[0]; if(!f) return; const r = new FileReader(); r.onload = async () => {
-    let o; try{ o = JSON.parse(String(r.result)); }catch(e){ toast("That file is not a backup"); return; }
-    if(!o || !o.cfg || !o.months){ toast("That file is not an Attendance backup"); return; }
-    if(replace){ if(!confirm("Replace ALL attendance data on this device with this file? Current staff, leave and marks are removed.")){ i.remove(); return; }
-      const old = new Set([...Object.keys(S.months), ...allMonthKeys()]); S.cfg.people = []; S.cfg.leaves = []; S.cfg.rota = [];
-      for(const ym of old){ S.months[ym] = {o:{}, c:{}}; saveMonth(ym); } }
-    const byId = (cur, add, key) => { const m = new Map((cur || []).map(x => [x[key], x])); (add || []).forEach(x => m.set(x[key], x)); return [...m.values()]; };
-    S.cfg.people = byId(S.cfg.people, o.cfg.people, "id"); S.cfg.leaves = byId(S.cfg.leaves, o.cfg.leaves, "id"); S.cfg.rota = byId(S.cfg.rota, o.cfg.rota, "date");
-    saveCfg();
-    const yms = Object.keys(o.months); await needMonths(yms);
-    yms.forEach(ym => { const src = o.months[ym] || {}, md = S.months[ym]; Object.assign(md.o, src.o || {}); Object.assign(md.c, src.c || {}); saveMonth(ym); });
-    render(); toast("Restored · " + S.cfg.people.length + " people, " + yms.length + " months"); i.remove(); };
-    r.readAsText(f); };
-  i.click();
+  if(replace && !confirm("Replace ALL attendance data on this device with the file? Current staff, leave and marks are removed.")) return;
+  flushWrites();
+  Daybook.restoreFromFile(replace ? {replace:true, only:"att"} : {}).then(msg => { S.ready = false; toast("Restored · " + msg); setTimeout(() => location.reload(), 900); }).catch(e => toast(e.message || "Restore failed"));
 }
 function sheetText(kind, ym){
   const grps = kind === "casual" ? ["TIT","OSM","SK"] : ["PERM"]; let out = "";
@@ -573,7 +544,7 @@ async function doExport(kind){
     const buf = await buildWorkbook(ExcelJS, kind, ym, S.cfg, S.months);
     const name = kind === "casual" ? `OXA-OSL_CasualAttendance_${MONTHS[m-1].slice(0,3)}-${y}.xlsx` : `OXA-OSL_PermanentAttendance_${MONTHS[m-1].slice(0,3)}-${y}.xlsx`;
     const blob = new Blob([buf], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
-    if(S.downloads) await S.downloads.save({filename:name, data:blob}); else saveFile(name, blob);
+    saveFile(name, blob);
     toast("Saved " + name);
   }catch(e){ if(!e || e.code !== "declined") toast("The file could not be saved. Try again."); }
 }
@@ -692,7 +663,8 @@ document.addEventListener("click", async e => {
 document.addEventListener("change", e => { const el = e.target.closest('[data-act="rotap"]'); if(!el) return; const r = S.cfg.rota.find(x => x.date === el.dataset.d); if(r){ r.pid = el.value; saveCfg(); render(); } });
 document.addEventListener("keydown", e => { if(e.key === "Escape") closeSheet(); });
 render(); boot();
-if("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("../sw.js").catch(() => {}));
+Daybook.persist();
+Daybook.registerSW("../sw.js", () => toast("New version ready · close and reopen the app"));
 </script>
 </body>
 </html>

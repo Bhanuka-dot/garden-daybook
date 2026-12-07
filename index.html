@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Daybook">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0b0b0d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="stylesheet" href="theme/matte.css">
@@ -42,6 +42,15 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 @media (min-width:720px){.tiles{grid-template-columns:1fr 1fr}.tile{flex-direction:column;align-items:flex-start;min-height:190px}.tile .chev{display:none}}
 .foot{text-align:center;margin-top:30px;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--m-eyebrow)}
 .foot small{display:block;margin-top:6px;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:none;color:var(--m-icon-off)}
+.box{margin-top:18px;padding:16px;border-radius:var(--m-r-card);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow)}
+.box h2{margin:0 0 4px;font-size:17px;font-weight:600;color:var(--m-head)}
+.box p{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--m-text-2)}
+.box p b{color:var(--m-amber)}
+.bbar{display:flex;gap:10px;flex-wrap:wrap}
+.bt{flex:1 1 140px;min-height:46px;border:0;border-radius:999px;font:600 15px var(--m-font);background:var(--m-raised);color:var(--m-text);box-shadow:var(--m-shadow-sm);cursor:pointer}
+.bt.p{background:var(--m-lime);color:var(--m-on-lime)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,12px);opacity:0;transition:all .3s;z-index:9;padding:12px 18px;border-radius:999px;background:#3a3d44;color:var(--m-text);font-size:14.5px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.8);max-width:calc(100% - 28px);pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
 </style>
 </head>
@@ -84,11 +93,11 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
   <nav class="tiles" aria-label="Apps">
     <a class="tile" href="workhub/" style="--c:var(--m-lime)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></span>
-      <span class="t"><b>Work Hub</b><span>Capture, work plan, follow-ups, ongoing work</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+      <span class="t"><b>Work Hub</b><span>Today, tasks, docs &amp; mails, meeting points</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
     <a class="tile" href="attendance/" style="--c:var(--m-osl)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/></svg></span>
-      <span class="t"><b>G&amp;L Attendance</b><span>Daily marks, month grid, leave, Excel export</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+      <span class="t"><b>G&amp;L Attendance</b><span>Who is off, daily marks, leave, Excel export</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
     <a class="tile" href="pr/" style="--c:var(--m-amber)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/></svg></span>
@@ -96,21 +105,32 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
     </a>
   </nav>
 
-  <div class="foot">Atmosphere Core<small>Garden Daybook</small><small>Design by Bhanuka</small></div>
+  <section class="box" aria-label="Backup">
+    <h2>Backup · all three apps</h2>
+    <p id="bkTx">Everything lives on this device and works offline.</p>
+    <div class="bbar"><button class="bt p" id="bkSave">Save backup</button><button class="bt" id="bkLoad">Restore from file</button></div>
+  </section>
+
+  <div class="foot">Atmosphere Core<small>Garden Daybook</small><small>Design by Bhanuka</small><small id="ver"></small></div>
 </div>
+<div class="toast" id="toast" role="status"></div>
+<script src="shared/core.js"></script>
 <script>
 "use strict";
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var d=new Date();
-  $('today').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-
-  /* offline status */
-  var st=$('status'),ready=false;
+  $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  var tt=0;window.toast=function(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)};
+  function bk(){var d=Daybook.daysSinceBackup();$('bkTx').innerHTML='Everything lives on this device and works offline. '+(d==null?'<b>No backup saved yet.</b>':d>=7?'<b>Last backup '+d+' days ago.</b>':'Last backup '+(d===0?'today':d===1?'yesterday':d+' days ago')+'.')}
+  bk();
+  $('bkSave').onclick=function(){Daybook.backupAll();toast('Backup saved');setTimeout(bk,300)};
+  $('bkLoad').onclick=function(){Daybook.restoreFromFile().then(function(m){toast('Restored · '+m)}).catch(function(e){toast(e.message||'Restore failed')})};
+  var st=$('status'),ready=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
   function upd(){st.className='pill'+(ready?' ok':'');st.lastChild.textContent=ready?(navigator.onLine?'Ready offline':'Offline'):'Saving offline…'}
-  upd();
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){ready=true;upd()}).catch(upd)}
-  addEventListener('online',upd);addEventListener('offline',upd);
+  upd();addEventListener('online',upd);addEventListener('offline',upd);
+  if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(function(){ready=true;upd();Daybook.version().then(function(v){$('ver').textContent=v})});
+  Daybook.persist();
+  Daybook.registerSW('sw.js',function(){toast('New version ready · close and reopen the app')});
 })();
 </script>
 </body>
