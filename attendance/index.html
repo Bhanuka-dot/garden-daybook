@@ -652,6 +652,8 @@ function planChecks(y){
   const nm = id => { const p = person(id); return p ? p.name.split(" ").filter(w => !/^md\.?$/i.test(w))[0] : "?"; };
   const ov = (a,b) => a.from <= b.to && b.from <= a.to;
   const span = (a,b) => { const f = a.from > b.from ? a.from : b.from, t = a.to < b.to ? a.to : b.to; return fmtD(f) + (f === t ? "" : "–" + fmtD(t)); };
+  /* the same person entered twice for overlapping days */
+  it.forEach((a,i) => it.slice(i+1).forEach(b => { if(a.pid === b.pid && ov(a,b)){ bad.push(nm(a.pid) + " has two vacations on the same days (" + span(a,b) + "). Delete or join one."); flag[a.id] = flag[b.id] = 1; } }));
   (R.pairs || []).forEach(([x,z]) => it.filter(a => a.pid === x).forEach(a => it.filter(b => b.pid === z).forEach(b => {
     if(ov(a,b)){ bad.push(nm(x) + " and " + nm(z) + " are both off " + span(a,b) + ". They can't go together."); flag[a.id] = flag[b.id] = 1; }
   })));
@@ -659,7 +661,7 @@ function planChecks(y){
     const L = it.filter(v => islandOf(person(v.pid)) === isl);
     /* too many at once */
     const seen = {};
-    L.forEach(a => { const with_ = L.filter(b => ov(a,b)); if(with_.length > R.max){ const key = with_.map(b => b.id).sort().join(); if(!seen[key]){ seen[key] = 1; bad.push(isl + ": " + with_.length + " off together from " + fmtD(with_.map(b => b.from).sort().pop()) + " (" + with_.map(b => nm(b.pid)).join(", ") + "). Max " + R.max + "."); with_.forEach(b => flag[b.id] = 1); } } });
+    L.forEach(a => { const with_ = L.filter(b => b.from <= a.from && a.from <= b.to).filter((b,i,arr) => arr.findIndex(c => c.pid === b.pid) === i); if(with_.length > R.max){ const key = with_.map(b => b.id).sort().join(); if(!seen[key]){ seen[key] = 1; bad.push(isl + ": " + with_.length + " off together from " + fmtD(with_.map(b => b.from).sort().pop()) + " (" + with_.map(b => nm(b.pid)).join(", ") + "). Max " + R.max + "."); with_.forEach(b => flag[b.id] = 1); } } });
     /* gap to the previous vacation on the same island */
     L.forEach((b, i) => {
       const prev = L.slice(0, i).filter(a => a.to < b.from).sort((a,c) => c.to.localeCompare(a.to))[0];
