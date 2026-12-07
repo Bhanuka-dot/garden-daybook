@@ -1,10 +1,10 @@
-# Garden Daybook v36 (offline)
+# Garden Daybook v37 (offline)
 
 Three apps in one install, one matte dark look, and no internet needed after the first open. Data stays on each device.
 
 | App | Path | What it's for |
 |---|---|---|
-| Work Hub | `workhub/` | **Today**: who is off (from Attendance), today's tasks by priority, docs and mails due, morning brief. **Upcoming**: everything dated after today. **Docs**: monthly deadlines, mails, documents. **Meeting**: 8:30 team points, 4 PM leaders points. |
+| Work Hub | `workhub/` | **Today**: who is off (from Attendance), To do / Done / Ask management tiles, today's tasks by priority, team briefing, morning brief (only what you typed). **Upcoming**: mails, documents, monthly deadlines and everything dated after today. **Meeting**: done today, ongoing, starting tomorrow, ask management, one Copy. |
 | G&L Attendance | `attendance/` | Daily marks, month grid, people, leave, Friday rota, Excel export. It decides who is off. |
 | PR Planner | `pr/` | Price list against the monthly budget, Spend tab. |
 

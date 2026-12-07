@@ -116,6 +116,7 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .btn.ghost{background:transparent;box-shadow:none;color:var(--acc);padding:0 10px}
 .btn.danger{background:rgba(255,105,97,.14);color:var(--late);box-shadow:none}
 .btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btn{white-space:nowrap}.card-h .r .btn.ghost{padding:0 6px}
 .btn svg{width:17px;height:17px}
 .btn:active,.ib:active,.st:active,.offt:active,.fab:active,.tab:active,.pri:active{transform:scale(.95)}
 .btn[disabled]{opacity:.4}
@@ -154,7 +155,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 
 /* tabs + add button */
 .tabbar{position:fixed;z-index:30;left:max(12px,calc(50% - 288px));right:max(88px,calc(50% - 288px + 76px));bottom:calc(env(safe-area-inset-bottom) + 12px);height:64px;border-radius:32px;display:flex;align-items:center;padding:0 4px;background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
-.tab-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 4);border-radius:28px;background:var(--m-nav-on);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transform:translateX(calc(var(--i,0) * 100%));transition:transform .45s var(--spring);pointer-events:none}
+.tab-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 3);border-radius:28px;background:var(--m-nav-on);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transform:translateX(calc(var(--i,0) * 100%));transition:transform .45s var(--spring);pointer-events:none}
 .tab{position:relative;z-index:1;flex:1 1 0;min-width:0;height:56px;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--m-icon-off);font-size:11px;font-weight:600;padding:0}
 .tab svg{width:23px;height:23px}
 .tab.on{color:var(--acc)}
@@ -216,9 +217,8 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
   <i class="tab-ind" id="tabInd" aria-hidden="true"></i>
   <button class="tab" data-act="tab" data-v="today" id="tab-today"></button>
   <button class="tab" data-act="tab" data-v="up" id="tab-up"></button>
-  <button class="tab" data-act="tab" data-v="desk" id="tab-desk"></button>
   <button class="tab" data-act="tab" data-v="meet" id="tab-meet"></button>
-  <div class="rail-f"><kbd>N</kbd> add &nbsp;<kbd>/</kbd> search<br><kbd>1</kbd>–<kbd>4</kbd> switch tabs<br><a href="../" style="color:var(--acc);text-decoration:none">‹ All apps</a></div>
+  <div class="rail-f"><kbd>N</kbd> add &nbsp;<kbd>/</kbd> search<br><kbd>1</kbd>–<kbd>3</kbd> switch tabs<br><a href="../" style="color:var(--acc);text-decoration:none">‹ All apps</a></div>
 </nav>
 <button class="fab" id="fab" data-act="add" aria-label="Add"></button>
 <div class="scrim" id="scrim" data-act="close"></div>
@@ -289,7 +289,7 @@ function docNext(it,base){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const KIND={task:'Task',mail:'Mail',doc:'Document',mtg:'Leaders point',meet:'Team point',mon:'Monthly deadline'};
+const KIND={task:'Task',mail:'Mail',doc:'Document',mtg:'Ask management',meet:'Team point',mon:'Monthly deadline'};
 const ic={
   today:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.1M12 19.3v2.1M4.7 4.7l1.5 1.5M17.8 17.8l1.5 1.5M2.6 12h2.1M19.3 12h2.1M4.7 19.3l1.5-1.5M17.8 6.2l1.5-1.5"/></svg>',
   up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5"/><path d="M8 14.5h3M8 17h6"/></svg>',
@@ -424,101 +424,93 @@ function teamOpen(){const out=[];Object.keys(S.meetings).forEach(id=>{const m=S.
 function leadersOpen(){return all().filter(i=>i.t==='mtg'&&!i.done).sort((a,b)=>(a.due||'').localeCompare(b.due||'')||(a.ord||0)-(b.ord||0))}
 
 /* ---------- views ---------- */
+function doneToday(){const t=todayStr();return all().filter(i=>i.t==='task'&&i.done&&i.doneAt&&ymd(new Date(i.doneAt))===t).sort((a,b)=>b.doneAt-a.doneAt)}
+function teamCard(){
+  const t=todayStr(),TP=teamOpen();
+  const tb=TP.length?TP.map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt" data-act="meetedit" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+(x.date===t?'Added today':fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">No points. Tap <b>+</b> to add what you want to tell the team. Tick a point once you have told them.</div>';
+  return card('Team briefing · 8:30',(TP.length?'<button class="btn ghost sm" data-act="copyteam">Copy</button>':'')+plusB('meet'),tb);
+}
 function vToday(){
-  const t=todayStr(),d=new Date(),hr=d.getHours();
-  const T=todayTasks(),D=deskDue(),M=teamOpen().length+leadersOpen().length;
+  const d=new Date(),hr=d.getHours();
+  const T=todayTasks(),DT=doneToday(),A=leadersOpen().length;
   let h=header((hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()],d.getDate()+' '+MOS[d.getMonth()]);
   const bd=Daybook.daysSinceBackup();
   if((bd==null||bd>=7)&&Object.keys(S.items).length)h+='<button class="banner" data-act="backup"><span>'+(bd==null?'<b>No backup saved yet.</b> Your data lives only on this device.':'<b>Last backup '+bd+' days ago.</b> Save one for all apps.')+'</span><span class="go">Save ›</span></button>';
   h+=offTiles();
-  const st=(n,label,v,warn)=>'<button class="st'+(warn?' warn':n?'':' zero')+'" data-act="tab" data-v="'+v+'"><b>'+n+'</b><span>'+label+'</span></button>';
-  h+='<div class="stats">'+st(T.length,'Tasks today','today')+st(D.n,D.late?D.late+' overdue':'Docs · mails','desk',D.late)+st(M,'Meeting points','meet')+'</div>';
+  const st=(n,label,v)=>'<button class="st'+(n?'':' zero')+'" data-act="tab" data-v="'+v+'"><b>'+n+'</b><span>'+label+'</span></button>';
+  h+='<div class="stats">'+st(T.length,'To do today','today')+st(DT.length,'Done today','meet')+st(A,'Ask management','meet')+'</div>';
   const g=(lab,a,cls)=>a.length?gh(lab,a.length,cls)+rows(a,{quietToday:true}):'';
   const mg=T.filter(i=>pri(i)==='mg'),im=T.filter(i=>pri(i)==='imp'),rest=T.filter(i=>!pri(i));
   let body=g('Management',mg,'mg')+g('★ Important',im,'imp')+g('Today',rest.filter(i=>i.due),'')+g('Until finished · no date',rest.filter(i=>!i.due),'');
   if(!body)body='<div class="empty">Nothing for today. Tap <b>+</b> to add a task. Tap ☆ on a task to raise its priority.</div>';
-  const doneToday=all().filter(i=>i.t==='task'&&i.done&&i.doneAt&&ymd(new Date(i.doneAt))===t);
-  if(doneToday.length)body+=gh('Done today',doneToday.length,'')+rows(doneToday.sort((a,b)=>b.doneAt-a.doneAt),{nopri:true});
-  const taskC=card("Today's tasks",plusB('task'),body);
-  let dk=D.mon.length?gh('Monthly deadlines',D.mon.length,D.mon.some(i=>i._d.due<t)?'late':'')+rows(D.mon):'';
-  dk+=D.md.length?gh('Mails & documents',D.md.length,'')+rows(D.md,{kind:1}):'';
-  const deskC=card('Docs & mails due','<button class="btn ghost sm" data-act="tab" data-v="desk">All ›</button>',dk||'<div class="empty">Nothing due this week.</div>');
-  h+='<div class="cols"><div>'+taskC+'</div><div>'+deskC+briefCard()+'</div></div>';
+  if(DT.length)body+=gh('Done today',DT.length,'')+rows(DT,{nopri:true});
+  h+='<div class="cols"><div>'+card("Today's tasks",plusB('task'),body)+'</div><div>'+teamCard()+briefCard()+'</div></div>';
   return h;
 }
 function vUp(){
-  const t=todayStr();
-  const items=all().filter(i=>['task','mail','doc','mtg'].includes(i.t)&&!(i.t==='doc'&&!i.once)&&!i.done&&i.due&&i.due>t);
-  const mon=all().filter(i=>i.t==='doc'&&!i.once).map(i=>Object.assign({},i,{_d:docNext(i)})).filter(i=>i._d.due>t);
-  const ev=items.map(i=>({d:i.due,i})).concat(mon.map(i=>({d:i._d.due,i})));
+  const t=todayStr(),A=all(),soon=addDays(t,7);
+  /* needs attention now: monthly deadlines in the next 7 days or late, and open mails/documents without a later date */
+  const mon=A.filter(i=>i.t==='doc'&&!i.once).map(i=>Object.assign(i,{_d:docNext(i)}));
+  const monNow=mon.filter(i=>!i._d.done&&i._d.due<=soon).sort((a,b)=>a._d.due.localeCompare(b._d.due));
+  const mailNow=A.filter(i=>i.t==='mail'&&!i.done&&(!i.due||i.due<=t)).sort(sortItems);
+  const docNow=A.filter(i=>i.t==='doc'&&i.once&&!i.done&&(!i.due||i.due<=t)).sort(sortItems);
+  let att=(monNow.length?gh('Monthly deadlines',monNow.length,monNow.some(i=>i._d.due<t)?'late':'')+rows(monNow):'')+
+    gh('Mails to send',mailNow.length,'')+(mailNow.length?rows(mailNow):'<div class="empty" style="padding-top:2px">None.</div>')+
+    gh('Documents',docNow.length,'')+(docNow.length?rows(docNow):'<div class="empty" style="padding-top:2px">None.</div>');
+  /* dated after today: tasks, mails, documents, management points, and the next monthly deadlines */
+  const shown=new Set(monNow.map(i=>i.id));
+  const items=A.filter(i=>['task','mail','doc','mtg'].includes(i.t)&&!(i.t==='doc'&&!i.once)&&!i.done&&i.due&&i.due>t);
+  const ev=items.map(i=>({d:i.due,i})).concat(mon.filter(i=>!shown.has(i.id)&&i._d.due>t).map(i=>({d:i._d.due,i})));
   ev.sort((a,b)=>a.d.localeCompare(b.d)||sortItems(a.i,b.i));
-  const lim=S.ui.upAll?Infinity:addDays(t,31);
+  const lim=S.ui.upAll?'9999':addDays(t,31);
   const g=new Map();ev.filter(e=>e.d<=lim).forEach(e=>{if(!g.has(e.d))g.set(e.d,[]);g.get(e.d).push(e.i)});
   let b='';g.forEach((a,d)=>{const dd=dDiff(d,t);b+=gh(fmtDay(d)+(dd===1?' · Tomorrow':dd<7?'':' · in '+dd+' days'),a.length,'')+rows(a,{kind:1,nodue:1})});
   const later=ev.filter(e=>e.d>lim).length;
   if(later)b+='<div class="more"><button class="btn sm" data-act="upall">Show '+later+' more, further ahead</button></div>';
-  let h=header('Next 30 days','Upcoming');
-  h+=card('Coming up',plusB('task',' data-due="'+addDays(t,1)+'"'),b||'<div class="empty">Nothing dated after today. Add a task with a date (for example <b>fri</b> or <b>12 dec</b>) and it waits here until its day, then moves to Today.</div>');
+  let h=header('Docs · mails · dated work','Upcoming');
+  h+=card('Needs doing','<button class="btn ghost sm" data-act="add" data-k="mail">+ Mail</button><button class="btn ghost sm" data-act="add" data-k="doc">+ Doc</button><button class="plus" data-act="addmon" aria-label="Add monthly deadline">'+ic.plus+'</button>',att);
+  h+=card('Coming up',plusB('task',' data-due="'+addDays(t,1)+'"'),b||'<div class="empty">Nothing dated after today. Add anything with a date (for example <b>fri</b> or <b>12 dec</b>): tasks, VIP arrivals, mails, documents. It waits here until its day.</div>');
+  const ds=(a,b)=>(b.doneAt||b.up||0)-(a.doneAt||a.up||0);
+  const dn=A.filter(i=>(i.t==='mail'||(i.t==='doc'&&i.once))&&i.done).sort(ds).slice(0,30);
+  if(dn.length)h+='<section class="card"><button class="opt" data-act="updone" style="padding:14px 16px;font-weight:600">Mails &amp; documents done · '+dn.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.upDone?'Hide':'Show')+'</span></button>'+(S.ui.upDone?rows(dn,{nopri:1,kind:1}):'')+'</section>';
   return h;
 }
-function vDesk(){
-  const t=todayStr(),done=!!S.ui.deskDone;
-  const A=all(),mon=A.filter(i=>i.t==='doc'&&!i.once).sort((a,b)=>docNext(a).due.localeCompare(docNext(b).due));
-  const mails=A.filter(i=>i.t==='mail'&&!!i.done===done),docs=A.filter(i=>i.t==='doc'&&i.once&&!!i.done===done);
-  const ds=(a,b)=>(b.doneAt||b.up||0)-(a.doneAt||a.up||0);
-  let h=header('Paperwork','Docs & mails');
-  h+='<div class="seg" style="margin:0 0 14px"><button class="'+(done?'':'on')+'" data-act="deskseg" data-v="0">To do</button><button class="'+(done?'on':'')+'" data-act="deskseg" data-v="1">Done</button></div>';
-  if(!done)h+=card('Monthly deadlines','<button class="plus" data-act="addmon" aria-label="Add monthly deadline">'+ic.plus+'</button>',mon.length?rows(mon):'<div class="empty">No monthly deadlines.</div>');
-  h+=card(done?'Mails sent':'Mails to send',done?'':plusB('mail'),mails.length?rows(done?mails.sort(ds).slice(0,40):mails.sort(sortItems),{nopri:done}):'<div class="empty">'+(done?'Nothing sent yet.':'No mails waiting.')+'</div>');
-  h+=card(done?'Documents done':'Documents',done?'':plusB('doc'),docs.length?rows(done?docs.sort(ds).slice(0,40):docs.sort(sortItems),{nopri:done}):'<div class="empty">'+(done?'Nothing done yet.':'No documents waiting.')+'</div>');
-  return h;
+function meetData(){
+  const t=todayStr(),tm=addDays(t,1),T=all().filter(i=>i.t==='task');
+  const done=doneToday(),og=todayTasks(),tmr=T.filter(i=>!i.done&&i.due===tm).sort(sortItems);
+  return {done,og,tmr,ask:leadersOpen()};
 }
 function vMeet(){
-  const t=todayStr(),TP=teamOpen(),LP=leadersOpen();
-  let h=header('8:30 team · 4 PM leaders','Meeting');
-  let tb=TP.length?TP.map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt" data-act="meetedit" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+(x.date===t?'Added today':fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">No points. Tap <b>+</b> to add what you want to tell the team. Tick a point once you have told them.</div>';
-  h+=card('Team briefing',(TP.length?'<button class="btn ghost sm" data-act="copyteam">Copy</button>':'')+plusB('meet'),tb);
-  h+=card('Leaders meeting',(LP.length?'<button class="btn ghost sm" data-act="copylead">Copy</button>':'')+plusB('mtg'),LP.length?LP.map((i,n)=>row(i,{num:n+1,quietToday:true})).join(''):'<div class="empty">Nothing to raise. Tap <b>+</b> to add a point for the 4 PM meeting. Tick it once cleared.</div>');
+  const M=meetData();
+  let h=header('4 PM leaders meeting','Meeting');
+  const g=(lab,a,o)=>gh(lab,a.length,'')+(a.length?rows(a,o):'<div class="empty" style="padding-top:2px">Nothing.</div>');
+  h+=card("Today's update",'<button class="btn ghost sm" data-act="copymeet">'+ic.copy+'Copy</button>',
+    g('Done today',M.done,{nopri:1})+g('Ongoing',M.og,{quietToday:true})+g('Starting tomorrow',M.tmr,{nodue:1}));
+  h+=card('Ask management',plusB('mtg'),M.ask.length?M.ask.map((i,n)=>row(i,{num:n+1,quietToday:true})).join(''):'<div class="empty">No points. Tap <b>+</b> to add something to ask or clear with management. Tick it once it is answered.</div>');
   const cleared=all().filter(i=>i.t==='mtg'&&i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
-  if(cleared.length)h+='<section class="card"><button class="opt" data-act="mclr" style="padding:14px 16px;font-weight:600">Cleared with the leaders · '+cleared.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.mclr?'Hide':'Show')+'</span></button>'+(S.ui.mclr?rows(cleared,{nopri:1}):'')+'</section>';
+  if(cleared.length)h+='<section class="card"><button class="opt" data-act="mclr" style="padding:14px 16px;font-weight:600">Answered by management · '+cleared.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.mclr?'Hide':'Show')+'</span></button>'+(S.ui.mclr?rows(cleared,{nopri:1}):'')+'</section>';
   return h;
 }
-function briefCard(){
-  const t=todayStr(),b=S.briefs[t+'-morning'],hr=new Date().getHours();
-  if(!b)return card('Morning brief',hr<7?'7:00 AM':'','<div class="empty">'+(hr<7?'Made automatically at 7:00 AM.':'Not made yet today.')+'</div><div class="more" style="justify-content:flex-start;padding-left:16px"><button class="btn sm primary" data-act="mkbrief">Make it now</button></div>');
-  const clip=!S.ui.briefOpen;
-  return card('Morning brief','<span>'+new Date(b.ts||Date.now()).toTimeString().slice(0,5)+'</span>','<div class="cb"><div class="md'+(clip?' clip':'')+'">'+md(b.md)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm ghost" data-act="briefopen" style="margin-left:-10px">'+(clip?'Show all':'Show less')+'</button><button class="btn sm primary" data-act="bcopy">'+ic.copy+'Copy</button><button class="btn sm" data-act="mkbrief">Refresh</button></div></div>');
-}
-
-/* ---------- morning brief, made on this device ---------- */
-function buildBrief(t){
-  const L=[];const sec=(h,a)=>{if(!a.length)return;L.push('#### '+h+' ('+a.length+')');a.slice(0,10).forEach(x=>L.push('- '+x));if(a.length>10)L.push('- +'+(a.length-10)+' more in the app')};
-  const tag=i=>(i.prop?'**'+i.prop+'** ':'')+i.text+(i.due&&i.due<t?' ('+fmtDue(i.due).toLowerCase()+')':'');
-  const a1=away(t);
-  if(a1)sec('Off today',['OXA','OSL'].map(k=>k+': '+offOf(k,a1).map(x=>short(x.p.name)+(x.c!=='O'?' ('+x.c+')':'')).join(', ')).filter(s=>!/: $/.test(s)));
-  const T=todayTasks();
-  sec('Management',T.filter(i=>pri(i)==='mg').map(tag));
-  sec('Important',T.filter(i=>pri(i)==='imp').map(tag));
-  const D=deskDue();
-  sec('Monthly deadlines',D.mon.map(i=>i.text+' (by '+fmtDay(i._d.due)+')'));
-  const rest=T.filter(i=>!pri(i));
-  sec('Ongoing',rest.filter(i=>i.og).map(i=>tag(i)+' – day '+(dDiff(t,i.ogFrom||t)+1)));
-  sec('Carried over',rest.filter(i=>!i.og&&i.carry).sort((a,b)=>b.carry-a.carry).map(i=>tag(i)+' – '+i.carry+' day'+(i.carry>1?'s':'')));
-  sec('Tasks',rest.filter(i=>!i.og&&!i.carry).map(tag));
-  sec('Team briefing',teamOpen().map(x=>x.x));
-  sec('Mails to send',D.md.filter(i=>i.t==='mail').map(tag));
-  sec('Documents',D.md.filter(i=>i.t==='doc').map(tag));
-  if(!L.length)L.push('Nothing due or pending. Clear day.');
+function meetText(){
+  const M=meetData(),L=['4 PM update · '+fmtDay(todayStr())];
+  const ln=i=>'• '+(i.prop?i.prop+' – ':'')+i.text;
+  const sec=(h,a,f)=>{L.push('');L.push(h);if(!a.length)L.push('• Nothing');else a.forEach((x,n)=>L.push(f?f(x,n):ln(x)))};
+  sec('DONE',M.done);sec('ONGOING',M.og);sec('STARTING TOMORROW',M.tmr);sec('TO ASK MANAGEMENT',M.ask,(i,n)=>(n+1)+'. '+(i.prop?i.prop+' – ':'')+i.text);
   return L.join('\n');
 }
-function makeBrief(force){
-  const t=todayStr(),id=t+'-morning';
-  if(!force&&(S.briefs[id]||new Date().getHours()<7))return false;
-  S.briefs[id]={date:t,kind:'morning',title:'Morning brief',md:buildBrief(t),ts:Date.now(),up:Date.now(),src:'device'};
-  const cut=addDays(t,-14);Object.keys(S.briefs).forEach(k=>{if((S.briefs[k].date||'')<cut)delete S.briefs[k]});
-  save();return true;
+function briefCard(){
+  const txt=buildBrief(),clip=!S.ui.briefOpen&&txt.split('\n').length>12;
+  return card('Morning brief','<button class="btn ghost sm" data-act="bcopy">'+ic.copy+'Copy</button>','<div class="cb"><div class="md'+(clip?' clip':'')+'">'+md(txt)+'</div>'+(clip||S.ui.briefOpen?'<button class="btn sm ghost" data-act="briefopen" style="margin:6px 0 0 -10px">'+(clip?'Show all':'Show less')+'</button>':'')+'</div>');
 }
-function briefText(b){return 'Morning brief · '+fmtLong(b.date)+'\n'+String(b.md||'').split('\n').map(l=>l.replace(/^#{1,4}\s+(.*)$/,(m,x)=>'\n'+x.toUpperCase()).replace(/^[-*]\s+/,'• ').replace(/\*\*/g,'')).join('\n')}
+/* the brief lists only what you typed: today's tasks (priority first) and today's team points */
+function buildBrief(){
+  const L=[],T=todayTasks(),TP=teamOpen();
+  const ln=i=>'- '+(pri(i)==='mg'?'**M** ':pri(i)==='imp'?'★ ':'')+(i.prop?'**'+i.prop+'** ':'')+i.text;
+  if(T.length){L.push('#### Tasks · '+T.length);T.forEach(i=>L.push(ln(i)))}
+  if(TP.length){L.push('#### Team briefing · '+TP.length);TP.forEach(x=>L.push('- '+x.x))}
+  return L.length?L.join('\n'):'Nothing typed for today yet.';
+}
+function briefText(){return 'Morning brief · '+fmtLong(todayStr())+'\n'+buildBrief().split('\n').map(l=>l.replace(/^#{1,4}\s+(.*)$/,(m,x)=>'\n'+x.toUpperCase()).replace(/^[-*]\s+/,'• ').replace(/\*\*/g,'')).join('\n')}
 
 /* ---------- daily housekeeping (safe to run any number of times) ---------- */
 function seedDeadlines(){
@@ -540,8 +532,8 @@ function rollTasks(){
 }
 
 /* ---------- render ---------- */
-const VIEWS={today:vToday,up:vUp,desk:vDesk,meet:vMeet};
-const TABL={today:'Today',up:'Upcoming',desk:'Docs',meet:'Meeting'};
+const VIEWS={today:vToday,up:vUp,meet:vMeet};
+const TABL={today:'Today',up:'Upcoming',meet:'Meeting'};
 let rq=0,pend=false,anim=false;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})}
 function doRender(){
@@ -554,7 +546,7 @@ function doRender(){
 }
 function chrome(){
   const t=todayStr(),late=all().filter(i=>i.t==='task'&&!i.done&&i.carry).length,D=deskDue();
-  const bd={today:late,up:0,desk:D.late,meet:0};
+  const bd={today:late,up:D.late,meet:0};
   Object.keys(VIEWS).forEach((v,ix)=>{const b=$('#tab-'+v);b.classList.toggle('on',S.ui.view===v);b.setAttribute('aria-current',S.ui.view===v?'page':'false');
     b.innerHTML=ic[v]+'<span>'+TABL[v]+'</span>'+(bd[v]?'<span class="bd">'+bd[v]+'</span>':'')});
   $('#tabInd').style.setProperty('--i',Object.keys(VIEWS).indexOf(S.ui.view));
@@ -587,7 +579,7 @@ function openAdd(o){
   o=o||{};cap={kind:o.kind||'task',prop:o.prop||'',pri:'',due:o.due||'',og:false};
   const keep=Daybook.get('wh.keepOpen')===1;
   openSheet(shH('Add')+
-    seg('kind',[['task','Task'],['mail','Mail'],['doc','Document'],['meet','Team point'],['mtg','Leaders point']],cap.kind)+
+    seg('kind',[['task','Task'],['mail','Mail'],['doc','Document'],['meet','Team point'],['mtg','Ask management']],cap.kind)+
     '<textarea class="field" id="cap" rows="3" style="margin-top:12px" placeholder="One item per line" autocapitalize="sentences"></textarea>'+
     '<div class="hint" style="margin:6px 2px 0">Type <b>OXA</b> or <b>OSL</b>, a day like <b>fri</b> or <b>12 dec</b>, <b>!</b> for important, <b>!!</b> for management.</div>'+
     '<div id="capOpts"></div><div id="capPrev"></div>'+
@@ -712,7 +704,7 @@ function copyText(txt){
 function fallbackCopy(txt){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();toast(ok?'Copied':'Copy blocked')}
 const ACT={
   tab:(id,a)=>{haptic();go(a.dataset.v)},
-  add:(id,a)=>{haptic();openAdd({kind:a.dataset.k||(S.ui.view==='desk'?'mail':S.ui.view==='meet'?'meet':'task'),due:a.dataset.due})},
+  add:(id,a)=>{haptic();openAdd({kind:a.dataset.k||(S.ui.view==='meet'?'mtg':'task'),due:a.dataset.due})},
   close:()=>closeSheet(),
   toggle:id=>completeAnim(id),
   edit:id=>{if(id)openEdit(id)},
@@ -730,12 +722,12 @@ const ACT={
   keepopen:(id,a)=>{a.classList.toggle('on');const on=a.classList.contains('on');a.setAttribute('aria-checked',on);Daybook.set('wh.keepOpen',on?1:0)},
   sw:(id,a)=>{a.classList.toggle('on');a.setAttribute('aria-checked',a.classList.contains('on'));haptic()},
   duepick:(id,a)=>{const d=a.dataset.d;$('#e-due').value=d===''?'':addDays(todayStr(),+d)},
-  deskseg:(id,a)=>{S.ui.deskDone=a.dataset.v==='1';render()},
   upall:()=>{S.ui.upAll=true;render()},
   mclr:()=>{S.ui.mclr=!S.ui.mclr;render()},
   briefopen:()=>{S.ui.briefOpen=!S.ui.briefOpen;render()},
-  mkbrief:()=>{makeBrief(true);render();haptic();toast('Morning brief ready')},
-  bcopy:()=>{const b=S.briefs[todayStr()+'-morning'];if(b)copyText(briefText(b))},
+  bcopy:()=>copyText(briefText()),
+  copymeet:()=>copyText(meetText()),
+  updone:()=>{S.ui.upDone=!S.ui.upDone;render()},
   meetitem:(id,a)=>{const m=S.meetings[a.dataset.m];if(!m)return;const ix=+a.dataset.ix;const prev=m;haptic();
     const host=a.closest('.sw');if(host)host.classList.add('done');
     setTimeout(()=>{putMeet(a.dataset.m,Object.assign({},m,{items:(m.items||[]).map((x,i)=>i===ix?Object.assign({},x,{done:!x.done}):x)}));toast('Told to the team','Undo',()=>{putMeet(a.dataset.m,prev);$('#toast').classList.remove('on')})},300)},
@@ -743,7 +735,6 @@ const ACT={
   msave:(id,a)=>{const m=S.meetings[a.dataset.m];const v=$('#m-text').value.trim();if(!m||!v)return;putMeet(a.dataset.m,Object.assign({},m,{items:m.items.map((x,i)=>i===+a.dataset.ix?Object.assign({},x,{x:v}):x)}));closeSheet();toast('Saved')},
   mdel:(id,a)=>{const m=S.meetings[a.dataset.m];if(!m)return;const prev=m;putMeet(a.dataset.m,Object.assign({},m,{items:m.items.filter((x,i)=>i!==+a.dataset.ix)}));closeSheet();toast('Deleted','Undo',()=>{putMeet(a.dataset.m,prev);$('#toast').classList.remove('on')})},
   copyteam:()=>copyText('Team briefing · '+fmtDay(todayStr())+'\n'+teamOpen().map((x,n)=>(n+1)+'. '+x.x).join('\n')),
-  copylead:()=>copyText('Leaders meeting · '+fmtDay(todayStr())+'\n'+leadersOpen().map((i,n)=>(n+1)+'. '+(i.prop?i.prop+': ':'')+i.text).join('\n')),
   addmon:()=>openAddMon(),
   monsave:()=>{const t=$('#mn-text').value.trim(),d=+$('#mn-day').value;if(!t){toast('Type a name first');return}const now=Date.now();S.items[uid()]={t:'doc',text:t,day:d>=1&&d<=28?d:20,ord:now,ts:now,up:now,src:'app'};save();render();closeSheet();toast('Monthly deadline added')},
   search:()=>openSearch(),
@@ -773,7 +764,7 @@ document.addEventListener('keydown',e=>{
   const tg=e.target;if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
   if(e.key==='n'||e.key==='N'){e.preventDefault();ACT.add(null,{dataset:{}})}
   else if(e.key==='/'){e.preventDefault();openSearch()}
-  else if(/^[1-4]$/.test(e.key))go(Object.keys(VIEWS)[+e.key-1]);
+  else if(/^[1-3]$/.test(e.key))go(Object.keys(VIEWS)[+e.key-1]);
 });
 
 /* ---------- swipe: right = done, left = tomorrow / delete ---------- */
@@ -817,11 +808,11 @@ addEventListener('hashchange',()=>{if(linkAdd())return;const v=location.hash.sli
 (function boot(){
   $('#fab').innerHTML=ic.plus;
   const hv=location.hash.slice(1);S.ui.view=VIEWS[hv]?hv:'today';
-  load();seedDeadlines();rollTasks();makeBrief();
+  load();seedDeadlines();rollTasks();
   render();linkAdd();
   Daybook.persist();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){const r=rollTasks();if(makeBrief()||r)render();else render()}});
-  setInterval(()=>{const r=rollTasks();if(makeBrief()||r)render()},60000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollTasks();render()}});
+  setInterval(()=>{if(rollTasks())render()},60000);
   Daybook.registerSW('../sw.js',()=>toast('New version ready','Reload',()=>location.reload()));
 })();
 </script>
