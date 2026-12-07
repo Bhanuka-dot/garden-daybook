@@ -1,5 +1,5 @@
 /* Garden Daybook offline cache. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v41';
+const VERSION = 'daybook-v42';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './theme/matte.css', './shared/core.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
