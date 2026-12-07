@@ -154,7 +154,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .cb{padding:4px 16px 14px}
 
 /* tabs + add button */
-.tabbar{position:fixed;z-index:30;left:max(12px,calc(50% - 288px));right:max(88px,calc(50% - 288px + 76px));bottom:calc(env(safe-area-inset-bottom) + 12px);height:64px;border-radius:32px;display:flex;align-items:center;padding:0 4px;background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
+.tabbar{position:fixed;z-index:30;left:max(14px,calc(50% - 286px));right:max(14px,calc(50% - 286px));bottom:calc(env(safe-area-inset-bottom) + 12px);height:64px;border-radius:32px;display:flex;align-items:center;padding:0 4px;background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
 .tab-ind{position:absolute;left:4px;top:4px;bottom:4px;width:calc((100% - 8px) / 3);border-radius:28px;background:var(--m-nav-on);box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transform:translateX(calc(var(--i,0) * 100%));transition:transform .45s var(--spring);pointer-events:none}
 .tab{position:relative;z-index:1;flex:1 1 0;min-width:0;height:56px;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--m-icon-off);font-size:11px;font-weight:600;padding:0}
 .tab svg{width:23px;height:23px}
@@ -187,6 +187,26 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .toast:not(.act) button{display:none}
 
 .cols{display:block}
+
+/* v38: type-or-speak box, status line, 4 PM banner */
+.hd2{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:10px 4px 14px}
+.stat{border:0;background:none;padding:2px 0 0;font-size:12px;font-weight:600;color:var(--m-green);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.stat i{width:8px;height:8px;border-radius:50%;background:var(--m-green);display:block}
+.offg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.off2{display:block;text-decoration:none;color:var(--ink2);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow-sm);border-radius:16px;padding:9px 12px;font-size:13.5px;line-height:1.35}
+.off2 b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px}
+.off2.oxa b{color:var(--m-oxa)} .off2.osl b{color:var(--m-osl)} .off2 i{font-style:normal;font-weight:700;font-size:11px;color:var(--m-amber)}
+.qb{display:flex;align-items:center;gap:8px;background:var(--m-input);border:1.5px solid var(--acc);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 0 0 4px rgba(164,232,112,.08)}
+.qb input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px;color:var(--ink);padding:10px 0;-webkit-appearance:none}
+.qb input::placeholder{color:#7d818a}
+.qb .go{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;padding:0}
+.qb .go svg{width:20px;height:20px}
+.qdest{min-height:18px;margin:6px 6px 0;font-size:12.5px;font-weight:600;color:var(--acc)}
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.hints button{border:0;background:rgba(255,255,255,.06);color:#c9cdd3;border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:500}
+.ready{display:block;width:100%;text-align:left;border:0;margin:0 0 12px;padding:11px 14px;border-radius:18px;background:#3a3d44;color:var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:14px;line-height:1.4}
+.ready b{display:block;font-size:11px;letter-spacing:1.2px;color:var(--ink2);margin-bottom:2px}
+.card.flat{padding-top:4px}
 @media (hover:hover){
   .row:hover{background:rgba(255,255,255,.03)}
   .opt:hover{background:var(--fill)}
@@ -220,7 +240,6 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
   <button class="tab" data-act="tab" data-v="meet" id="tab-meet"></button>
   <div class="rail-f"><kbd>N</kbd> add &nbsp;<kbd>/</kbd> search<br><kbd>1</kbd>–<kbd>3</kbd> switch tabs<br><a href="../" style="color:var(--acc);text-decoration:none">‹ All apps</a></div>
 </nav>
-<button class="fab" id="fab" data-act="add" aria-label="Add"></button>
 <div class="scrim" id="scrim" data-act="close"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastTx"></span><button id="toastBtn" data-act="toastbtn">Undo</button></div>
@@ -374,16 +393,16 @@ const short=n=>{const w=String(n).split(' ').filter(Boolean);const k=w.filter((x
 function offOf(prop,list){return list?list.filter(x=>x.p.prop===prop||x.p.prop==='Both'):[]}
 const names=a=>a.length?a.map(x=>esc(short(x.p.name))+(x.c!=='O'?' <i>'+x.c+'</i>':'')).join(', '):'Nobody';
 function offTiles(){
-  const t=todayStr(),a1=away(t),a2=away(addDays(t,1));
-  if(a1==null)return '<a class="banner" href="../attendance/">'+ic.alert.replace('<svg','<svg width="22" height="22"')+'<span>Off days come from Attendance. Open it once on this device, or restore your backup.</span><span class="go">Open ›</span></a>';
-  return '<div class="offg">'+['OXA','OSL'].map(k=>{const x1=offOf(k,a1),x2=offOf(k,a2);
-    return '<a class="offt '+k.toLowerCase()+'" href="../attendance/"><h3><span>'+k+' off today</span><b>'+x1.length+'</b></h3><p>'+names(x1)+'</p><p><em>Tmrw</em>'+names(x2)+'</p></a>'}).join('')+'</div>';
+  const t=todayStr(),a1=away(t);
+  if(a1==null)return '<a class="banner" href="../attendance/"><span>Who is off comes from Attendance. Open it once on this phone.</span><span class="go">Open ›</span></a>';
+  return '<div class="offg2">'+['OXA','OSL'].map(k=>{const x=offOf(k,a1);return '<a class="off2 '+k.toLowerCase()+'" href="../attendance/"><b>'+k+' off · '+x.length+'</b>'+names(x)+'</a>'}).join('')+'</div>';
 }
+
 
 /* ---------- row ---------- */
 function tags(i,o){
   o=o||{};const b=[],t=todayStr(),dn=isDone(i);
-  if(o.kind)b.push('<span class="tag kind">'+(KIND[i.t]||'')+'</span>');
+  if(o.kind&&i.t!=='task')b.push('<span class="tag">'+({mail:'Mail',doc:'Document',mtg:'Ask management'}[i.t]||'')+'</span>');
   if(i.prop)b.push('<span class="tag '+i.prop.toLowerCase()+'">'+esc(i.prop)+'</span>');
   if(i.t==='mtg'&&i.due)b.push('<span>'+(i.due===t?'Added today':fmtDay(i.due))+'</span>');
   else if(i.due&&!dn&&!o.nodue){const dd=dDiff(i.due,t);if(!(dd===0&&o.quietToday))b.push('<span class="tag'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
@@ -399,19 +418,46 @@ function priBtn(i){
 function row(i,o){
   o=o||{};const dn=isDone(i),mon=i.t==='doc'&&!i.once;
   const note=mon?(()=>{const d=docNext(i);return dn?'Submitted · next by '+fmtDay(d.due):''})():i.note;
-  const mt=mon?(()=>{const d=docNext(i),dd=dDiff(d.due,todayStr());return dn?'':'<div class="mt"><span class="tag'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert+'Overdue · ':'By ')+fmtDay(d.due)+'</span><span>Every month</span>'+(i.prop?'<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>':'')+'</div>'})():tags(i,o);
+  const mt=mon?(()=>{const d=docNext(i),dd=dDiff(d.due,todayStr());return dn?'':'<div class="mt"><span class="tag'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert+'Overdue · ':'By ')+fmtDay(d.due)+' · every month</span>'+(i.prop?'<span class="tag '+i.prop.toLowerCase()+'">'+i.prop+'</span>':'')+'</div>'})():tags(i,o);
   return '<div class="sw'+(dn?' done':'')+(pri(i)?' p-'+pri(i):'')+'" data-id="'+i.id+'">'+(o.noswipe||mon?'':'<div class="sw-bg"><div class="l">'+ic.check+'Done</div><div class="r"><button class="b-tm" data-act="tmrw">'+ic.sun+'<span>Tomorrow</span></button><button class="b-del" data-act="del">'+ic.trash+'<span>Delete</span></button></div></div>')+
     '<div class="sw-fg row"><button class="chk" data-act="toggle" aria-label="'+(dn?'Mark open':mon?'Mark submitted this month':'Mark done')+'">'+ic.tick+'</button>'+
-    '<div class="rt" data-act="edit"><div class="tx">'+esc((o.num?o.num+'. ':'')+i.text)+'</div>'+mt+(note?'<div class="nt">'+esc(note)+'</div>':'')+'</div>'+(o.nopri?'':priBtn(i))+'</div></div>';
+    '<div class="rt" data-act="edit"><div class="tx">'+esc((o.num?o.num+'. ':'')+i.text)+'</div>'+mt+(note?'<div class="nt">'+esc(note)+'</div>':'')+'</div>'+''+'</div></div>';
 }
 const rows=(a,o)=>a.map(i=>row(i,o)).join('');
 const gh=(label,n,cls)=>'<div class="gh '+(cls||'')+'"><span>'+label+'</span><span>'+n+'</span></div>';
 const card=(title,right,body,cls)=>'<section class="card '+(cls||'')+'"><div class="card-h"><h2>'+title+'</h2><span class="r">'+(right||'')+'</span></div>'+body+'</section>';
 const plusB=(kind,x)=>'<button class="plus" data-act="add" data-k="'+kind+'"'+(x||'')+' aria-label="Add '+KIND[kind]+'">'+ic.plus+'</button>';
 function header(eyebrow,title){
-  return '<header class="hd"><div><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1></div><div class="side"><a class="ib" href="../" aria-label="All apps">'+ic.apps+'</a><button class="ib" data-act="search" aria-label="Search">'+ic.search+'</button><button class="ib" data-act="settings" aria-label="Backup and settings">'+ic.gear+'</button></div></header>';
+  return '<header class="hd2"><div><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1></div><button class="stat" data-act="settings" aria-label="Saved on this phone. Backup, search and all apps"><i></i>Saved on this phone</button></header>';
 }
 
+
+
+/* type-or-speak box: one line, words decide where it goes */
+function qParse(raw){
+  let s=String(raw||'').trim(),k='task';
+  if(/\bask (mgmt|management)\b/i.test(s)){k='mtg';s=s.replace(/\s*\bask (mgmt|management)\b\s*[:\-–]?\s*/i,' ')}
+  else{const m=s.match(/^(mail|email|doc|document|team)\b\s*[:\-–]?\s*/i);if(m){k={mail:'mail',email:'mail',doc:'doc',document:'doc',team:'meet'}[m[1].toLowerCase()];s=s.slice(m[0].length)}}
+  if(!s.trim())return null;
+  const r=parseLine(s,null,k!=='meet');if(!r)return null;r.kind=k;if(k==='mtg'&&!r.due)r.due=todayStr();return r;
+}
+function qDest(r){
+  if(!r)return '';const t=todayStr(),k=r.kind;
+  let where=k==='meet'?'Team briefing':k==='mtg'?'Meeting · ask management':k==='task'?(r.due&&r.due>t?'Upcoming · '+fmtDay(r.due):'Today'):(r.due&&r.due>t?'Upcoming · '+fmtDay(r.due):'Upcoming · needs doing')+' · '+(k==='mail'?'Mail':'Document');
+  return '→ '+where+(r.prop?' · '+r.prop:'')+(r.pri==='mg'?' · Management':r.pri==='imp'?' · ★ Important':'');
+}
+function qBox(ph){
+  return '<div class="qb"><input id="qb" type="text" placeholder="'+(ph||'Type or speak…')+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Type or speak a new item"><button class="go" data-act="qadd" aria-label="Add">'+ic.plus+'</button></div><div class="qdest" id="qdest"></div>'+
+    '<div class="hints">'+['tomorrow','fri','OXA','OSL','!','ask mgmt','mail','doc','team'].map(w=>'<button data-act="qhint" data-w="'+w+'">'+w+'</button>').join('')+'</div>';
+}
+function qAdd(){
+  const el=$('#qb');if(!el)return;const r=qParse(el.value);if(!r){el.focus();return}
+  const t=todayStr(),now=Date.now(),k=r.kind;
+  if(k==='meet'){const m=S.meetings[t]||{date:t,title:'Team briefing',items:[],notes:'',ord:now};S.meetings[t]=Object.assign({},m,{items:(m.items||[]).concat([{x:r.text+(r.prop?' ('+r.prop+')':''),done:false}])})}
+  else{const it={t:k,text:r.text,prop:r.prop,due:r.due,done:false,ord:now,ts:now,up:now,src:'app',list:{task:'Open',mail:'Mails',doc:'Documents',mtg:'Meeting'}[k]};Object.assign(it,PRI_P[r.pri||'']);if(k==='doc')it.once=true;const id=uid();S.items[id]=it;lastUndo=null}
+  const msg=qDest(r).replace('→ ','Added · ');el.value='';$('#qdest').textContent='';save();haptic();
+  const keep=document.activeElement===el;pend=false;doRender();const n=$('#qb');if(n&&keep)n.focus();toast(msg);
+}
 /* ---------- data for views ---------- */
 function todayTasks(){const t=todayStr();return all().filter(i=>i.t==='task'&&!i.done&&(!i.due||i.due<=t)).sort(sortItems)}
 function deskDue(){
@@ -427,49 +473,46 @@ function leadersOpen(){return all().filter(i=>i.t==='mtg'&&!i.done).sort((a,b)=>
 function doneToday(){const t=todayStr();return all().filter(i=>i.t==='task'&&i.done&&i.doneAt&&ymd(new Date(i.doneAt))===t).sort((a,b)=>b.doneAt-a.doneAt)}
 function teamCard(){
   const t=todayStr(),TP=teamOpen();
-  const tb=TP.length?TP.map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt" data-act="meetedit" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+(x.date===t?'Added today':fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">No points. Tap <b>+</b> to add what you want to tell the team. Tick a point once you have told them.</div>';
-  return card('Team briefing · 8:30',(TP.length?'<button class="btn ghost sm" data-act="copyteam">Copy</button>':'')+plusB('meet'),tb);
+  const tb=TP.length?TP.map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt" data-act="meetedit" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+(x.date===t?'Added today':fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">Type <b>team</b> and the point in the box at the top. Tick it once you have told them.</div>';
+  return card('Team briefing · 8:30',TP.length?'<button class="btn ghost sm" data-act="copyteam">'+ic.copy+'Copy</button>':'',tb);
+}
+function readyBanner(){
+  const d=new Date();if(d.getHours()*60+d.getMinutes()<15*60+45)return '';
+  const M=meetData();
+  return '<button class="ready" data-act="tab" data-v="meet"><b>WORK HUB · 4 PM</b>Your 4 PM update is ready · '+M.done.length+' done, '+M.og.length+' ongoing, '+M.ask.length+' to ask ›</button>';
 }
 function vToday(){
-  const d=new Date(),hr=d.getHours();
-  const T=todayTasks(),DT=doneToday(),A=leadersOpen().length;
-  let h=header((hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()],d.getDate()+' '+MOS[d.getMonth()]);
+  const d=new Date(),hr=d.getHours(),T=todayTasks(),DT=doneToday();
+  let h=readyBanner()+header((hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()],d.getDate()+' '+MOS[d.getMonth()]);
   const bd=Daybook.daysSinceBackup();
-  if((bd==null||bd>=7)&&Object.keys(S.items).length)h+='<button class="banner" data-act="backup"><span>'+(bd==null?'<b>No backup saved yet.</b> Your data lives only on this device.':'<b>Last backup '+bd+' days ago.</b> Save one for all apps.')+'</span><span class="go">Save ›</span></button>';
-  h+=offTiles();
-  const st=(n,label,v)=>'<button class="st'+(n?'':' zero')+'" data-act="tab" data-v="'+v+'"><b>'+n+'</b><span>'+label+'</span></button>';
-  h+='<div class="stats">'+st(T.length,'To do today','today')+st(DT.length,'Done today','meet')+st(A,'Ask management','meet')+'</div>';
+  h+=offTiles()+qBox();
   const g=(lab,a,cls)=>a.length?gh(lab,a.length,cls)+rows(a,{quietToday:true}):'';
   const mg=T.filter(i=>pri(i)==='mg'),im=T.filter(i=>pri(i)==='imp'),rest=T.filter(i=>!pri(i));
-  let body=g('Management',mg,'mg')+g('★ Important',im,'imp')+g('Today',rest.filter(i=>i.due),'')+g('Until finished · no date',rest.filter(i=>!i.due),'');
-  if(!body)body='<div class="empty">Nothing for today. Tap <b>+</b> to add a task. Tap ☆ on a task to raise its priority.</div>';
-  if(DT.length)body+=gh('Done today',DT.length,'')+rows(DT,{nopri:true});
-  h+='<div class="cols"><div>'+card("Today's tasks",plusB('task'),body)+'</div><div>'+teamCard()+briefCard()+'</div></div>';
+  let body=g('Management',mg,'mg')+g('★ Important',im,'imp')+g('Today',rest,'');
+  if(DT.length)body+=rows(DT,{nopri:true});
+  if(!body)body='<div class="empty">Nothing for today. Type it in the box at the top.</div>';
+  h+='<div class="cols"><div><section class="card flat">'+body+'</section></div><div>'+teamCard()+briefCard()+'</div></div>';
+  if((bd==null||bd>=7)&&Object.keys(S.items).length)h+='<button class="banner" data-act="backup"><span>'+(bd==null?'<b>No backup saved yet.</b> Save one, it holds all three apps.':'<b>Last backup '+bd+' days ago.</b> Save one for all apps.')+'</span><span class="go">Save ›</span></button>';
   return h;
 }
 function vUp(){
   const t=todayStr(),A=all(),soon=addDays(t,7);
-  /* needs attention now: monthly deadlines in the next 7 days or late, and open mails/documents without a later date */
   const mon=A.filter(i=>i.t==='doc'&&!i.once).map(i=>Object.assign(i,{_d:docNext(i)}));
   const monNow=mon.filter(i=>!i._d.done&&i._d.due<=soon).sort((a,b)=>a._d.due.localeCompare(b._d.due));
-  const mailNow=A.filter(i=>i.t==='mail'&&!i.done&&(!i.due||i.due<=t)).sort(sortItems);
-  const docNow=A.filter(i=>i.t==='doc'&&i.once&&!i.done&&(!i.due||i.due<=t)).sort(sortItems);
-  let att=(monNow.length?gh('Monthly deadlines',monNow.length,monNow.some(i=>i._d.due<t)?'late':'')+rows(monNow):'')+
-    gh('Mails to send',mailNow.length,'')+(mailNow.length?rows(mailNow):'<div class="empty" style="padding-top:2px">None.</div>')+
-    gh('Documents',docNow.length,'')+(docNow.length?rows(docNow):'<div class="empty" style="padding-top:2px">None.</div>');
-  /* dated after today: tasks, mails, documents, management points, and the next monthly deadlines */
+  const md=A.filter(i=>(i.t==='mail'||(i.t==='doc'&&i.once))&&!i.done&&(!i.due||i.due<=t)).sort(sortItems);
+  let att=rows(monNow)+rows(md,{kind:1});
   const shown=new Set(monNow.map(i=>i.id));
   const items=A.filter(i=>['task','mail','doc','mtg'].includes(i.t)&&!(i.t==='doc'&&!i.once)&&!i.done&&i.due&&i.due>t);
   const ev=items.map(i=>({d:i.due,i})).concat(mon.filter(i=>!shown.has(i.id)&&i._d.due>t).map(i=>({d:i._d.due,i})));
   ev.sort((a,b)=>a.d.localeCompare(b.d)||sortItems(a.i,b.i));
   const lim=S.ui.upAll?'9999':addDays(t,31);
   const g=new Map();ev.filter(e=>e.d<=lim).forEach(e=>{if(!g.has(e.d))g.set(e.d,[]);g.get(e.d).push(e.i)});
-  let b='';g.forEach((a,d)=>{const dd=dDiff(d,t);b+=gh(fmtDay(d)+(dd===1?' · Tomorrow':dd<7?'':' · in '+dd+' days'),a.length,'')+rows(a,{kind:1,nodue:1})});
+  let b='';g.forEach((a,d)=>{const dd=dDiff(d,t);b+=gh(fmtDay(d)+(dd===1?' · Tomorrow':''),a.length,'')+rows(a,{kind:1,nodue:1})});
   const later=ev.filter(e=>e.d>lim).length;
   if(later)b+='<div class="more"><button class="btn sm" data-act="upall">Show '+later+' more, further ahead</button></div>';
-  let h=header('Docs · mails · dated work','Upcoming');
-  h+=card('Needs doing','<button class="btn ghost sm" data-act="add" data-k="mail">+ Mail</button><button class="btn ghost sm" data-act="add" data-k="doc">+ Doc</button><button class="plus" data-act="addmon" aria-label="Add monthly deadline">'+ic.plus+'</button>',att);
-  h+=card('Coming up',plusB('task',' data-due="'+addDays(t,1)+'"'),b||'<div class="empty">Nothing dated after today. Add anything with a date (for example <b>fri</b> or <b>12 dec</b>): tasks, VIP arrivals, mails, documents. It waits here until its day.</div>');
+  let h=readyBanner()+header('Docs · mails · dated','Upcoming')+qBox('e.g. VIP arrival villa 443 fri OXA');
+  h+=card('Needs doing','<button class="plus" data-act="addmon" aria-label="Add monthly deadline">'+ic.plus+'</button>',att||'<div class="empty">Nothing waiting. Type <b>mail</b> or <b>doc</b> at the start of a line to add one.</div>');
+  h+=card('Coming up','',b||'<div class="empty">Nothing dated after today. Add a day like <b>fri</b> or <b>12 dec</b> to anything you type.</div>');
   const ds=(a,b)=>(b.doneAt||b.up||0)-(a.doneAt||a.up||0);
   const dn=A.filter(i=>(i.t==='mail'||(i.t==='doc'&&i.once))&&i.done).sort(ds).slice(0,30);
   if(dn.length)h+='<section class="card"><button class="opt" data-act="updone" style="padding:14px 16px;font-weight:600">Mails &amp; documents done · '+dn.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.upDone?'Hide':'Show')+'</span></button>'+(S.ui.upDone?rows(dn,{nopri:1,kind:1}):'')+'</section>';
@@ -482,11 +525,12 @@ function meetData(){
 }
 function vMeet(){
   const M=meetData();
-  let h=header('4 PM leaders meeting','Meeting');
+  let h=readyBanner()+header('4 PM leaders meeting','Meeting');
+  h+=qBox('Type a note from the meeting…');
   const g=(lab,a,o)=>gh(lab,a.length,'')+(a.length?rows(a,o):'<div class="empty" style="padding-top:2px">Nothing.</div>');
   h+=card("Today's update",'<button class="btn ghost sm" data-act="copymeet">'+ic.copy+'Copy</button>',
     g('Done today',M.done,{nopri:1})+g('Ongoing',M.og,{quietToday:true})+g('Starting tomorrow',M.tmr,{nodue:1}));
-  h+=card('Ask management',plusB('mtg'),M.ask.length?M.ask.map((i,n)=>row(i,{num:n+1,quietToday:true})).join(''):'<div class="empty">No points. Tap <b>+</b> to add something to ask or clear with management. Tick it once it is answered.</div>');
+  h+=card('Ask management','',M.ask.length?M.ask.map((i,n)=>row(i,{num:n+1,quietToday:true})).join(''):'<div class="empty">No points. On Today, type <b>ask mgmt</b> and your point. Tick it once it is answered.</div>');
   const cleared=all().filter(i=>i.t==='mtg'&&i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
   if(cleared.length)h+='<section class="card"><button class="opt" data-act="mclr" style="padding:14px 16px;font-weight:600">Answered by management · '+cleared.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.mclr?'Hide':'Show')+'</span></button>'+(S.ui.mclr?rows(cleared,{nopri:1}):'')+'</section>';
   return h;
@@ -685,7 +729,7 @@ function openSettings(){
     '<div class="kv"><span>Open tasks</span><span>'+A.filter(i=>i.t==='task'&&!i.done).length+'</span></div>'+
     '<div class="kv"><span>Last backup</span><span>'+(bd==null?'Never':bd===0?'Today':bd+' days ago')+'</span></div>'+
     '<div class="kv"><span>App version</span><span id="appv">…</span></div>'+
-    '<div style="display:grid;gap:10px;margin-top:14px"><button class="btn primary" data-act="backup">Save backup · all apps</button><button class="btn" data-act="restore">Restore from file</button><button class="btn" data-act="cleandone">Clear done items older than 30 days</button>'+(Daybook.get('wh.v35-archive')?'<button class="btn" data-act="oldarch">Save old v35 data (walk-through, logs)</button>':'')+'</div>'+
+    '<div style="display:grid;gap:10px;margin-top:14px"><button class="btn" data-act="search">Search</button><a class="btn" href="../" style="text-decoration:none">All apps</a><button class="btn primary" data-act="backup">Save backup · all apps</button><button class="btn" data-act="restore">Restore from file</button><button class="btn" data-act="cleandone">Clear done items older than 30 days</button>'+(Daybook.get('wh.v35-archive')?'<button class="btn" data-act="oldarch">Save old v35 data (walk-through, logs)</button>':'')+'</div>'+
     '<p class="hint" style="margin:14px 2px 0">Everything stays on this device and works with no signal. Save a backup each week and keep it in Files or iCloud Drive. To move to another phone or the Mac, AirDrop the file and Restore there. Restore merges: the newer copy of each item wins and deleted items stay deleted.</p>');
   Daybook.version().then(v=>{const e=$('#appv');if(e)e.textContent=v||'not installed'});
 }
@@ -727,6 +771,8 @@ const ACT={
   briefopen:()=>{S.ui.briefOpen=!S.ui.briefOpen;render()},
   bcopy:()=>copyText(briefText()),
   copymeet:()=>copyText(meetText()),
+  qadd:()=>qAdd(),
+  qhint:(id,a)=>{const el=$('#qb');if(!el)return;const w=a.dataset.w;el.value=(el.value.trim()+' '+w+(w==='ask mgmt'?' ':'')).replace(/^\s+/,'');if(['mail','doc','team'].includes(w))el.value=w+' '+el.value.replace(new RegExp('\\s*'+w+'$'),'').trim();el.focus();$('#qdest').textContent=qDest(qParse(el.value))},
   updone:()=>{S.ui.upDone=!S.ui.upDone;render()},
   meetitem:(id,a)=>{const m=S.meetings[a.dataset.m];if(!m)return;const ix=+a.dataset.ix;const prev=m;haptic();
     const host=a.closest('.sw');if(host)host.classList.add('done');
@@ -737,7 +783,7 @@ const ACT={
   copyteam:()=>copyText('Team briefing · '+fmtDay(todayStr())+'\n'+teamOpen().map((x,n)=>(n+1)+'. '+x.x).join('\n')),
   addmon:()=>openAddMon(),
   monsave:()=>{const t=$('#mn-text').value.trim(),d=+$('#mn-day').value;if(!t){toast('Type a name first');return}const now=Date.now();S.items[uid()]={t:'doc',text:t,day:d>=1&&d<=28?d:20,ord:now,ts:now,up:now,src:'app'};save();render();closeSheet();toast('Monthly deadline added')},
-  search:()=>openSearch(),
+  search:()=>{closeSheet();setTimeout(openSearch,60)},
   settings:()=>openSettings(),
   backup:()=>{saveNow();Daybook.backupAll();toast('Backup saved · all apps');setTimeout(render,400)},
   restore:()=>{saveNow();Daybook.restoreFromFile().then(msg=>{load();seedDeadlines();rollTasks();closeSheet();render();toast('Restored · '+msg)}).catch(e=>toast(e.message||'Restore failed'))},
@@ -755,14 +801,15 @@ document.addEventListener('click',e=>{
   const host=a.closest('[data-id]');const id=a.dataset.id||(host&&host.dataset.id);
   const f=ACT[a.dataset.act];if(f){e.preventDefault();f(id,a,e)}
 });
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.ui.q=e.target.value;const b=$('#qres');if(b)b.innerHTML=searchHTML(e.target.value)}});
+document.addEventListener('input',e=>{if(e.target.id==='qb'){const d=$('#qdest');if(d)d.textContent=qDest(qParse(e.target.value));return}if(e.target.id==='q'){S.ui.q=e.target.value;const b=$('#qres');if(b)b.innerHTML=searchHTML(e.target.value)}});
 document.addEventListener('keydown',e=>{
   const on=$('#sheet').classList.contains('on');
   if(e.key==='Escape'&&on){closeSheet();return}
   if(e.key==='Enter'&&e.target.id==='mn-text'){e.preventDefault();ACT.monsave();return}
+  if(e.key==='Enter'&&e.target.id==='qb'){e.preventDefault();qAdd();return}
   if(e.metaKey||e.ctrlKey||e.altKey||on)return;
   const tg=e.target;if(tg&&(/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)||tg.isContentEditable))return;
-  if(e.key==='n'||e.key==='N'){e.preventDefault();ACT.add(null,{dataset:{}})}
+  if(e.key==='n'||e.key==='N'){e.preventDefault();const q=$('#qb');if(q)q.focus();else ACT.add(null,{dataset:{}})}
   else if(e.key==='/'){e.preventDefault();openSearch()}
   else if(/^[1-3]$/.test(e.key))go(Object.keys(VIEWS)[+e.key-1]);
 });
@@ -806,7 +853,6 @@ addEventListener('hashchange',()=>{if(linkAdd())return;const v=location.hash.sli
 
 /* ---------- boot ---------- */
 (function boot(){
-  $('#fab').innerHTML=ic.plus;
   const hv=location.hash.slice(1);S.ui.view=VIEWS[hv]?hv:'today';
   load();seedDeadlines();rollTasks();
   render();linkAdd();
