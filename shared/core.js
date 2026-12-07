@@ -1,5 +1,5 @@
-/* Garden Daybook · shared core (v36)
-   One place for: on-device storage, file save/pick, backup of all three apps in one file,
+/* Garden Daybook · shared core (v43)
+   One place for: on-device storage, file save/pick, backup of all apps in one file,
    restore from any older backup file, and the "new version ready" prompt.
    Works on Safari 15 (iPhone 7): no top-level await, no structuredClone. */
 (function (g) {
@@ -10,6 +10,7 @@
     attMonth: "gl-att/months/",        /* + YYYY-MM: {o:{pid_DD:code}, c:{DD:true}} */
     prCat: "pr.catalog",               /* PR Planner catalogue (array) */
     prState: "oxa-osl-pr-planner-v1",  /* PR Planner lists, budgets, spend */
+    ar: "ar.data.v1",                  /* Arthur: {buy, docs, dl, meta} — merge rules live in arthur/logic.js */
     lastBackup: "daybook.lastBackup"
   };
   var WH_KEEP = { task: 1, mail: 1, doc: 1, mtg: 1 };
@@ -134,22 +135,28 @@
       app: "daybook", v: 2, at: Date.now(),
       workhub: { items: wh.items || {}, meetings: wh.meetings || {}, briefs: wh.briefs || {}, meta: wh.meta || {} },
       attendance: readAtt(),
-      pr: { catalog: get(KEYS.prCat) || [], state: get(KEYS.prState) || null }
+      pr: { catalog: get(KEYS.prCat) || [], state: get(KEYS.prState) || null },
+      arthur: get(KEYS.ar) || null
     };
   }
   /* Accepts the v36 all-apps file, or any older single-app file (Work Hub, Attendance, PR Planner). */
   function importAny(o, opts) {
     opts = opts || {}; var only = opts.only || null, done = [];
     if (!o || typeof o !== "object") throw new Error("That file is not a Daybook backup");
-    var wh = null, att = null, pr = null;
-    if (o.app === "daybook") { wh = o.workhub; att = o.attendance; pr = o.pr; }
+    var wh = null, att = null, pr = null, ar = null;
+    if (o.app === "daybook") { wh = o.workhub; att = o.attendance; pr = o.pr; ar = o.arthur || null; }
     else if (o.app === "attendance" || (o.cfg && o.months)) att = { cfg: o.cfg, months: o.months };
     else if (o.app === "pr" || Array.isArray(o.catalog)) pr = { catalog: o.catalog, state: o.state };
     else if (o.items) wh = o;
-    if (!wh && !att && !pr) throw new Error("That file is not a Daybook backup");
+    if (!wh && !att && !pr && !ar) throw new Error("That file is not a Daybook backup");
     if (wh && (!only || only === "wh")) { var m = mergeWH(get(KEYS.wh), wh, opts.replace); var n = m._merged; delete m._merged; set(KEYS.wh, m); done.push("Work Hub " + Object.keys(m.items).length + " items" + (n != null ? " (" + n + " updated)" : "")); }
     if (att && att.cfg && (!only || only === "att")) done.push("Attendance " + writeAtt(att, opts.replace));
     if (pr && (!only || only === "pr")) done.push("PR " + writePR(pr, opts.replace));
+    if (ar && (!only || only === "ar")) {
+      var A = g.Arthur;   /* only pages that load arthur/logic.js can merge Arthur's lists; others copy it in when there is none yet */
+      if (A) { var a = A.mergeAR(get(KEYS.ar), ar, opts.replace); delete a._merged; set(KEYS.ar, a); done.push("Arthur " + (Object.keys(a.buy).length + Object.keys(a.docs).length + Object.keys(a.dl).length) + " items"); }
+      else if (opts.replace || !get(KEYS.ar)) { set(KEYS.ar, ar); done.push("Arthur lists"); }
+    }
     if (!done.length) throw new Error("This file has nothing for this app");
     return done.join(" · ");
   }
