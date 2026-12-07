@@ -5,7 +5,7 @@ Three apps in one install, one matte dark look, and no internet needed after the
 | App | Path | What it's for |
 |---|---|---|
 | Work Hub | `workhub/` | **Today**: who is off (from Attendance), To do / Done / Ask management tiles, today's tasks by priority, team briefing, morning brief (only what you typed). **Upcoming**: mails, documents, monthly deadlines and everything dated after today. **Meeting**: done today, ongoing, starting tomorrow, ask management, one Copy. |
-| G&L Attendance | `attendance/` | Daily marks, month grid, people, leave, Friday rota, Excel export. It decides who is off. |
+| G&L Attendance | `attendance/` | Daily marks, month grid, people, leave, Friday rota, Excel export. It decides who is off. **Plan** tab: yearly vacation plan with clash checks (pairs who can't be off together, max per island, gap between vacations), Approve turns a request into AL, Excel export. |
 | PR Check | `pr/` | One screen: this month's budget (OXA 1,760 · OSL 800) vs PRs raised and the PR being planned (under / over), item picker from saved items with last price, "PR raised in system" saves it, Jan–Dec year view. |
 
 ## Where it runs

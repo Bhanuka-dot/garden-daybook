@@ -82,8 +82,10 @@
     var cfg = {
       people: byId(cur.cfg.people, att.cfg.people, "id"),
       leaves: byId(cur.cfg.leaves, att.cfg.leaves, "id"),
-      rota: byId(cur.cfg.rota, att.cfg.rota, "date")
+      rota: byId(cur.cfg.rota, att.cfg.rota, "date"),
+      plan: byId(cur.cfg.plan, att.cfg.plan, "id")
     };
+    var rules = att.cfg.planRules || cur.cfg.planRules; if (rules) cfg.planRules = rules;
     /* people merged into another record (duplicates) stay merged on every device: {oldId: keptId} */
     var merged = Object.assign({}, cur.cfg.merged || {}, att.cfg.merged || {});
     if (Object.keys(merged).length) {
