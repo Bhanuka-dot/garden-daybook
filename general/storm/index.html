@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="matte">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0b0d">
+<title>Storm checklist</title>
+<link rel="stylesheet" href="../../theme/matte.css">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icons/icon-180.png">
+<style>
+/* G&L storm checklist: Before / During / After, ticks per island, saved on this phone. Works offline. */
+:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:var(--m-lime);--stop:#ff8a82;--hair:rgba(255,255,255,.08);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0b0b0d;color:var(--ink);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background:var(--m-bg);pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
+.back{color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3);margin-top:12px}
+h1{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:3px 0 4px;color:var(--m-head)}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;padding:10px 0 8px;background:#121316;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--hair)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--m-well);box-shadow:var(--m-well-shadow);border-radius:14px;padding:3px}
+.seg button{border:0;background:none;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--ink2)}
+.seg button.on{background:var(--m-raised);box-shadow:var(--m-shadow-sm)}
+.seg button.on.oxa{color:var(--m-oxa)}.seg button.on.osl{color:var(--m-osl)}
+.bar{height:9px;background:var(--m-well);border-radius:6px;margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.cnt{color:var(--ink2);font-size:13.5px;display:flex;justify-content:space-between}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.tabs button{border:var(--m-border);background:var(--m-tile);border-radius:12px;min-height:50px;font-size:15px;font-weight:600;line-height:1.15}
+.tabs button.on{background:var(--acc);color:var(--m-on-lime);border-color:transparent}
+.tabs small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
+.stop{background:var(--m-tile);border:var(--m-border);border-left:4px solid var(--stop);border-radius:16px;padding:12px 14px;margin:14px 0}
+.stop b{color:var(--stop);font-size:16px}
+.stop ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.5}
+.grp{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:20px;margin:12px 0;overflow:hidden}
+.grp h2{font-size:17px;font-weight:700;margin:0;padding:13px 16px 8px;display:flex;justify-content:space-between;color:var(--m-head)}
+.grp h2 span{font-size:13px;font-weight:500;color:var(--ink2)}
+label{display:flex;gap:12px;align-items:flex-start;padding:11px 16px;border-top:1px solid var(--hair);cursor:pointer;min-height:50px}
+label input{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--m-ring);border-radius:50%;margin:0;display:grid;place-items:center;cursor:pointer;background:none}
+label input:checked{background:var(--acc);border-color:var(--acc)}
+label input:checked::after{content:"";width:6px;height:12px;border:solid #1c2a1a;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+label .t{font-size:16px;line-height:1.3}label .w{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
+label.dn .t{text-decoration:line-through;color:var(--ink3)}
+.foot button{width:100%;min-height:46px;border-radius:999px;border:0;background:var(--m-raised);box-shadow:var(--m-shadow-sm);font-weight:600;margin-top:14px}
+.dlg{display:none;background:var(--m-tile);border:var(--m-border);border-radius:16px;padding:12px 14px;margin-top:10px}.dlg.on{display:block}
+.dlg button{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:rgba(255,105,97,.16);color:var(--stop);font-weight:600;margin-right:8px}
+.dlg button.n{background:var(--m-raised);color:var(--ink)}
+.note{color:var(--ink2);font-size:13px;line-height:1.45;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" href="../">‹ General</a>
+<div class="eyebrow">Storm safety · NDMA alert</div>
+<h1>Storm checklist, 10–12 Dec</h1>
+<p class="sub">Garden &amp; Landscaping · heavy rain, strong wind, rough sea</p>
+<div class="top">
+ <div class="seg" role="group" aria-label="Island"><button id="i-OXA" class="on oxa" aria-pressed="true">OXA · Ailafushi</button><button id="i-OSL" class="osl" aria-pressed="false">OSL · Lobigili</button></div>
+ <div class="bar"><i id="bar"></i></div>
+ <div class="cnt"><span id="cnt"></span><span id="pc"></span></div>
+ <div class="tabs" role="tablist"><button data-p="b" class="on" aria-selected="true">Before<small>by 9 Dec</small></button><button data-p="d" aria-selected="false">During<small>10–12 Dec</small></button><button data-p="a" aria-selected="false">After<small>13 Dec +</small></button></div>
+</div>
+<div class="stop"><b>Stop-work rules</b><ul>
+<li>No climbing, ladders or chainsaw in rain or wind</li>
+<li>Lightning: everyone inside, wait 30 min after last thunder</li>
+<li>No spraying or fertiliser until 48 h after rain stops</li>
+<li>Don't stand or park under palms or big trees</li>
+<li>Work in pairs, headcount every shift</li></ul></div>
+<div id="list"></div>
+<div class="foot"><button id="rst">Clear ticks for this island</button></div>
+<div class="dlg" id="dlg"><p>Clear all ticks for <b id="dI"></b>?</p><button id="yes">Clear</button><button class="n" id="no">Cancel</button></div>
+<p class="note">Ticks are saved on this phone only. Full version with sign-off: OXA-OSL_SevereWeatherChecklist_Dec-2026.docx</p>
+</div>
+<script>
+"use strict";
+{
+const D={b:[["Coconut trees",[["Cut dead fronds and spathes","Coconut climbers"],["Remove all loose and mature nuts near guest areas","Coconut climbers"],["Mark leaning or damaged trunks","Climber + Supervisor"],["Climbing done by 9 Dec evening, full PPE","Coconut climbers"]]],
+["Trees and plantings",[["Remove dead and hanging branches","Gardeners"],["Light thinning on dense canopies","Gardeners"],["Tighten stakes on privacy trees and new plants","Gardeners"],["Stop new planting until 13 Dec","Manager"]]],
+["Pots and nursery",[["Orchids and desert roses under cover, off the ground","Gardeners"],["Lay down or move tall pots on decks","Gardeners + HK"],["Secure shade net, racks, hanging baskets","Gardeners"]]],
+["Tools, buggies, chemicals",[["All tools, hoses, ladders inside","Gardeners"],["Buggies parked under cover, charged","Supervisor"],["Chainsaw and blower fuelled and tested","Supervisor"],["Chemicals and fertiliser 30 cm off floor, store locked","Manager / Store"],["Irrigation timers off","Supervisor"]]],
+["Drains and flooding",[["Clear all drains and soak pits","Gardeners"],["List flood points","Supervisor"],["Sandbags ready at flood points and stores","Gardeners + Eng."]]],
+["Guest areas",[["Trim branches over paths and buggy tracks","Gardeners"],["Secure or remove loose décor and signs","Gardeners"],["Fix loose pavers and edging","Gardeners"]]],
+["Team",[["Toolbox talk done","Manager"],["Casual headcount: Titanium, OSMOS, SK Maldives","Supervisor"],["PPE issued: raincoat, boots, gloves, helmet","Store"],["WhatsApp group and radios ready","Supervisor"]]]],
+d:[["Safety",[["No climbing or tree work in wind or rain","All"],["Stop work at first thunder","Supervisor"],["Work in pairs, supervisor knows where everyone is","Supervisor"]]],
+["Checks",[["Headcount start and end of each shift","Supervisor"],["Check flood points every 2–3 h","Gardeners"],["Fallen tree: tape off, call Security and Eng.","Supervisor"],["Branch near power line: don't touch, call Eng.","All"],["Clear small debris from paths when safe","Gardeners"],["Empty water from pot saucers","Gardeners"],["Share MMS/NDMA updates in group","Manager"]]]],
+a:[["Clean up",[["Clear paths and villa entrances first","All"],["Remove fallen fronds, branches, nuts","Gardeners"],["Chainsaw only by trained staff with PPE","Supervisor"],["Climbing only when calm and trunks dry","Coconut climbers"]]],
+["Damage check",[["Check every tree for new lean or cracks","Manager"],["Re-stake privacy trees and new plants","Gardeners"],["Fix waterlogged or eroded beds","Gardeners"],["Check pots, orchids, desert roses before moving back","Gardeners"],["Clear drains again, report standing water over 24 h","Gardeners"],["Check stores and machines for water damage","Store"]]],
+["Report",[["Before/after photos of all damage","Supervisor"],["Damage summary with MVR cost by 14 Dec","Manager"],["Resume spraying only 48 h after rain stops","Manager"],["Update coconut, room and chemical logs","Manager"]]]]};
+const K="gl-storm-dec26";let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+let isl="OXA",ph="b";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const all=()=>Object.keys(D).reduce((o,p)=>o.concat(D[p].reduce((q,g,gi)=>q.concat(g[1].map((_,ti)=>p+gi+"-"+ti)),[])),[]);
+function draw(){
+  $("list").innerHTML=D[ph].map((g,gi)=>{const ids=g[1].map((_,ti)=>ph+gi+"-"+ti),done=ids.filter(i=>S[isl+i]).length;
+    return '<section class="grp"><h2>'+esc(g[0])+'<span>'+done+'/'+ids.length+'</span></h2>'+g[1].map((t,ti)=>{const id=ph+gi+"-"+ti,on=!!S[isl+id];return '<label class="'+(on?'dn':'')+'"><input type="checkbox" data-id="'+id+'" '+(on?'checked':'')+'><span><span class="t">'+esc(t[0])+'</span><span class="w">'+esc(t[1])+'</span></span></label>'}).join("")+'</section>'}).join("");
+  const a=all(),d=a.filter(i=>S[isl+i]).length;
+  $("bar").style.width=(d/a.length*100)+"%";$("cnt").textContent=isl+": "+d+" of "+a.length+" done";$("pc").textContent=Math.round(d/a.length*100)+"%";
+}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+$("list").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;S[isl+id]=e.target.checked;save();draw()});
+["OXA","OSL"].forEach(k=>$("i-"+k).addEventListener("click",()=>{isl=k;document.querySelectorAll(".seg button").forEach(b=>{const on=b.id==="i-"+k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});draw()}));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{ph=b.dataset.p;document.querySelectorAll(".tabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});draw();scrollTo({top:0})}));
+$("rst").addEventListener("click",()=>{$("dI").textContent=isl;$("dlg").classList.add("on")});
+$("no").addEventListener("click",()=>$("dlg").classList.remove("on"));
+$("yes").addEventListener("click",()=>{all().forEach(i=>delete S[isl+i]);save();$("dlg").classList.remove("on");draw()});
+draw();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../../sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="matte">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b0b0d">
+<title>General</title>
+<link rel="stylesheet" href="../theme/matte.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<style>
+/* General topics: storm safety, weather and other reference pages. Each page lives in its own folder. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#0b0b0d;color:var(--m-text);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background:var(--m-bg);pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
+.back{color:var(--m-lime);text-decoration:none;font-weight:600;font-size:15px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--m-eyebrow);margin-top:12px}
+h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:3px 0 16px;color:var(--m-head)}
+.sec{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--m-eyebrow);margin:20px 4px 8px}
+.tile{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 16px;margin-bottom:10px;border-radius:var(--m-r-card);text-decoration:none;color:var(--m-text);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow)}
+.tile:active{transform:scale(.98)}
+.ic{flex:none;width:50px;height:50px;border-radius:15px;display:grid;place-items:center;color:#1c2a1a}
+.ic svg{width:26px;height:26px}
+.tile b{display:block;font-size:17px;font-weight:600;color:var(--m-head)}
+.tile span.t{flex:1;min-width:0}
+.tile small{display:block;font-size:13.5px;color:var(--m-text-2);margin-top:2px;line-height:1.35}
+.tile .pc{flex:none;font-size:13px;font-weight:700;color:var(--m-lime)}
+.note{font-size:13px;color:var(--m-text-2);line-height:1.45;margin:14px 4px 0}
+</style>
+</head>
+<body><div class="wrap">
+<a class="back" href="../">‹ All apps</a>
+<div class="eyebrow">Safety · weather · reference</div>
+<h1>General</h1>
+
+<div class="sec">Storm &amp; safety</div>
+<a class="tile" href="storm/">
+  <span class="ic" style="background:#6fb2f0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.5 9a3.3 3.3 0 0 1-.5 6.5"/><path d="M12.5 13l-2 4h3l-2 4"/></svg></span>
+  <span class="t"><b>Storm checklist · 10–12 Dec</b><small>Before, during and after, per island. Stop-work rules.</small></span>
+  <span class="pc" id="pc"></span>
+</a>
+
+<p class="note">New topics (weather notes, safety rules, guides) get added here as their own page. Everything opens with no signal.</p>
+</div>
+<script>
+"use strict";
+{
+  /* show storm checklist progress (both islands) */
+  try{const S=JSON.parse(localStorage.getItem("gl-storm-dec26")||"{}");const n=Object.keys(S).filter(k=>S[k]).length;if(n)document.getElementById("pc").textContent=n+" ticked"}catch(e){}
+  if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("../sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
