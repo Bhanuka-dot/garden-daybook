@@ -18,9 +18,8 @@ html,body{margin:0;background:#0b0b0d;color:var(--ink);font-family:var(--m-font)
 body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background:var(--m-bg);pointer-events:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
-.back{color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3);margin-top:12px}
-h1{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:3px 0 4px;color:var(--m-head)}
+.back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-6px;padding-right:10px;color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}.back svg{width:22px;height:22px}
+h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:6px 0 6px;color:var(--m-head)}
 .sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
 .top{position:-webkit-sticky;position:sticky;top:0;z-index:5;padding:10px 0 8px;background:#121316;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--hair)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--m-well);box-shadow:var(--m-well-shadow);border-radius:14px;padding:3px}
@@ -28,13 +27,18 @@ h1{font-size:30px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .seg button.on{background:var(--m-raised);box-shadow:var(--m-shadow-sm)}
 .seg button.on.oxa{color:var(--m-oxa)}.seg button.on.osl{color:var(--m-osl)}
 .bar{height:9px;background:var(--m-well);border-radius:6px;margin:10px 0 4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
-.cnt{color:var(--ink2);font-size:13.5px;display:flex;justify-content:space-between}
+.cnt{color:var(--ink2);font-size:13.5px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.tabs i{font-style:normal;font-variant-numeric:tabular-nums}
+button:focus-visible,a:focus-visible,label input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+::selection{background:rgba(190,230,120,.35)}
+.grp.full h2{color:var(--acc)}
+.grp h2 span{font-variant-numeric:tabular-nums}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.tabs button{border:var(--m-border);background:var(--m-tile);border-radius:12px;min-height:50px;font-size:15px;font-weight:600;line-height:1.15}
+.tabs button{border:var(--m-border);background:var(--m-tile);border-radius:12px;min-height:54px;font-size:15px;font-weight:600;line-height:1.15}
 .tabs button.on{background:var(--acc);color:var(--m-on-lime);border-color:transparent}
 .tabs small{display:block;font-size:11.5px;font-weight:500;opacity:.8}
-.stop{background:var(--m-tile);border:var(--m-border);border-left:4px solid var(--stop);border-radius:16px;padding:12px 14px;margin:14px 0}
-.stop b{color:var(--stop);font-size:16px}
+.stop{background:rgba(255,105,97,.08);border:1px solid rgba(255,138,130,.32);border-radius:18px;padding:13px 16px 12px;margin:16px 0}
+.stop b{display:flex;align-items:center;gap:8px;color:var(--stop);font-size:16px}.stop b svg{width:20px;height:20px;flex:none}
 .stop ul{margin:6px 0 0;padding-left:18px;font-size:14.5px;line-height:1.5}
 .grp{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:20px;margin:12px 0;overflow:hidden}
 .grp h2{font-size:17px;font-weight:700;margin:0;padding:13px 16px 8px;display:flex;justify-content:space-between;color:var(--m-head)}
@@ -54,17 +58,16 @@ label.dn .t{text-decoration:line-through;color:var(--ink3)}
 </style>
 </head>
 <body><div class="wrap">
-<a class="back" href="../">‹ General</a>
-<div class="eyebrow">Storm safety · NDMA alert</div>
-<h1>Storm checklist, 10–12 Dec</h1>
-<p class="sub">Garden &amp; Landscaping · heavy rain, strong wind, rough sea</p>
+<a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg>General</a>
+<h1>Storm checklist</h1>
+<p class="sub">NDMA alert 10–12 Dec · heavy rain, strong wind, rough sea</p>
 <div class="top">
- <div class="seg" role="group" aria-label="Island"><button id="i-OXA" class="on oxa" aria-pressed="true">OXA · Ailafushi</button><button id="i-OSL" class="osl" aria-pressed="false">OSL · Lobigili</button></div>
+ <div class="seg" role="group" aria-label="Island"><button id="i-OXA" class="oxa" aria-pressed="true">OXA · Ailafushi</button><button id="i-OSL" class="osl" aria-pressed="false">OSL · Lobigili</button></div>
  <div class="bar"><i id="bar"></i></div>
  <div class="cnt"><span id="cnt"></span><span id="pc"></span></div>
- <div class="tabs" role="tablist"><button data-p="b" class="on" aria-selected="true">Before<small>by 9 Dec</small></button><button data-p="d" aria-selected="false">During<small>10–12 Dec</small></button><button data-p="a" aria-selected="false">After<small>13 Dec +</small></button></div>
+ <div class="tabs" role="tablist"><button data-p="b" role="tab" aria-selected="true">Before<small>by 9 Dec · <i id="n-b"></i></small></button><button data-p="d" role="tab" aria-selected="false">During<small>10–12 Dec · <i id="n-d"></i></small></button><button data-p="a" role="tab" aria-selected="false">After<small>13 Dec + · <i id="n-a"></i></small></button></div>
 </div>
-<div class="stop"><b>Stop-work rules</b><ul>
+<div class="stop"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.2"/><path d="M12 17.2v.1"/></svg>Stop-work rules</b><ul>
 <li>No climbing, ladders or chainsaw in rain or wind</li>
 <li>Lightning: everyone inside, wait 30 min after last thunder</li>
 <li>No spraying or fertiliser until 48 h after rain stops</li>
@@ -91,20 +94,25 @@ a:[["Clean up",[["Clear paths and villa entrances first","All"],["Remove fallen 
 ["Damage check",[["Check every tree for new lean or cracks","Manager"],["Re-stake privacy trees and new plants","Gardeners"],["Fix waterlogged or eroded beds","Gardeners"],["Check pots, orchids, desert roses before moving back","Gardeners"],["Clear drains again, report standing water over 24 h","Gardeners"],["Check stores and machines for water damage","Store"]]],
 ["Report",[["Before/after photos of all damage","Supervisor"],["Damage summary with MVR cost by 14 Dec","Manager"],["Resume spraying only 48 h after rain stops","Manager"],["Update coconut, room and chemical logs","Manager"]]]]};
 const K="gl-storm-dec26";let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
-let isl="OXA",ph="b";
+const td=new Date(),md=(td.getMonth()+1)*100+td.getDate();
+let isl=localStorage.getItem(K+".isl")||"OXA",ph=md<1210?"b":md<=1212?"d":"a";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const all=()=>Object.keys(D).reduce((o,p)=>o.concat(D[p].reduce((q,g,gi)=>q.concat(g[1].map((_,ti)=>p+gi+"-"+ti)),[])),[]);
 function draw(){
   $("list").innerHTML=D[ph].map((g,gi)=>{const ids=g[1].map((_,ti)=>ph+gi+"-"+ti),done=ids.filter(i=>S[isl+i]).length;
-    return '<section class="grp"><h2>'+esc(g[0])+'<span>'+done+'/'+ids.length+'</span></h2>'+g[1].map((t,ti)=>{const id=ph+gi+"-"+ti,on=!!S[isl+id];return '<label class="'+(on?'dn':'')+'"><input type="checkbox" data-id="'+id+'" '+(on?'checked':'')+'><span><span class="t">'+esc(t[0])+'</span><span class="w">'+esc(t[1])+'</span></span></label>'}).join("")+'</section>'}).join("");
+    return '<section class="grp'+(done===ids.length?' full':'')+'"><h2>'+esc(g[0])+'<span>'+done+'/'+ids.length+'</span></h2>'+g[1].map((t,ti)=>{const id=ph+gi+"-"+ti,on=!!S[isl+id];return '<label class="'+(on?'dn':'')+'"><input type="checkbox" data-id="'+id+'" '+(on?'checked':'')+'><span><span class="t">'+esc(t[0])+'</span><span class="w">'+esc(t[1])+'</span></span></label>'}).join("")+'</section>'}).join("");
   const a=all(),d=a.filter(i=>S[isl+i]).length;
   $("bar").style.width=(d/a.length*100)+"%";$("cnt").textContent=isl+": "+d+" of "+a.length+" done";$("pc").textContent=Math.round(d/a.length*100)+"%";
+  Object.keys(D).forEach(p=>{const ids=a.filter(i=>i[0]===p);$("n-"+p).textContent=ids.filter(i=>S[isl+i]).length+"/"+ids.length});
 }
 function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
 $("list").addEventListener("change",e=>{const id=e.target.dataset.id;if(!id)return;S[isl+id]=e.target.checked;save();draw()});
-["OXA","OSL"].forEach(k=>$("i-"+k).addEventListener("click",()=>{isl=k;document.querySelectorAll(".seg button").forEach(b=>{const on=b.id==="i-"+k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});draw()}));
-document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{ph=b.dataset.p;document.querySelectorAll(".tabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});draw();scrollTo({top:0})}));
+function setIsl(k){isl=k;try{localStorage.setItem(K+".isl",k)}catch(e){}document.querySelectorAll(".seg button").forEach(b=>{const on=b.id==="i-"+k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)})}
+function setPh(p){ph=p;document.querySelectorAll(".tabs button").forEach(x=>{const on=x.dataset.p===p;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)})}
+setIsl(isl);setPh(ph);
+["OXA","OSL"].forEach(k=>$("i-"+k).addEventListener("click",()=>{setIsl(k);draw()}));
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{setPh(b.dataset.p);draw();scrollTo({top:0})}));
 $("rst").addEventListener("click",()=>{$("dI").textContent=isl;$("dlg").classList.add("on")});
 $("no").addEventListener("click",()=>$("dlg").classList.remove("on"));
 $("yes").addEventListener("click",()=>{all().forEach(i=>delete S[isl+i]);save();$("dlg").classList.remove("on");draw()});
