@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#000000">
 <title>Storm checklist</title>
 <link rel="stylesheet" href="../../theme/matte.css">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 <style>
 /* G&L storm checklist: Before / During / After, ticks per island, saved on this phone. Works offline. */
-:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:var(--m-lime);--stop:#ff8a82;--hair:rgba(255,255,255,.08);color-scheme:dark}
+:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:var(--m-lime);--stop:#ff6961;--hair:rgba(255,255,255,.08);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#0b0b0d;color:var(--ink);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:#000000;color:var(--ink);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background:var(--m-bg);pointer-events:none}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-6px;padding-right:10px;color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}.back svg{width:22px;height:22px}
 h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:6px 0 6px;color:var(--m-head)}
 .sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
-.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;padding:10px 0 8px;background:#121316;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--hair)}
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;padding:10px 0 8px;background:#1c1c1e;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--hair)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--m-well);box-shadow:var(--m-well-shadow);border-radius:14px;padding:3px}
 .seg button{border:0;background:none;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--ink2)}
 .seg button.on{background:var(--m-raised);box-shadow:var(--m-shadow-sm)}
@@ -30,7 +30,7 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .cnt{color:var(--ink2);font-size:13.5px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .tabs i{font-style:normal;font-variant-numeric:tabular-nums}
 button:focus-visible,a:focus-visible,label input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-::selection{background:rgba(190,230,120,.35)}
+::selection{background:rgba(114,209,113,.35)}
 .grp.full h2{color:var(--acc)}
 .grp h2 span{font-variant-numeric:tabular-nums}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible,label input:focus-visible{outline:2px solid
 label{display:flex;gap:12px;align-items:flex-start;padding:11px 16px;border-top:1px solid var(--hair);cursor:pointer;min-height:50px}
 label input{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;border:2px solid var(--m-ring);border-radius:50%;margin:0;display:grid;place-items:center;cursor:pointer;background:none}
 label input:checked{background:var(--acc);border-color:var(--acc)}
-label input:checked::after{content:"";width:6px;height:12px;border:solid #1c2a1a;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+label input:checked::after{content:"";width:6px;height:12px;border:solid #04140a;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 label .t{font-size:16px;line-height:1.3}label .w{display:block;font-size:12.5px;color:var(--ink2);margin-top:2px}
 label.dn .t{text-decoration:line-through;color:var(--ink3)}
 .foot button{width:100%;min-height:46px;border-radius:999px;border:0;background:var(--m-raised);box-shadow:var(--m-shadow-sm);font-weight:600;margin-top:14px}

@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Work Hub">
-<meta name="theme-color" content="#0b0b0d">
+<meta name="theme-color" content="#000000">
 <title>Work Hub</title>
 <link rel="stylesheet" href="../theme/matte.css">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -16,9 +16,9 @@
 /* Work Hub v36 · Atmosphere Core matte dark. Theme tokens (--m-*) come from ../theme/matte.css.
    Phone: one column, floating tab pill + round add button. 900px and up: left rail, two columns. */
 :root{
-  --bg:#0b0b0d; --ink:var(--m-text); --ink2:var(--m-text-2); --ink3:var(--m-eyebrow);
+  --bg:#000000; --ink:var(--m-text); --ink2:var(--m-text-2); --ink3:var(--m-eyebrow);
   --acc:var(--m-lime); --on-acc:var(--m-on-lime); --hair:rgba(255,255,255,.08);
-  --fill:rgba(255,255,255,.06); --late:#ff9a93; --late-bg:rgba(255,105,97,.16);
+  --fill:rgba(255,255,255,.06); --late:#ff6961; --late-bg:rgba(255,105,97,.16);
   --mg:var(--m-violet); --imp:var(--m-amber);
   --spring:cubic-bezier(.3,1.3,.5,1); --ease:cubic-bezier(.2,.9,.25,1);
   color-scheme:dark;
@@ -50,7 +50,7 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .gh.mg{color:var(--mg)} .gh.imp{color:var(--imp)} .gh.late{color:var(--late)}
 .empty{padding:8px 16px 16px;color:var(--ink2);font-size:15px;line-height:1.45}
 .more{display:flex;justify-content:center;padding:4px 10px 12px}
-.banner{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid rgba(227,176,79,.35);background:rgba(227,176,79,.10);color:var(--ink);text-align:left;font-size:14.5px;line-height:1.35}
+.banner{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid rgba(255,214,10,.35);background:rgba(255,214,10,.10);color:var(--ink);text-align:left;font-size:14.5px;line-height:1.35}
 .banner b{color:var(--m-amber)}
 .banner .go{margin-left:auto;flex:none;font-weight:600;color:var(--m-amber)}
 
@@ -76,11 +76,11 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .sw.out{height:0!important;opacity:0;transition:height .28s var(--ease),opacity .18s}
 .sw-bg{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;justify-content:space-between;opacity:0}
 .sw.swiping .sw-bg,.sw.open .sw-bg{opacity:1}
-.sw-bg .l{flex:1;background:var(--m-green);color:#10200a;display:flex;align-items:center;gap:8px;padding-left:20px;font-weight:600}
+.sw-bg .l{flex:1;background:var(--m-green);color:#04140a;display:flex;align-items:center;gap:8px;padding-left:20px;font-weight:600}
 .sw-bg .r{display:flex}
 .sw-bg .r button{width:72px;border:0;color:#fff;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .sw-bg .r button svg{width:20px;height:20px}
-.b-og{background:#8a6418} .b-tm{background:#3b6fd8} .b-del{background:#d8453b}
+.b-og{background:#956800} .b-tm{background:#0a6cd6} .b-del{background:#d7362d}
 .sw.swr .sw-bg .l{visibility:hidden} .sw.swl .sw-bg .r{visibility:hidden}
 .sw-fg{position:relative;touch-action:pan-y;transition:transform .4s var(--spring);background:transparent}
 .sw.swiping .sw-fg,.sw.open .sw-fg{background:var(--m-tile-solid)}
@@ -100,7 +100,7 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--ink2);align-items:center}
 .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap;background:rgba(255,255,255,.07);color:var(--ink2)}
 .tag svg{width:12px;height:12px}
-.tag.oxa{color:var(--m-oxa);background:rgba(240,160,90,.15)} .tag.osl{color:var(--m-osl);background:rgba(111,178,240,.15)}
+.tag.oxa{color:var(--m-oxa);background:rgba(233,159,96,.15)} .tag.osl{color:var(--m-osl);background:rgba(111,175,240,.15)}
 .tag.today{background:var(--acc);color:var(--on-acc)} .tag.late{background:var(--late-bg);color:var(--late)}
 .tag.carry{color:var(--m-amber)} .tag.og{color:var(--m-osl)}
 .tag.kind{background:transparent;padding:3px 0;color:var(--ink3);letter-spacing:.6px;text-transform:uppercase;font-size:11px}
@@ -179,7 +179,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .tab{position:relative;z-index:1;flex:1 1 0;min-width:0;height:56px;border:0;background:none;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--m-icon-off);font-size:11px;font-weight:600;padding:0}
 .tab svg{width:23px;height:23px}
 .tab.on{color:var(--acc)}
-.tab .bd{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:#e0483f;color:#fff;font-size:11px;font-weight:700;line-height:17px;padding:0 4.5px;text-align:center}
+.tab .bd{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:#d7362d;color:#fff;font-size:11px;font-weight:700;line-height:17px;padding:0 4.5px;text-align:center}
 .rail-h,.rail-f{display:none}
 .fab{position:fixed;z-index:31;right:max(12px,calc(50% - 288px));bottom:calc(env(safe-area-inset-bottom) + 11px);width:66px;height:66px;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);box-shadow:var(--m-fab-shadow);display:grid;place-items:center;padding:0}
 .fab svg{width:28px;height:28px}
@@ -200,7 +200,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .pv .d{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--acc);white-space:nowrap;margin-top:3px;min-width:70px}
 
 /* toast */
-.toast{position:fixed;z-index:60;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 6px 6px 18px;border-radius:999px;background:#3a3d44;color:var(--ink);font-size:15px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .4s var(--spring),opacity .2s;max-width:calc(100% - 28px)}
+.toast{position:fixed;z-index:60;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:14px;min-height:46px;padding:6px 6px 6px 18px;border-radius:999px;background:#3a3a3c;color:var(--ink);font-size:15px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .4s var(--spring),opacity .2s;max-width:calc(100% - 28px)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:var(--m-nav-on);color:var(--acc);font-weight:600;min-height:36px;padding:0 16px;border-radius:999px}
 .toast:not(.act){padding-right:18px}
@@ -216,7 +216,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .off2{display:block;text-decoration:none;color:var(--ink2);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow-sm);border-radius:16px;padding:9px 12px;font-size:13.5px;line-height:1.35}
 .off2 b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px}
 .off2.oxa b{color:var(--m-oxa)} .off2.osl b{color:var(--m-osl)} .off2 i{font-style:normal;font-weight:700;font-size:11px;color:var(--m-amber)}
-.qb{display:flex;align-items:center;gap:8px;background:var(--m-input);border:1.5px solid var(--acc);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 0 0 4px rgba(164,232,112,.08)}
+.qb{display:flex;align-items:center;gap:8px;background:var(--m-input);border:1.5px solid var(--acc);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 0 0 4px rgba(114,209,113,.08)}
 .qb input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px;color:var(--ink);padding:10px 0;-webkit-appearance:none}
 .qb input::placeholder{color:#7d818a}
 .qb .go{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;padding:0}
@@ -224,7 +224,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .qdest{min-height:18px;margin:6px 6px 0;font-size:12.5px;font-weight:600;color:var(--acc)}
 .hints{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
 .hints button{border:0;background:rgba(255,255,255,.06);color:#c9cdd3;border-radius:9px;padding:5px 9px;font-size:12.5px;font-weight:500}
-.ready{display:block;width:100%;text-align:left;border:0;margin:0 0 12px;padding:11px 14px;border-radius:18px;background:#3a3d44;color:var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:14px;line-height:1.4}
+.ready{display:block;width:100%;text-align:left;border:0;margin:0 0 12px;padding:11px 14px;border-radius:18px;background:#3a3a3c;color:var(--ink);box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:14px;line-height:1.4}
 .ready b{display:block;font-size:11px;letter-spacing:1.2px;color:var(--ink2);margin-bottom:2px}
 .card.flat{padding-top:4px}
 @media (hover:hover){
@@ -340,7 +340,7 @@ const ic={
   desk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></svg>',
   meet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M3 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.6 14.4c2.6-.4 4.9.9 5.6 4.1"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="#1c2a1a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.6l4 4 8-9.2"/></svg>',
+  tick:'<svg viewBox="0 0 24 24" fill="none" stroke="#04140a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.6l4 4 8-9.2"/></svg>',
   check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>',
   star:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
   starF:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',

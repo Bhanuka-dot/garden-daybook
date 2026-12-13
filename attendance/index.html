@@ -266,17 +266,17 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 @supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.atmo{opacity:.35}}
 
 /* ---- Atmosphere Core matte: shared values come from ../theme/matte.css ---- */
-[data-theme="matte"] body{background:#0b0b0d}
+[data-theme="matte"] body{background:#000000}
 [data-theme="matte"] body::before{content:"";position:fixed;inset:0;z-index:0;background:var(--m-bg);pointer-events:none}
 [data-theme="matte"] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 [data-theme="matte"] .atmo{display:none}
 
 :root[data-theme="matte"]{
-  --bg:#0b0b0d; --amb1:transparent; --amb2:transparent; --amb3:transparent;
-  --mat:#26282d; --mat-thick:var(--m-tile-solid); --mat-solid:#24262b;
+  --bg:#000000; --amb1:transparent; --amb2:transparent; --amb3:transparent;
+  --mat:#1c1c1e; --mat-thick:var(--m-tile-solid); --mat-solid:#1c1c1e;
   --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.10); --sep:rgba(255,255,255,.08);
   --label:var(--m-text); --label2:var(--m-text-2); --label3:var(--m-icon-off);
-  --fill:rgba(255,255,255,.06); --fill2:rgba(255,255,255,.10); --thumb:#3a3d44;
+  --fill:rgba(255,255,255,.06); --fill2:rgba(255,255,255,.10); --thumb:#3a3a3c;
   --shadow:var(--m-shadow);
   --blue:var(--m-lime); --blue-ink:var(--m-lime); --tint:var(--m-lime); --tint-ink:var(--m-lime);
   --green:var(--m-green); --green-ink:var(--m-green);
@@ -304,25 +304,25 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 [data-theme="matte"] nav{background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
 [data-theme="matte"] nav button{color:var(--m-icon-off)}
 [data-theme="matte"] nav button[aria-current="page"]{background:var(--m-nav-on);color:var(--m-lime);border-radius:26px}
-[data-theme="matte"] .grid thead th,[data-theme="matte"] .grid .nm{background:#24262b}
+[data-theme="matte"] .grid thead th,[data-theme="matte"] .grid .nm{background:#1c1c1e}
 [data-theme="matte"] .grid th.today b{background:var(--m-lime);color:var(--m-on-lime)}
-[data-theme="matte"] .grid td.tdy{background:rgba(164,232,112,.07)}
+[data-theme="matte"] .grid td.tdy{background:rgba(114,209,113,.07)}
 [data-theme="matte"] .xgo{background:var(--m-lime);color:var(--m-on-lime);box-shadow:var(--m-shadow-sm)}
 [data-theme="matte"] .avatar{background:var(--m-disc);box-shadow:var(--m-shadow-sm)}
 [data-theme="matte"] .sec,[data-theme="matte"] .stat span,[data-theme="matte"] .sumgrid span{letter-spacing:1.6px;text-transform:uppercase;color:var(--m-eyebrow)}
 [data-theme="matte"] .sheet{background:var(--m-tile-solid);box-shadow:var(--m-sheet-shadow);border:var(--m-border)}
 [data-theme="matte"] .form{background:var(--m-input);box-shadow:var(--m-well-shadow)}
 [data-theme="matte"] .codes button{box-shadow:var(--m-shadow-sm)}
-[data-theme="matte"] .toast{background:#3a3d44;box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
+[data-theme="matte"] .toast{background:#3a3a3c;box-shadow:0 12px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.14)}
 [data-theme="matte"] .grid td.flash i,[data-theme="matte"] .st.flash{animation:none}
 
 /* ---------- vacation plan ---------- */
 .pchk{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pchk span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.07);color:var(--m-text-2)}
-.pchk .bad{background:rgba(255,105,97,.16);color:#ff9a93}.pchk .warn{background:rgba(227,176,79,.16);color:#e3b04f}.pchk .ok{background:rgba(164,232,112,.14);color:#a4e870}
+.pchk .bad{background:rgba(255,105,97,.16);color:#ff6961}.pchk .warn{background:rgba(255,214,10,.16);color:#e3b04f}.pchk .ok{background:rgba(114,209,113,.14);color:#72d171}
 .issue{display:flex;gap:10px;padding:11px 14px;font-size:14.5px;line-height:1.4;border-top:1px solid rgba(255,255,255,.07)}
 .issue:first-child{border-top:0}
-.issue i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:#ff8a82}.issue.warn i{background:#e3b04f}
+.issue i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:#ff6961}.issue.warn i{background:#e3b04f}
 .tl{padding:10px 12px 12px}
 .tlh,.tlr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center}
 .tlh .mo{display:grid;grid-template-columns:repeat(12,1fr);font-size:10px;font-weight:600;color:var(--m-eyebrow);text-align:center;letter-spacing:.3px}
@@ -331,16 +331,16 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 .tlr{min-height:26px;border:0;background:none;padding:0;width:100%;text-align:left;color:inherit}
 .tlr .nm{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--m-text)}
 .tlr .tr{position:relative;height:16px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.04) calc(100%/12 - 1px),rgba(255,255,255,.10) calc(100%/12 - 1px),rgba(255,255,255,.10) calc(100%/12))}
-.tlr .tr b{position:absolute;top:2px;bottom:2px;min-width:4px;border-radius:4px;background:#a4e870}
-.tlr .tr b.req{background:rgba(164,232,112,.22);box-shadow:inset 0 0 0 1.5px #a4e870}
-.tlr .tr b.x{background:#ff8a82}.tlr .tr b.req.x{background:rgba(255,105,97,.25);box-shadow:inset 0 0 0 1.5px #ff8a82}
+.tlr .tr b{position:absolute;top:2px;bottom:2px;min-width:4px;border-radius:4px;background:#72d171}
+.tlr .tr b.req{background:rgba(114,209,113,.22);box-shadow:inset 0 0 0 1.5px #72d171}
+.tlr .tr b.x{background:#ff6961}.tlr .tr b.req.x{background:rgba(255,105,97,.25);box-shadow:inset 0 0 0 1.5px #ff6961}
 .tlr .tr b.w{box-shadow:inset 0 0 0 1.5px #e3b04f}
 .tlr.none .nm{color:var(--m-icon-off)}
 .plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--m-text-2);margin:8px 2px 0}
 .plegend i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
-.pst{flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(164,232,112,.16);color:#a4e870}
+.pst{flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(114,209,113,.16);color:#72d171}
 .pst.req{background:rgba(255,255,255,.08);color:var(--m-text-2)}
-.pact{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;background:#a4e870;color:#1c2a1a;margin-left:6px}
+.pact{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;background:#72d171;color:#04140a;margin-left:6px}
 </style>
 </head>
 <body>
@@ -687,12 +687,12 @@ function viewPlan(){
   const act = S.cfg.people.filter(p => !(p.to && p.to < y + "-01-01"));
   h += `<div class="list tl"><div class="tlh"><span></span><span class="mo">${MONTHS.map(m => `<span>${m[0]}</span>`).join("")}</span></div>` +
     grp("Permanent", "", act.filter(p => p.grp === "PERM")) + grp("OXA", "oxa", act.filter(p => p.grp !== "PERM" && p.prop !== "OSL")) + grp("OSL", "osl", act.filter(p => p.grp !== "PERM" && p.prop === "OSL")) +
-    `<div class="plegend"><span><i style="box-shadow:inset 0 0 0 1.5px #a4e870;background:rgba(164,232,112,.22)"></i>Requested</span><span><i style="background:#a4e870"></i>Approved</span><span><i style="background:#ff8a82"></i>Clash</span><span><i style="box-shadow:inset 0 0 0 1.5px #e3b04f"></i>Close</span></div></div>`;
+    `<div class="plegend"><span><i style="box-shadow:inset 0 0 0 1.5px #72d171;background:rgba(114,209,113,.22)"></i>Requested</span><span><i style="background:#72d171"></i>Approved</span><span><i style="background:#ff6961"></i>Clash</span><span><i style="box-shadow:inset 0 0 0 1.5px #e3b04f"></i>Close</span></div></div>`;
   /* list */
   h += `<div class="sec"><span>All vacations ${y}</span><span>Tap to edit</span></div>`;
   h += C.it.length ? `<div class="list">` + C.it.map(v => { const p = person(v.pid);
     return `<div class="li"><div class="row" style="align-items:center"><button class="t" data-act="${v.leave ? "editl" : "editplan"}" data-id="${v.leave ? v.id.slice(1) : v.id}" style="border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;color:inherit"><span class="n">${esc(p.name)}</span><span class="d">${fmtD(v.from)} – ${fmtD(v.to)} · ${pdays(v.from, v.to)} days · ${esc(p.grp === "PERM" ? "Permanent" : p.prop)}${v.note ? " · " + esc(v.note) : ""}</span></button>
-      <span class="pst ${v.status === "ok" ? "" : "req"}" ${C.flag[v.id] ? 'style="background:rgba(255,105,97,.16);color:#ff9a93"' : ""}>${C.flag[v.id] ? "Clash" : v.status === "ok" ? "Approved" : "Requested"}</span>${v.status !== "ok" ? `<button class="pact" data-act="papprove" data-id="${v.id}">Approve</button>` : ""}</div></div>`; }).join("") + `</div>`
+      <span class="pst ${v.status === "ok" ? "" : "req"}" ${C.flag[v.id] ? 'style="background:rgba(255,105,97,.16);color:#ff6961"' : ""}>${C.flag[v.id] ? "Clash" : v.status === "ok" ? "Approved" : "Requested"}</span>${v.status !== "ok" ? `<button class="pact" data-act="papprove" data-id="${v.id}">Approve</button>` : ""}</div></div>`; }).join("") + `</div>`
     : `<div class="list"><div class="empty">No vacations for ${y} yet. Tap a name above or Add vacation.</div></div>`;
   h += `<button class="cta" data-act="editplan" data-id="" data-pid="">Add vacation</button>
     <button class="cta ghost" data-act="xlplan">Save Excel · vacation plan ${y}</button>
@@ -724,7 +724,7 @@ function rulesSheet(){
   const R = S.cfg.planRules, nm = id => (person(id) || {}).name || "?";
   openSheet(`<h2>Vacation rules</h2><p class="sub">The plan checks these every time.</p>
     <div class="sec"><span>Can't be off together</span><span></span></div>
-    <div class="list">${(R.pairs || []).map((pr, i) => `<div class="li"><div class="row"><span class="t"><span class="n">${esc(nm(pr[0]))} + ${esc(nm(pr[1]))}</span></span><button class="pact" style="background:rgba(255,105,97,.16);color:#ff9a93" data-act="delpair" data-i="${i}">Remove</button></div></div>`).join("") || `<div class="empty">None.</div>`}</div>
+    <div class="list">${(R.pairs || []).map((pr, i) => `<div class="li"><div class="row"><span class="t"><span class="n">${esc(nm(pr[0]))} + ${esc(nm(pr[1]))}</span></span><button class="pact" style="background:rgba(255,105,97,.16);color:#ff6961" data-act="delpair" data-i="${i}">Remove</button></div></div>`).join("") || `<div class="empty">None.</div>`}</div>
     <div class="form"><div class="f"><label for="pr-a">Person</label><select id="pr-a">${S.cfg.people.map(p => opt(p.id, p.name, "")).join("")}</select></div>
       <div class="f"><label for="pr-b">With</label><select id="pr-b">${S.cfg.people.map(p => opt(p.id, p.name, "")).join("")}</select></div></div>
     <button class="cta ghost" data-act="addpair">Add this pair</button>
