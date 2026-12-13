@@ -1,5 +1,5 @@
 /* Garden Daybook offline cache. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v48';
+const VERSION = 'daybook-v49';
 const FILES = [
   './', './index.html', './manifest.webmanifest', './theme/matte.css', './shared/core.js',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
@@ -8,9 +8,7 @@ const FILES = [
   './pr/', './pr/index.html',
   './general/', './general/index.html', './general/storm/', './general/storm/index.html',
   './vendor/exceljs.min.js',
-  './vendor/fonts/poppins-latin-400-normal.woff2', './vendor/fonts/poppins-latin-500-normal.woff2',
-  './vendor/fonts/poppins-latin-600-normal.woff2', './vendor/fonts/poppins-latin-700-normal.woff2',
-  './vendor/fonts/fredoka-latin-500-normal.woff2', './vendor/fonts/comfortaa-latin-500-normal.woff2'
+  './vendor/fonts/manrope-latin-300-normal.woff2', './vendor/fonts/manrope-latin-400-normal.woff2', './vendor/fonts/manrope-latin-500-normal.woff2', './vendor/fonts/manrope-latin-600-normal.woff2', './vendor/fonts/manrope-latin-700-normal.woff2', './vendor/fonts/manrope-latin-800-normal.woff2', './vendor/fonts/nunito-latin-900-normal.woff2'
 ];
 
 /* Install: fetch every file fresh (skip the browser cache) so a release never mixes old and new files. */

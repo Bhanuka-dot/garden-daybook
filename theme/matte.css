@@ -1,41 +1,43 @@
 /* ==================================================================
-   ATMOSPHERE CORE · APPLE DARK
+   ATMOSPHERE CORE · DAYBOOK BLACK
    The one place to change the look of every Daybook app.
    Each app maps these --m-* tokens onto its own parts.
-   Flat: black page, iOS dark grey tiles, iOS Settings colours.
+   Flat: black page, bordered near-black cards, one bright green.
    ================================================================== */
-@font-face{font-family:"Poppins";font-weight:400;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:500;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:600;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Poppins";font-weight:700;font-style:normal;font-display:swap;src:url(../vendor/fonts/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:300;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:400;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:500;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:600;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:700;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-weight:800;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-800-normal.woff2) format("woff2")}
 :root[data-theme="matte"]{
   --m-bg:#000;
-  --m-tile:#1c1c1e;
-  --m-tile-solid:#1c1c1e;
-  --m-raised:#2c2c2e;
-  --m-border:1px solid transparent;
+  --m-tile:#121214;
+  --m-tile-solid:#121214;
+  --m-raised:#1a1a1c;
+  --m-border:1px solid #232326;
   --m-shadow:0 0 0 0 transparent;
   --m-shadow-sm:0 0 0 0 transparent;
-  --m-r-tile:20px; --m-r-card:24px;
-  --m-lime:#72d171; --m-on-lime:#04140a;
-  --m-amber:#ffd60a; --m-violet:#bf8cff; --m-oxa:#e99f60; --m-osl:#6faff0;
+  --m-r-tile:24px; --m-r-card:32px;
+  --m-lime:#00e066; --m-on-lime:#000;
+  --m-amber:#ffc531; --m-violet:#b18cff; --m-oxa:#e99f60; --m-osl:#5ea8ff;
   --m-text:#fff; --m-head:#fff;
-  --m-text-2:#98989f;
-  --m-eyebrow:#98989f;
-  --m-icon-off:#8e8e93;
-  --m-ring:#5a5a5f;
-  --m-nav:#1c1c1e;
+  --m-text-2:#a1a1aa;
+  --m-eyebrow:#8b8b91;
+  --m-icon-off:#8b8b91;
+  --m-ring:#3a3a3e;
+  --m-nav:#1a1a1c;
   --m-nav-shadow:0 0 0 0 transparent;
-  --m-nav-on:#3a3a3c;
+  --m-nav-on:#232326;
   --m-fab-shadow:0 0 0 0 transparent;
-  --m-font:"Poppins","Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --m-font:"Manrope",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
 
   --m-r-disc:50%;
-  --m-disc:#2c2c2e;
+  --m-disc:#1a1a1c;
   --m-disc-shadow:0 0 0 0 transparent;
-  --m-well:#2c2c2e;
+  --m-well:#1a1a1c;
   --m-well-shadow:0 0 0 0 transparent;
-  --m-input:#1c1c1e;
+  --m-input:#121214;
   --m-sheet-shadow:0 0 0 0 transparent;
-  --m-green:#72d171; --m-red:#ff6961; --m-red-soft:rgba(255,105,97,.18);
+  --m-green:#00e066; --m-red:#ff6961; --m-red-soft:rgba(255,105,97,.18);
 }
