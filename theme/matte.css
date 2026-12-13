@@ -41,3 +41,17 @@
   --m-sheet-shadow:0 0 0 0 transparent;
   --m-green:#00e066; --m-red:#ff6961; --m-red-soft:rgba(255,105,97,.18);
 }
+
+/* pressed state from the mockup: the button shrinks a little, green turns darker */
+:root[data-theme="matte"] :is(.bt,.bt.p,.go,.btn,.btn.primary,.fab,.qb .go,.cta,.ic.on em){transition:transform .15s ease,background-color .15s ease}
+:root[data-theme="matte"] :is(.bt,.go,.btn,.fab,.qb .go,.cta):not(:disabled):active{transform:scale(.97)}
+:root[data-theme="matte"] :is(.bt.p,.btn.primary,.fab,.qb .go,.cta):not(:disabled):active,
+:root[data-theme="matte"] .ic.on:active em{background:#00b653}
+
+/* motion from the mockup: cards rise in one by one, tabs change softly */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.enter :is(.card,.xcard,.date,h1.rise,.lines,.go){animation:fadeUp .4s ease both}
+html.enter :is(.card,.xcard):nth-of-type(2),html.enter :is(h1.rise,.lines){animation-delay:.08s}
+html.enter :is(.card,.xcard):nth-of-type(n+3),html.enter .go{animation-delay:.16s}
+:root[data-theme="matte"] :is(.tab,nav button){transition:all .25s ease}
+@media (prefers-reduced-motion:reduce){html.enter *{animation:none!important}}

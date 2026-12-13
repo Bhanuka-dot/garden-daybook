@@ -243,3 +243,14 @@
     daysSinceBackup: daysSinceBackup, persist: persist, registerSW: registerSW, version: version
   };
 })(window);
+
+/* iPhone Safari only shows pressed styles when the page listens for touches */
+document.addEventListener("touchstart",function(){},{passive:true});
+
+/* Cards fade up when a screen opens or a tab changes, not on every tick or edit. */
+(function(){
+  var t=0;
+  function enter(){var h=document.documentElement;h.classList.add('enter');clearTimeout(t);t=setTimeout(function(){h.classList.remove('enter')},700)}
+  enter();
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('.tab,#tabs button'))enter()},true);
+})();
