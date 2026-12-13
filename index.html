@@ -130,8 +130,7 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
   function workLine(t){
     var c=Daybook.get(Daybook.KEYS.wh);if(!c||!c.items)return '';
     var a=Object.keys(c.items).map(function(k){return c.items[k]}).filter(function(i){return i&&(i.t==='task'||i.t==='inbox')&&!i.done&&(!i.due||i.due<=t)});
-    var late=a.filter(function(i){return i.carry>0||(i.due&&i.due<t)}).length;
-    return a.length+(a.length===1?' task':' tasks')+' today'+(late?' · '+late+' late':'');
+    return a.length+(a.length===1?' task':' tasks')+' today';
   }
   function offCode(p,d,cfg,m){ /* same rules as Work Hub */
     if((p.from&&d<p.from)||(p.to&&d>p.to))return '';

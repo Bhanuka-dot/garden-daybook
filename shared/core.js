@@ -12,7 +12,7 @@
     prState: "oxa-osl-pr-planner-v1",  /* PR Planner lists, budgets, spend */
     lastBackup: "daybook.lastBackup"
   };
-  var WH_KEEP = { task: 1, mail: 1, doc: 1, mtg: 1 };
+  var WH_KEEP = { task: 1, mail: 1, doc: 1, mtg: 1, nb: 1 };
   var warned = false;
 
   function get(k) { try { var t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
@@ -52,6 +52,16 @@
     return out;
   }
   function stamp(v) { return v ? (v.up || v.ts || 0) : 0; }
+  function mergeNote(a, b, tomb) {
+    var win = stamp(b) > stamp(a) ? b : a, lose = win === a ? b : a, out = Object.assign({}, win);
+    [["drafts", "id"], ["points", "x"]].forEach(function (f) {
+      var have = {}, list = (win[f[0]] || []).slice();
+      list.forEach(function (x) { have[x.id] = 1; have[x[f[1]]] = 1; });
+      (lose[f[0]] || []).forEach(function (x) { if (!have[x.id || x[f[1]]] && !have[x[f[1]]] && !tomb[x.id]) list.push(x); });
+      if (win[f[0]] || list.length) out[f[0]] = list;
+    });
+    return out;
+  }
   function mergeWH(cur, inc, replace) {
     inc = cleanWH(inc);
     if (replace || !cur) return Object.assign({ at: Date.now() }, inc);
@@ -62,7 +72,11 @@
       Object.keys(src).forEach(function (id) {
         var a = cur[col][id], b = src[id];
         if (tomb[id] && tomb[id] >= stamp(b)) return;           /* deleted here after that copy was made */
-        if (!a || stamp(b) > stamp(a)) { cur[col][id] = b; n++; }
+        if (a && a.t === "nb" && b.t === "nb") {                  /* notes: keep drafts and points from both copies */
+          var m = mergeNote(a, b, tomb);
+          if (JSON.stringify(m) !== JSON.stringify(a)) { cur[col][id] = m; n++; }
+        }
+        else if (!a || stamp(b) > stamp(a)) { cur[col][id] = b; n++; }
       });
     });
     cur.at = Date.now(); cur._merged = n;
