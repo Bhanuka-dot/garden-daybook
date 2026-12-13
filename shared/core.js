@@ -12,7 +12,7 @@
     prState: "oxa-osl-pr-planner-v1",  /* PR Planner lists, budgets, spend */
     lastBackup: "daybook.lastBackup"
   };
-  var WH_KEEP = { task: 1, mail: 1, doc: 1, mtg: 1, nb: 1 };
+  var WH_KEEP = { task: 1, mail: 1, doc: 1, mtg: 1, nb: 1, req: 1 };
   var warned = false;
 
   function get(k) { try { var t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } catch (e) { return null; } }

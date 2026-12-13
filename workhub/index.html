@@ -95,7 +95,7 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .p-mg .chk{border-color:var(--mg)} .p-imp .chk{border-color:var(--imp)}
 .rt{flex:1;min-width:0;cursor:pointer}
 .tx{font-size:16.5px;line-height:1.32;letter-spacing:-.01em;overflow-wrap:anywhere}
-.done .tx{text-decoration:line-through;color:var(--ink3)}
+.done .tx{color:var(--ink)}
 .nt{font-size:14px;color:var(--ink2);margin-top:4px;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
 .mt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px;color:var(--ink2);align-items:center}
 .tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-weight:600;font-size:12px;white-space:nowrap;background:rgba(255,255,255,.07);color:var(--ink2)}
@@ -169,6 +169,8 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .sh-h .ib::after,.switch::before,.stat::before,.toast button::after{content:"";position:absolute;inset:-7px -2px}
 .stat::before{inset:-12px -6px}
 @media(max-width:340px){.sh-act{gap:6px}.sh-act .btn{padding:0 11px}h1{font-size:28px}.stat{white-space:normal;text-align:right;line-height:1.25}}
+.opt.dayrow{width:100%;padding:12px 16px;font-weight:600;font-size:14px;color:var(--ink2);border-top:1px solid var(--hair)}
+.opt.dayrow span{margin-left:auto;color:var(--acc)}
 .picks button.on{background:var(--acc);color:var(--on-acc);border-color:transparent}
 
 /* tabs + add button */
@@ -327,7 +329,7 @@ function docNext(it,base){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const KIND={task:'Task',mail:'Mail',doc:'Document',mtg:'Ask management',meet:'Team point',mon:'Monthly deadline',nb:'Note'};
+const KIND={task:'Task',mail:'Mail',doc:'Document',mtg:'Ask management',meet:'Team point',mon:'Monthly deadline',nb:'Note',req:'Team request'};
 const ic={
   notes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="3.5"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h6l-1 6 3 3.5H7l3-3.5zM12 13v7.5"/></svg>',
@@ -359,7 +361,7 @@ let lastUndo=null;
 function load(){
   const c=Daybook.get(CACHE);if(!c)return false;
   /* v35 → v36: walk-through, follow-ups, purchasing, notes and daily logs are no longer used. Keep one copy aside, then drop them. */
-  const needs=c.logs||Object.values(c.items||{}).some(v=>v&&!['task','mail','doc','mtg','nb'].includes(v.t));
+  const needs=c.logs||Object.values(c.items||{}).some(v=>v&&!['task','mail','doc','mtg','nb','req'].includes(v.t));
   if(needs&&!Daybook.get('wh.v35-archive'))Daybook.set('wh.v35-archive',c);
   const k=Daybook.cleanWH(c);
   S.items=k.items;S.meetings=k.meetings;S.briefs=k.briefs;S.meta=k.meta||{};
@@ -430,7 +432,6 @@ function tags(i,o){
   if(i.t==='mtg'&&i.due)b.push('<span>'+(i.due===t?'Added today':fmtDay(i.due))+'</span>');
   else if(i.due&&!dn&&!o.nodue){const dd=dDiff(i.due,t);if(!(dd===0&&o.quietToday))b.push('<span class="tag'+(dd<0?' late':dd===0?' today':'')+'">'+(dd<0?ic.alert:'')+fmtDue(i.due)+'</span>')}
   if(i.og&&!dn)b.push('<span class="tag og">Ongoing</span>');
-  if(dn&&i.doneAt)b.push('<span>Done '+fmtDay(ymd(new Date(i.doneAt)))+'</span>');
   return b.length?'<div class="mt">'+b.join('')+'</div>':'';
 }
 function priBtn(i){
@@ -521,14 +522,15 @@ function vToday(){
   let h=readyBanner()+header((hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()],d.getDate()+' '+MOS[d.getMonth()]);
   const bd=Daybook.daysSinceBackup();
   h+=qBox();
-  let body=rows(T,{quietToday:true})+rows(DT,{nopri:true});
+  let body=rows(T,{quietToday:true})+rows(DT.slice(0,5),{nopri:true});
+  if(DT.length>5)body+='<button class="opt monl" data-act="donemore">'+(DT.length-5)+' more done today<span>Meeting ›</span></button>';
   if(!body)body='<div class="empty">Nothing for today. Type it in the box at the top.</div>';
   h+='<section class="card flat">'+body+'</section>'+comingCard();
   if((bd==null||bd>=7)&&Object.keys(S.items).length)h+='<button class="banner" data-act="backup"><span>'+(bd==null?'<b>No backup saved yet.</b> Save one, it holds all three apps.':'<b>Last backup '+bd+' days ago.</b> Save one for all apps.')+'</span><span class="go">Save ›</span></button>';
   return h;
 }
 function vTeam(){
-  return readyBanner()+header('Off days · 8:30 briefing','Team')+offTiles()+teamCard()+briefCard();
+  return readyBanner()+header('Off days · 8:30 briefing','Team')+offTiles()+teamCard()+reqCard(false);
 }
 /* everything waiting: mails, documents, dated items, and monthly documents from 5 days before */
 function comingCard(){
@@ -617,10 +619,11 @@ function vMeet(){
   h+=card("Today's update",'<button class="btn ghost sm" data-act="copymeet">'+ic.copy+'Copy</button>',
     g('Done today',M.done,{nopri:1})+g('Ongoing',M.og,{quietToday:true}));
   const ad=all().filter(i=>['task','mail','doc'].includes(i.t)&&!(i.t==='doc'&&!i.once)&&i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
-  h+='<section class="card"><button class="opt" data-act="alldone" aria-expanded="'+!!S.ui.allDone+'" style="padding:14px 16px;font-weight:600">Done · '+ad.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.allDone?'Hide':'Show all')+'</span></button>'+(S.ui.allDone?(rows(ad.slice(0,200),{nopri:1,kind:1})||'<div class="empty">Nothing finished yet.</div>'):'')+'</section>';
+  h+='<section class="card"><button class="opt" data-act="alldone" aria-expanded="'+!!S.ui.allDone+'" style="padding:14px 16px;font-weight:600">Done · '+ad.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.allDone?'Hide':'Show all')+'</span></button>'+(S.ui.allDone?(byDay(ad,'d',a=>rows(a,{nopri:1,kind:1}))||'<div class="empty">Nothing finished yet.</div>'):'')+'</section>';
   h+=card('Ask management',quickB('mtg','Add a question for management'),M.ask.length?M.ask.map((i,n)=>row(i,{num:n+1,quietToday:true})).join(''):'<div class="empty">No points. Tap + to add one. Tick it once it is answered.</div>');
   const cleared=all().filter(i=>i.t==='mtg'&&i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,30);
   if(cleared.length)h+='<section class="card"><button class="opt" data-act="mclr" style="padding:14px 16px;font-weight:600">Answered by management · '+cleared.length+'<span style="margin-left:auto;color:var(--ink2)">'+(S.ui.mclr?'Hide':'Show')+'</span></button>'+(S.ui.mclr?rows(cleared,{nopri:1}):'')+'</section>';
+  h+=reqCard(true);
   return h;
 }
 function meetText(){
@@ -630,19 +633,27 @@ function meetText(){
   sec('DONE',M.done);sec('ONGOING',M.og);sec('TO ASK MANAGEMENT',M.ask,(i,n)=>(n+1)+'. '+(i.prop?i.prop+' – ':'')+i.text);
   return L.join('\n');
 }
-function briefCard(){
-  const txt=buildBrief(),clip=!S.ui.briefOpen&&txt.split('\n').length>12;
-  return card('Morning brief','<button class="btn ghost sm" data-act="bcopy">'+ic.copy+'Copy</button>','<div class="cb"><div class="md'+(clip?' clip':'')+'">'+md(txt)+'</div>'+(clip||S.ui.briefOpen?'<button class="btn sm ghost" data-act="briefopen" style="margin:6px 0 0 -10px">'+(clip?'Show all':'Show less')+'</button>':'')+'</div>');
+/* finished things under a row for each day, closed until tapped */
+function byDay(list,key,draw){
+  const g=new Map(),t=todayStr(),y=addDays(t,-1);
+  list.forEach(i=>{const d=i.doneAt?ymd(new Date(i.doneAt)):'';if(!g.has(d))g.set(d,[]);g.get(d).push(i)});
+  S.ui.days=S.ui.days||{};
+  return Array.from(g.keys()).sort().reverse().map(d=>{
+    const k=key+d,open=!!S.ui.days[k],a=g.get(d);
+    return '<button class="opt dayrow" data-act="dday" data-d="'+k+'" aria-expanded="'+open+'">'+(d===t?'Today':d===y?'Yesterday':d?fmtDay(d):'Earlier')+' · '+a.length+'<span>'+(open?'Hide':'Show')+'</span></button>'+(open?draw(a):'');
+  }).join('');
 }
-/* the brief lists only what you typed: today's tasks (priority first) and today's team points */
-function buildBrief(){
-  const L=[],T=todayTasks(),TP=teamOpen();
-  const ln=i=>'- '+(pri(i)==='mg'?'**M** ':pri(i)==='imp'?'★ ':'')+(i.prop?'**'+i.prop+'** ':'')+i.text;
-  if(T.length){L.push('#### Tasks · '+T.length);T.forEach(i=>L.push(ln(i)))}
-  if(TP.length){L.push('#### Team briefing · '+TP.length);TP.forEach(x=>L.push('- '+x.x))}
-  return L.length?L.join('\n'):'Nothing typed for today yet.';
+/* team requests: a simple checklist, shown on Team and again at the foot of Meeting */
+const reqRows=a=>a.map(i=>'<div class="sw'+(i.done?' done':'')+'"><div class="row"><button class="chk" data-act="rtick" data-id="'+i.id+'" aria-label="'+(i.done?'Untick':'Tick')+'">'+ic.tick+'</button><div class="rt"><div class="tx">'+esc(i.text)+'</div>'+(i.prop?'<div class="meta"><span class="tag">'+i.prop+'</span></div>':'')+'</div><button class="pri" data-act="rdel" data-id="'+i.id+'" aria-label="Delete request">'+ic.x+'</button></div></div>').join('');
+function reqCard(meeting){
+  const t=todayStr(),A=all().filter(i=>i.t==='req'),open=A.filter(i=>!i.done).sort((a,b)=>(a.ord||0)-(b.ord||0));
+  const done=A.filter(i=>i.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  let b=reqRows(open);
+  if(!meeting)b+=reqRows(done.filter(i=>i.doneAt&&ymd(new Date(i.doneAt))===t).slice(0,5));
+  if(!b)b='<div class="empty">No requests. Tap + to add one.</div>';
+  if(meeting&&done.length)b+='<button class="opt monl" data-act="rdone" aria-expanded="'+!!S.ui.rdone+'">Completed · '+done.length+'<span>'+(S.ui.rdone?'Hide':'Show')+'</span></button>'+(S.ui.rdone?byDay(done,'r',reqRows):'');
+  return card('Team requests',quickB('req','Add a team request'),b);
 }
-function briefText(){return 'Morning brief · '+fmtLong(todayStr())+'\n'+buildBrief().split('\n').map(l=>l.replace(/^#{1,4}\s+(.*)$/,(m,x)=>'\n'+x.toUpperCase()).replace(/^[-*]\s+/,'• ').replace(/\*\*/g,'')).join('\n')}
 
 /* ---------- daily housekeeping (safe to run any number of times) ---------- */
 function seedDeadlines(){
@@ -761,7 +772,7 @@ function capAdd(){
 
 /* edit sheet */
 function openEdit(id){
-  const i=S.items[id];if(!i)return;if(i.t==='nb')return openNote(id);const mon=i.t==='doc'&&!i.once;
+  const i=S.items[id];if(!i)return;if(i.t==='nb')return openNote(id);if(i.t==='req'){closeSheet();go('team');return}const mon=i.t==='doc'&&!i.once;
   let f=shH(mon?'Monthly deadline':KIND[i.t]||'Item');
   f+='<textarea class="field" id="e-text" rows="2">'+esc(i.text)+'</textarea>';
   if(mon){
@@ -801,7 +812,7 @@ function openAddMon(){
   openSheet(shH('Monthly deadline')+'<input class="field" id="mn-text" placeholder="e.g. Coconut climbers allowance" autocomplete="off"><label class="lb" for="mn-day">Due by day of the month</label><input class="field" type="number" min="1" max="28" id="mn-day" value="20"><div class="sh-act"><span class="hint">Repeats every month</span><button class="btn primary" data-act="monsave">Add</button></div>',{focus:'#mn-text'});
 }
 /* plain add: one box, no options. Words such as OXA or fri still work. */
-const QUICK={coming:['Coming up','e.g. VIP villa 443 fri'],mon:['Monthly document','e.g. Purchasing request 10'],mtg:['Ask management','What to ask'],meet:['Team point','What to tell the team']};
+const QUICK={coming:['Coming up','e.g. VIP villa 443 fri'],mon:['Monthly document','e.g. Purchasing request 10'],mtg:['Ask management','What to ask'],meet:['Team point','What to tell the team'],req:['Team request','What the team asked for']};
 let quickK='';
 function openQuick(k){quickK=k;openSheet(shH(QUICK[k][0])+'<input class="field" id="qk" placeholder="'+QUICK[k][1]+'" autocomplete="off" enterkeyhint="done">'+(k==='mon'?'<p class="hint" style="margin:8px 2px 0">End with the day of the month. Without it, the 20th.</p>':k==='coming'?'<p class="hint" style="margin:8px 2px 0">No day typed means tomorrow.</p>':'')+'<div class="sh-act"><span></span><button class="btn primary" data-act="quickadd">Add</button></div>',{focus:'#qk'})}
 function quickAdd(){
@@ -809,6 +820,8 @@ function quickAdd(){
   const t=todayStr(),now=Date.now();let day=20;
   if(k==='mon'){const m=raw.match(/\s+([1-9]|1\d|2[0-8])(st|nd|rd|th)?$/i);if(m){day=+m[1];raw=raw.slice(0,m.index)}}
   const r=parseLine(raw,null,k==='coming'||k==='mtg');if(!r)return;let msg='Added';
+  if(k==='req'){S.items[uid()]={t:'req',text:r.text,prop:r.prop,done:false,ord:now,ts:now,up:now,src:'app'}}
+  else
   if(k==='meet'){const m=S.meetings[t]||{date:t,title:'Team briefing',items:[],notes:'',ord:now};S.meetings[t]=Object.assign({},m,{items:(m.items||[]).concat([{x:r.text+(r.prop?' ('+r.prop+')':''),done:false}])})}
   else{
     const it={t:k==='mon'?'doc':k==='mtg'?'mtg':'task',text:r.text,prop:r.prop,done:false,ord:now,ts:now,up:now,src:'app'};
@@ -864,6 +877,11 @@ const ACT={
   quick:(id,a)=>{haptic();openQuick(a.dataset.k)},
   quickadd:()=>quickAdd(),
   alldone:()=>{S.ui.allDone=!S.ui.allDone;render()},
+  donemore:()=>{S.ui.allDone=true;S.ui.days=Object.assign(S.ui.days||{},{['d'+todayStr()]:true});go('meet')},
+  dday:(id,a)=>{const k=a.dataset.d;S.ui.days[k]=a.getAttribute('aria-expanded')!=='true';render()},
+  rdone:()=>{S.ui.rdone=!S.ui.rdone;render()},
+  rtick:(id,a)=>{const k=a.dataset.id||id,c=S.items[k];if(!c)return;haptic();patch(k,{done:!c.done,doneAt:c.done?0:Date.now()});toast(c.done?'Back on the list':'Request done','Undo')},
+  rdel:(id,a)=>{const k=a.dataset.id||id,c=S.items[k];if(!c)return;lastUndo={id:k,prev:c};put(k,null);toast('Deleted','Undo')},
   monall:()=>{S.ui.monAll=!S.ui.monAll;render()},
   note:id=>openNote(id),
   newnote:()=>newNote(),
@@ -892,8 +910,6 @@ const ACT={
   duepick:(id,a)=>{const d=a.dataset.d;$('#e-due').value=d===''?'':addDays(todayStr(),+d)},
   upall:()=>{S.ui.upAll=true;render()},
   mclr:()=>{S.ui.mclr=!S.ui.mclr;render()},
-  briefopen:()=>{S.ui.briefOpen=!S.ui.briefOpen;render()},
-  bcopy:()=>copyText(briefText()),
   copymeet:()=>copyText(meetText()),
   qadd:()=>qAdd(),
   updone:()=>{S.ui.upDone=!S.ui.upDone;render()},
