@@ -12,46 +12,77 @@
 @font-face{font-family:"Manrope";font-weight:800;font-style:normal;font-display:swap;src:url(../vendor/fonts/manrope-latin-800-normal.woff2) format("woff2")}
 :root[data-theme="matte"]{
   --m-bg:#000;
-  --m-tile:#121214;
-  --m-tile-solid:#121214;
-  --m-raised:#1a1a1c;
-  --m-border:1px solid #232326;
+  --m-tile:#242426;
+  --m-tile-solid:#242426;
+  --m-raised:#2c2c2e;
+  --m-border:1px solid transparent;
   --m-shadow:0 0 0 0 transparent;
   --m-shadow-sm:0 0 0 0 transparent;
   --m-r-tile:24px; --m-r-card:32px;
-  --m-lime:#00e066; --m-on-lime:#000;
-  --m-amber:#ffc531; --m-violet:#b18cff; --m-oxa:#e99f60; --m-osl:#5ea8ff;
-  --m-text:#fff; --m-head:#fff;
-  --m-text-2:#a1a1aa;
-  --m-eyebrow:#8b8b91;
-  --m-icon-off:#8b8b91;
-  --m-ring:#3a3a3e;
-  --m-nav:#1a1a1c;
+  --m-lime:#71cf71; --m-on-lime:#000;
+  --m-amber:#e8c15c; --m-violet:#b3a1ee; --m-oxa:#e99f60; --m-osl:#70b0f1;
+  --m-text:#f5f5f7; --m-head:#f5f5f7;
+  --m-text-2:#aeaeb5;
+  --m-eyebrow:#98989f;
+  --m-icon-off:#98989f;
+  --m-ring:#4a4a4e;
+  --m-nav:#2c2c2e;
   --m-nav-shadow:0 0 0 0 transparent;
-  --m-nav-on:#232326;
+  --m-nav-on:#3a3a3c;
   --m-fab-shadow:0 0 0 0 transparent;
   --m-font:"Manrope",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
 
   --m-r-disc:50%;
-  --m-disc:#1a1a1c;
+  --m-disc:#2c2c2e;
   --m-disc-shadow:0 0 0 0 transparent;
-  --m-well:#1a1a1c;
+  --m-well:#2c2c2e;
   --m-well-shadow:0 0 0 0 transparent;
-  --m-input:#121214;
+  --m-input:#242426;
   --m-sheet-shadow:0 0 0 0 transparent;
-  --m-green:#00e066; --m-red:#ff6961; --m-red-soft:rgba(255,105,97,.18);
+  --m-green:#71cf71; --m-red:#ee7b73; --m-red-soft:rgba(255,105,97,.18);
 }
 
 /* pressed state from the mockup: the button shrinks a little, green turns darker */
 :root[data-theme="matte"] :is(.bt,.bt.p,.go,.btn,.btn.primary,.fab,.qb .go,.cta,.ic.on em){transition:transform .15s ease,background-color .15s ease}
 :root[data-theme="matte"] :is(.bt,.go,.btn,.fab,.qb .go,.cta):not(:disabled):active{transform:scale(.97)}
 :root[data-theme="matte"] :is(.bt.p,.btn.primary,.fab,.qb .go,.cta):not(:disabled):active,
-:root[data-theme="matte"] .ic.on:active em{background:#00b653}
+:root[data-theme="matte"] .ic.on:active em{background:#5fb85f}
 
 /* motion from the mockup: cards rise in one by one, tabs change softly */
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-html.enter :is(.card,.xcard,.date,h1.rise,.lines,.go){animation:fadeUp .4s ease both}
-html.enter :is(.card,.xcard):nth-of-type(2),html.enter :is(h1.rise,.lines){animation-delay:.08s}
-html.enter :is(.card,.xcard):nth-of-type(n+3),html.enter .go{animation-delay:.16s}
+@keyframes hero-in{from{opacity:0;transform:translateY(18px)}}
+@keyframes stagger-in{from{opacity:0;transform:translateY(14px)}}
+@keyframes empty-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@keyframes check-pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes sheet-in{from{opacity:0;transform:translateY(24px)}}
+@keyframes toast-in{from{opacity:0;transform:translate(-50%,8px) scale(.97)}}
+@keyframes from-right{from{opacity:0;transform:translateX(28px)}}
+@keyframes from-left{from{opacity:0;transform:translateX(-28px)}}
+html.enter :is(.date,h1.rise){animation:hero-in .55s cubic-bezier(.22,1,.36,1) backwards}
+html.enter :is(.card,.xcard,.tile,.lines,.go){animation:stagger-in .45s cubic-bezier(.22,1,.36,1) backwards}
+html.enter h1.rise{animation-delay:.08s}
+html.enter .lines{animation-delay:.12s}
+html.enter :is(.card,.xcard,.tile):nth-of-type(2){animation-delay:.05s}
+html.enter :is(.card,.xcard,.tile):nth-of-type(3){animation-delay:.1s}
+html.enter :is(.card,.xcard,.tile):nth-of-type(n+4){animation-delay:.15s}
+html.enter #next{animation-delay:.2s}
+html.enter #clear{animation:empty-in .45s cubic-bezier(.22,1,.36,1) .1s backwards}
+html.enter .go{animation-delay:.24s}
+html[data-dir="right"] :is(body[data-page] #main,body[data-page] #view,.wrap,#app.home){animation:from-right .32s cubic-bezier(.22,1,.36,1) backwards}
+html[data-dir="left"] :is(body[data-page] #main,body[data-page] #view,.wrap,#app.home){animation:from-left .32s cubic-bezier(.22,1,.36,1) backwards}
+.tick.on span,.clear .big{animation:check-pop .32s cubic-bezier(.22,1,.36,1) both!important}
+.toast.on{animation:toast-in .22s ease-out}
+.open #bkSheet{animation:sheet-in .3s ease-out}
 :root[data-theme="matte"] :is(.tab,nav button){transition:all .25s ease}
-@media (prefers-reduced-motion:reduce){html.enter *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html.enter *,html[data-dir] *,.toast.on,.open #bkSheet{animation:none!important}}
+
+/* Settings-style icons: colour on the glyph, dark tile behind */
+:root[data-theme="matte"] .dock .ic em{background:#1a1a1b;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);color:var(--ig,#aeaeb5)}
+:root[data-theme="matte"] .dock .ic:nth-child(1){--ig:#71cf71}
+:root[data-theme="matte"] .dock .ic:nth-child(2){--ig:#70b0f1}
+:root[data-theme="matte"] .dock .ic:nth-child(3){--ig:#71cf71}
+:root[data-theme="matte"] .dock .ic:nth-child(4){--ig:#e99e60}
+:root[data-theme="matte"] .dock .ic:nth-child(5){--ig:#70b0f1}
+:root[data-theme="matte"] .dock .ic.on{background:#48484a;color:#f5f5f7}
+:root[data-theme="matte"] .dock .ic.on em{box-shadow:none;background:#1a1a1b}
+@media (max-width:899px){:root[data-theme="matte"] body[data-page] .tab-ind{background:#48484a}:root[data-theme="matte"] body[data-page] .tab.on{color:var(--m-lime)}}
+:root[data-theme="matte"] body[data-page] #tabs button[aria-current="page"]{background:#48484a;color:var(--m-lime)}

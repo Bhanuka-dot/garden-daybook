@@ -39,7 +39,7 @@
     --fill:rgba(118,118,128,.26);--fill-rgb:118,118,128; --fill2:rgba(118,118,128,.38);--fill2-rgb:118,118,128; --thumb:#6C6C72;--thumb-rgb:108,108,114;
     --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.5);
     --blue:#0A84FF;--blue-rgb:10,132,255; --green:#30D158;--green-rgb:48,209,88; --indigo:#5E5CE6;--indigo-rgb:94,92,230; --orange:#FF9F0A;--orange-rgb:255,159,10; --red:#FF453A;--red-rgb:255,69,58; --gray:#8E8E93;--gray-rgb:142,142,147;
-    --blue-ink:#409CFF;--blue-ink-rgb:64,156,255; --green-ink:#30D158;--green-ink-rgb:48,209,88; --indigo-ink:#8E8CFF;--indigo-ink-rgb:142,140,255; --orange-ink:#FF9F0A;--orange-ink-rgb:255,159,10; --red-ink:#FF6961;--red-ink-rgb:255,105,97; --gray-ink:#AEAEB2;--gray-ink-rgb:174,174,178;
+    --blue-ink:#409CFF;--blue-ink-rgb:64,156,255; --green-ink:#30D158;--green-ink-rgb:48,209,88; --indigo-ink:#8E8CFF;--indigo-ink-rgb:142,140,255; --orange-ink:#FF9F0A;--orange-ink-rgb:255,159,10; --red-ink:#ee7b73;--red-ink-rgb:255,105,97; --gray-ink:#AEAEB2;--gray-ink-rgb:174,174,178;
   }
 }
 :root[data-theme="dark"]{
@@ -51,7 +51,7 @@
   --fill:rgba(118,118,128,.26);--fill-rgb:118,118,128; --fill2:rgba(118,118,128,.38);--fill2-rgb:118,118,128; --thumb:#6C6C72;--thumb-rgb:108,108,114;
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.5);
   --blue:#0A84FF;--blue-rgb:10,132,255; --green:#30D158;--green-rgb:48,209,88; --indigo:#5E5CE6;--indigo-rgb:94,92,230; --orange:#FF9F0A;--orange-rgb:255,159,10; --red:#FF453A;--red-rgb:255,69,58; --gray:#8E8E93;--gray-rgb:142,142,147;
-  --blue-ink:#409CFF;--blue-ink-rgb:64,156,255; --green-ink:#30D158;--green-ink-rgb:48,209,88; --indigo-ink:#8E8CFF;--indigo-ink-rgb:142,140,255; --orange-ink:#FF9F0A;--orange-ink-rgb:255,159,10; --red-ink:#FF6961;--red-ink-rgb:255,105,97; --gray-ink:#AEAEB2;--gray-ink-rgb:174,174,178;
+  --blue-ink:#409CFF;--blue-ink-rgb:64,156,255; --green-ink:#30D158;--green-ink-rgb:48,209,88; --indigo-ink:#8E8CFF;--indigo-ink-rgb:142,140,255; --orange-ink:#FF9F0A;--orange-ink-rgb:255,159,10; --red-ink:#ee7b73;--red-ink-rgb:255,105,97; --gray-ink:#AEAEB2;--gray-ink-rgb:174,174,178;
 }
 
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -273,7 +273,7 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 
 :root[data-theme="matte"]{
   --bg:#000000; --amb1:transparent; --amb2:transparent; --amb3:transparent;
-  --mat:#121214; --mat-thick:var(--m-tile-solid); --mat-solid:#121214;
+  --mat:#242426; --mat-thick:var(--m-tile-solid); --mat-solid:#242426;
   --hi:rgba(255,255,255,.16); --edge:rgba(255,255,255,.10); --sep:rgba(255,255,255,.08);
   --label:var(--m-text); --label2:var(--m-text-2); --label3:var(--m-icon-off);
   --fill:rgba(255,255,255,.06); --fill2:rgba(255,255,255,.10); --thumb:#3a3a3c;
@@ -282,7 +282,7 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
   --green:var(--m-green); --green-ink:var(--m-green);
   --indigo:var(--m-violet); --indigo-ink:var(--m-violet);
   --orange:var(--m-amber); --orange-ink:var(--m-amber);
-  --red:#ff6961; --red-ink:var(--m-red);
+  --red:#ee7b73; --red-ink:var(--m-red);
   --gray:#8e9299; --gray-ink:var(--m-text-2);
   --font:var(--m-font);
   color-scheme:dark;
@@ -304,9 +304,9 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 [data-theme="matte"] nav{background:var(--m-nav);border:var(--m-border);box-shadow:var(--m-nav-shadow)}
 [data-theme="matte"] nav button{color:var(--m-icon-off)}
 [data-theme="matte"] nav button[aria-current="page"]{background:var(--m-lime);color:var(--m-on-lime);border-radius:26px}
-[data-theme="matte"] .grid thead th,[data-theme="matte"] .grid .nm{background:#121214}
+[data-theme="matte"] .grid thead th,[data-theme="matte"] .grid .nm{background:#242426}
 [data-theme="matte"] .grid th.today b{background:var(--m-lime);color:var(--m-on-lime)}
-[data-theme="matte"] .grid td.tdy{background:rgba(0,224,102,.07)}
+[data-theme="matte"] .grid td.tdy{background:rgba(113,207,113,.07)}
 [data-theme="matte"] .xgo{background:var(--m-lime);color:var(--m-on-lime);box-shadow:var(--m-shadow-sm)}
 [data-theme="matte"] .avatar{background:var(--m-disc);box-shadow:var(--m-shadow-sm)}
 [data-theme="matte"] .sec,[data-theme="matte"] .stat span,[data-theme="matte"] .sumgrid span{letter-spacing:1.6px;text-transform:uppercase;color:var(--m-eyebrow)}
@@ -319,10 +319,10 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 /* ---------- vacation plan ---------- */
 .pchk{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .pchk span{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:600;background:rgba(255,255,255,.07);color:var(--m-text-2)}
-.pchk .bad{background:rgba(255,105,97,.16);color:#ff6961}.pchk .warn{background:rgba(255,197,49,.16);color:#e3b04f}.pchk .ok{background:rgba(0,224,102,.14);color:#00e066}
+.pchk .bad{background:rgba(255,105,97,.16);color:#ee7b73}.pchk .warn{background:rgba(255,197,49,.16);color:#e3b04f}.pchk .ok{background:rgba(113,207,113,.14);color:#71cf71}
 .issue{display:flex;gap:10px;padding:11px 14px;font-size:14.5px;line-height:1.4;border-top:1px solid rgba(255,255,255,.07)}
 .issue:first-child{border-top:0}
-.issue i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:#ff6961}.issue.warn i{background:#e3b04f}
+.issue i{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:#ee7b73}.issue.warn i{background:#e3b04f}
 .tl{padding:10px 12px 12px}
 .tlh,.tlr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center}
 .tlh .mo{display:grid;grid-template-columns:repeat(12,1fr);font-size:10px;font-weight:600;color:var(--m-eyebrow);text-align:center;letter-spacing:.3px}
@@ -331,19 +331,20 @@ nav svg{width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.
 .tlr{min-height:26px;border:0;background:none;padding:0;width:100%;text-align:left;color:inherit}
 .tlr .nm{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--m-text)}
 .tlr .tr{position:relative;height:16px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.04) calc(100%/12 - 1px),rgba(255,255,255,.10) calc(100%/12 - 1px),rgba(255,255,255,.10) calc(100%/12))}
-.tlr .tr b{position:absolute;top:2px;bottom:2px;min-width:4px;border-radius:4px;background:#00e066}
-.tlr .tr b.req{background:rgba(0,224,102,.22);box-shadow:inset 0 0 0 1.5px #00e066}
-.tlr .tr b.x{background:#ff6961}.tlr .tr b.req.x{background:rgba(255,105,97,.25);box-shadow:inset 0 0 0 1.5px #ff6961}
+.tlr .tr b{position:absolute;top:2px;bottom:2px;min-width:4px;border-radius:4px;background:#71cf71}
+.tlr .tr b.req{background:rgba(113,207,113,.22);box-shadow:inset 0 0 0 1.5px #71cf71}
+.tlr .tr b.x{background:#ee7b73}.tlr .tr b.req.x{background:rgba(255,105,97,.25);box-shadow:inset 0 0 0 1.5px #ee7b73}
 .tlr .tr b.w{box-shadow:inset 0 0 0 1.5px #e3b04f}
 .tlr.none .nm{color:var(--m-icon-off)}
 .plegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--m-text-2);margin:8px 2px 0}
 .plegend i{display:inline-block;width:16px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}
-.pst{flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(0,224,102,.16);color:#00e066}
+.pst{flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(113,207,113,.16);color:#71cf71}
 .pst.req{background:rgba(255,255,255,.08);color:var(--m-text-2)}
-.pact{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;background:#00e066;color:#000000;margin-left:6px}
+.pact{flex:none;border:0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;background:#71cf71;color:#000000;margin-left:6px}
 </style>
+<script src="../shared/motion.js"></script>
 </head>
-<body>
+<body data-page>
 <div id="app">
   <main id="main"><div class="wrap" id="view"><h1>Attendance</h1><p class="sub">Loading staff list…</p></div></main>
   <nav id="tabs" aria-label="Sections">
@@ -687,12 +688,12 @@ function viewPlan(){
   const act = S.cfg.people.filter(p => !(p.to && p.to < y + "-01-01"));
   h += `<div class="list tl"><div class="tlh"><span></span><span class="mo">${MONTHS.map(m => `<span>${m[0]}</span>`).join("")}</span></div>` +
     grp("Permanent", "", act.filter(p => p.grp === "PERM")) + grp("OXA", "oxa", act.filter(p => p.grp !== "PERM" && p.prop !== "OSL")) + grp("OSL", "osl", act.filter(p => p.grp !== "PERM" && p.prop === "OSL")) +
-    `<div class="plegend"><span><i style="box-shadow:inset 0 0 0 1.5px #00e066;background:rgba(0,224,102,.22)"></i>Requested</span><span><i style="background:#00e066"></i>Approved</span><span><i style="background:#ff6961"></i>Clash</span><span><i style="box-shadow:inset 0 0 0 1.5px #e3b04f"></i>Close</span></div></div>`;
+    `<div class="plegend"><span><i style="box-shadow:inset 0 0 0 1.5px #71cf71;background:rgba(113,207,113,.22)"></i>Requested</span><span><i style="background:#71cf71"></i>Approved</span><span><i style="background:#ee7b73"></i>Clash</span><span><i style="box-shadow:inset 0 0 0 1.5px #e3b04f"></i>Close</span></div></div>`;
   /* list */
   h += `<div class="sec"><span>All vacations ${y}</span><span>Tap to edit</span></div>`;
   h += C.it.length ? `<div class="list">` + C.it.map(v => { const p = person(v.pid);
     return `<div class="li"><div class="row" style="align-items:center"><button class="t" data-act="${v.leave ? "editl" : "editplan"}" data-id="${v.leave ? v.id.slice(1) : v.id}" style="border:0;background:none;padding:0;text-align:left;flex:1;min-width:0;color:inherit"><span class="n">${esc(p.name)}</span><span class="d">${fmtD(v.from)} – ${fmtD(v.to)} · ${pdays(v.from, v.to)} days · ${esc(p.grp === "PERM" ? "Permanent" : p.prop)}${v.note ? " · " + esc(v.note) : ""}</span></button>
-      <span class="pst ${v.status === "ok" ? "" : "req"}" ${C.flag[v.id] ? 'style="background:rgba(255,105,97,.16);color:#ff6961"' : ""}>${C.flag[v.id] ? "Clash" : v.status === "ok" ? "Approved" : "Requested"}</span>${v.status !== "ok" ? `<button class="pact" data-act="papprove" data-id="${v.id}">Approve</button>` : ""}</div></div>`; }).join("") + `</div>`
+      <span class="pst ${v.status === "ok" ? "" : "req"}" ${C.flag[v.id] ? 'style="background:rgba(255,105,97,.16);color:#ee7b73"' : ""}>${C.flag[v.id] ? "Clash" : v.status === "ok" ? "Approved" : "Requested"}</span>${v.status !== "ok" ? `<button class="pact" data-act="papprove" data-id="${v.id}">Approve</button>` : ""}</div></div>`; }).join("") + `</div>`
     : `<div class="list"><div class="empty">No vacations for ${y} yet. Tap a name above or Add vacation.</div></div>`;
   h += `<button class="cta" data-act="editplan" data-id="" data-pid="">Add vacation</button>
     <button class="cta ghost" data-act="xlplan">Save Excel · vacation plan ${y}</button>
@@ -724,7 +725,7 @@ function rulesSheet(){
   const R = S.cfg.planRules, nm = id => (person(id) || {}).name || "?";
   openSheet(`<h2>Vacation rules</h2><p class="sub">The plan checks these every time.</p>
     <div class="sec"><span>Can't be off together</span><span></span></div>
-    <div class="list">${(R.pairs || []).map((pr, i) => `<div class="li"><div class="row"><span class="t"><span class="n">${esc(nm(pr[0]))} + ${esc(nm(pr[1]))}</span></span><button class="pact" style="background:rgba(255,105,97,.16);color:#ff6961" data-act="delpair" data-i="${i}">Remove</button></div></div>`).join("") || `<div class="empty">None.</div>`}</div>
+    <div class="list">${(R.pairs || []).map((pr, i) => `<div class="li"><div class="row"><span class="t"><span class="n">${esc(nm(pr[0]))} + ${esc(nm(pr[1]))}</span></span><button class="pact" style="background:rgba(255,105,97,.16);color:#ee7b73" data-act="delpair" data-i="${i}">Remove</button></div></div>`).join("") || `<div class="empty">None.</div>`}</div>
     <div class="form"><div class="f"><label for="pr-a">Person</label><select id="pr-a">${S.cfg.people.map(p => opt(p.id, p.name, "")).join("")}</select></div>
       <div class="f"><label for="pr-b">With</label><select id="pr-b">${S.cfg.people.map(p => opt(p.id, p.name, "")).join("")}</select></div></div>
     <button class="cta ghost" data-act="addpair">Add this pair</button>

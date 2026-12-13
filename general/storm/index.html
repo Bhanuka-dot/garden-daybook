@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="../../icons/icon-180.png">
 <style>
 /* G&L storm checklist: Before / During / After, ticks per island, saved on this phone. Works offline. */
-:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:var(--m-lime);--stop:#ff6961;--hair:rgba(255,255,255,.08);color-scheme:dark}
+:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:var(--m-lime);--stop:#ee7b73;--hair:rgba(255,255,255,.08);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:#000000;color:var(--ink);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background:var(--m-bg);pointer-events:none}
@@ -21,7 +21,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .back{display:inline-flex;align-items:center;gap:2px;min-height:44px;margin-left:-6px;padding-right:10px;color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}.back svg{width:22px;height:22px}
 h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:6px 0 6px;color:var(--m-head)}
 .sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
-.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;padding:10px 0 8px;background:#121214;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--hair)}
+.top{position:-webkit-sticky;position:sticky;top:0;z-index:5;padding:10px 0 8px;background:#242426;margin:0 -14px;padding-left:14px;padding-right:14px;border-bottom:1px solid var(--hair)}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--m-well);box-shadow:var(--m-well-shadow);border-radius:14px;padding:3px}
 .seg button{border:0;background:none;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--ink2)}
 .seg button.on{background:var(--m-raised);box-shadow:var(--m-shadow-sm)}
@@ -30,7 +30,7 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .cnt{color:var(--ink2);font-size:13.5px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .tabs i{font-style:normal;font-variant-numeric:tabular-nums}
 button:focus-visible,a:focus-visible,label input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-::selection{background:rgba(0,224,102,.35)}
+::selection{background:rgba(113,207,113,.35)}
 .grp.full h2{color:var(--acc)}
 .grp h2 span{font-variant-numeric:tabular-nums}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
@@ -56,8 +56,9 @@ label.dn .t{text-decoration:line-through;color:var(--ink3)}
 .note{color:var(--ink2);font-size:13px;line-height:1.45;margin-top:12px}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
+<script src="../../shared/motion.js"></script>
 </head>
-<body><div class="wrap">
+<body data-page><div class="wrap">
 <a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg>General</a>
 <h1>Storm checklist</h1>
 <p class="sub">NDMA alert 10–12 Dec · heavy rain, strong wind, rough sea</p>

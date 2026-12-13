@@ -18,7 +18,7 @@
 :root{
   --bg:#000000; --ink:var(--m-text); --ink2:var(--m-text-2); --ink3:var(--m-eyebrow);
   --acc:var(--m-lime); --on-acc:var(--m-on-lime); --hair:rgba(255,255,255,.08);
-  --fill:rgba(255,255,255,.06); --late:#ff6961; --late-bg:rgba(255,105,97,.16);
+  --fill:rgba(255,255,255,.06); --late:#ee7b73; --late-bg:rgba(255,105,97,.16);
   --mg:var(--m-violet); --imp:var(--m-amber);
   --spring:cubic-bezier(.3,1.3,.5,1); --ease:cubic-bezier(.2,.9,.25,1);
   color-scheme:dark;
@@ -216,7 +216,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .off2{display:block;text-decoration:none;color:var(--ink2);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow-sm);border-radius:16px;padding:9px 12px;font-size:13.5px;line-height:1.35}
 .off2 b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:2px}
 .off2.oxa b{color:var(--m-oxa)} .off2.osl b{color:var(--m-osl)} .off2 i{font-style:normal;font-weight:700;font-size:11px;color:var(--m-amber)}
-.qb{display:flex;align-items:center;gap:8px;background:var(--m-input);border:1.5px solid var(--acc);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 0 0 4px rgba(0,224,102,.08)}
+.qb{display:flex;align-items:center;gap:8px;background:var(--m-input);border:1.5px solid var(--acc);border-radius:18px;padding:6px 6px 6px 16px;box-shadow:0 0 0 4px rgba(113,207,113,.08)}
 .qb input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:17px;color:var(--ink);padding:10px 0;-webkit-appearance:none}
 .qb input::placeholder{color:#7d818a}
 .qb .go{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;padding:0}
@@ -250,8 +250,9 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 /* green active tab */
 @media (max-width:899px){.tab-ind{background:var(--acc);box-shadow:none}.tab.on{color:var(--on-acc)}}
 </style>
+<script src="../shared/motion.js"></script>
 </head>
-<body>
+<body data-page>
 <div id="app"><main id="main"></main></div>
 
 <nav class="tabbar" aria-label="Sections">
