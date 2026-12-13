@@ -122,7 +122,15 @@
     cur.custom = cur.custom || []; (st.custom || []).forEach(function (c) { if (!cur.custom.some(function (x) { return x.n === c.n; })) cur.custom.push(c); });
     cur.raised = cur.raised || []; (st.raised || []).forEach(function (x) { if (x && x.id && !cur.raised.some(function (y) { return y.id === x.id; })) cur.raised.push(x); });
     var fill = function (a, b) { if (!b || typeof b !== "object") return a; a = a && typeof a === "object" ? a : {}; Object.keys(b).forEach(function (k) { if (a[k] == null || a[k] === "") a[k] = b[k]; else if (typeof a[k] === "object" && typeof b[k] === "object") a[k] = fill(a[k], b[k]); }); return a; };
-    ["spendBudget", "manual", "map", "budget"].forEach(function (k) { if (st[k]) cur[k] = fill(cur[k], st[k]); });
+    ["spendBudget", "manual", "map", "budget", "budgetOver"].forEach(function (k) { if (st[k]) cur[k] = fill(cur[k], st[k]); });
+    /* confirmed month totals: the newer one wins */
+    ["OXA", "OSL"].forEach(function (r) {
+      var src = (st.actual || {})[r] || {};
+      Object.keys(src).forEach(function (ym) {
+        cur.actual = cur.actual || {}; cur.actual[r] = cur.actual[r] || {};
+        var have = cur.actual[r][ym]; if (!have || (src[ym].at || 0) >= (have.at || 0)) cur.actual[r][ym] = src[ym];
+      });
+    });
     set(KEYS.prState, cur);
     return cat.length + " catalogue items";
   }

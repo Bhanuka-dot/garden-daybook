@@ -38,6 +38,7 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .tile .t{flex:1;min-width:0}
 .tile b{display:block;font-size:19px;font-weight:600;letter-spacing:-.01em;color:var(--m-head)}
 .tile .t span{display:block;font-size:14px;color:var(--m-text-2);margin-top:3px;line-height:1.35}
+.tile .t span.live{color:var(--m-head);font-variant-numeric:tabular-nums}
 .tile .chev{flex:none;width:18px;height:18px;color:var(--m-icon-off)}
 @media (min-width:720px){.tiles{grid-template-columns:1fr 1fr}.tile{flex-direction:column;align-items:flex-start;min-height:190px}.tile .chev{display:none}}
 .foot{text-align:center;margin-top:30px;font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--m-eyebrow)}
@@ -93,15 +94,15 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
   <nav class="tiles" aria-label="Apps">
     <a class="tile" href="workhub/" style="--c:var(--m-lime)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></span>
-      <span class="t"><b>Work Hub</b><span>Today, tasks, docs &amp; mails, meeting points</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+      <span class="t"><b>Work Hub</b><span id="s-wh">Today, tasks, docs &amp; mails, meeting points</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
     <a class="tile" href="attendance/" style="--c:var(--m-osl)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/></svg></span>
-      <span class="t"><b>G&amp;L Attendance</b><span>Who is off, daily marks, leave, Excel export</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+      <span class="t"><b>G&amp;L Attendance</b><span id="s-att">Who is off, daily marks, leave, Excel export</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
     <a class="tile" href="pr/" style="--c:var(--m-amber)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/></svg></span>
-      <span class="t"><b>PR Check</b><span>This month and this year vs budget</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
+      <span class="t"><b>PR Check</b><span id="s-pr">This month and this year vs budget</span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg>
     </a>
     <a class="tile" href="general/" style="--c:var(--m-violet)">
       <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.5 9a3.3 3.3 0 0 1-.5 6.5"/><path d="M12.5 13l-2 4h3l-2 4"/></svg></span>
@@ -123,12 +124,54 @@ h1{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 "use strict";
 (function(){
   var $=function(id){return document.getElementById(id)};
-  $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  var MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  /* one live line per tile, read from data on this device; the plain description stays when there is none */
+  function line(id,text){var e=$(id);if(!e.dataset.d)e.dataset.d=e.textContent;e.textContent=text||e.dataset.d;e.className=text?'live':''}
+  function workLine(t){
+    var c=Daybook.get(Daybook.KEYS.wh);if(!c||!c.items)return '';
+    var a=Object.keys(c.items).map(function(k){return c.items[k]}).filter(function(i){return i&&(i.t==='task'||i.t==='inbox')&&!i.done&&(!i.due||i.due<=t)});
+    var late=a.filter(function(i){return i.carry>0||(i.due&&i.due<t)}).length;
+    return a.length+(a.length===1?' task':' tasks')+' today'+(late?' · '+late+' late':'');
+  }
+  function offCode(p,d,cfg,m){ /* same rules as Work Hub */
+    if((p.from&&d<p.from)||(p.to&&d>p.to))return '';
+    var k=p.id+'_'+d.slice(8);if(m.o&&m.o[k])return m.o[k];
+    var lv=(cfg.leaves||[]).filter(function(l){return l.pid===p.id&&l.from<=d&&d<=(l.to||l.from)});if(lv.length)return lv[lv.length-1].code;
+    var wd=new Date(d+'T00:00:00').getDay();
+    if(p.grp==='PERM'&&p.rota&&wd===5){var r=(cfg.rota||[]).filter(function(x){return x.date===d})[0];if(r)return r.pid===p.id?'P':'O'}
+    return p.off===wd?'O':'P';
+  }
+  function attLine(t){
+    var cfg=Daybook.get(Daybook.KEYS.attCfg);if(!cfg||!cfg.people||!cfg.people.length)return '';
+    var m=Daybook.get(Daybook.KEYS.attMonth+t.slice(0,7))||{};
+    return 'Off today: '+['OXA','OSL'].map(function(r){return r+' '+cfg.people.filter(function(p){var c=offCode(p,t,cfg,m);return (p.prop===r||p.prop==='Both')&&c&&c!=='P'}).length}).join(' · ');
+  }
+  function prLine(t){
+    var S=Daybook.get(Daybook.KEYS.prState);if(!S)return '';
+    var ym=t.slice(0,7),any=false;
+    var out=['OXA','OSL'].map(function(r){
+      var b=parseFloat((S.budgetOver||{})[r]);if(!(b>0))return r+' no budget';any=true;
+      var a=((S.actual||{})[r]||{})[ym],m=((S.manual||{})[r]||{})[ym]||0;
+      if(typeof m==='object')m=Object.keys(m).reduce(function(s,k){return s+(+m[k]||0)},0);
+      var sp=a?a.v:+m||0;
+      (S.raised||[]).forEach(function(x){if(x.res===r&&String(x.date).slice(0,7)===ym&&(!a||parseInt(String(x.id).slice(1),36)>a.at))sp+=+x.total||0});
+      var left=b-sp;return r+' US$'+Math.abs(Math.round(left)).toLocaleString('en-US')+(left<0?' over':' left');
+    });
+    return any?MO[+ym.slice(5)-1]+': '+out.join(' · '):'';
+  }
+  function refresh(){
+    var d=new Date(),t=Daybook.today();
+    $('today').textContent=WD[d.getDay()]+', '+String(d.getDate()).padStart(2,'0')+' '+MO[d.getMonth()]+' '+d.getFullYear();
+    [['s-wh',workLine],['s-att',attLine],['s-pr',prLine]].forEach(function(x){var v='';try{v=x[1](t)}catch(e){}line(x[0],v)});
+  }
+  refresh();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
+  addEventListener('pageshow',refresh);
   var tt=0;window.toast=function(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)};
   function bk(){var d=Daybook.daysSinceBackup();$('bkTx').innerHTML='Everything lives on this device and works offline. '+(d==null?'<b>No backup saved yet.</b>':d>=7?'<b>Last backup '+d+' days ago.</b>':'Last backup '+(d===0?'today':d===1?'yesterday':d+' days ago')+'.')}
   bk();
   $('bkSave').onclick=function(){Daybook.backupAll();toast('Backup saved');setTimeout(bk,300)};
-  $('bkLoad').onclick=function(){Daybook.restoreFromFile().then(function(m){toast('Restored · '+m)}).catch(function(e){toast(e.message||'Restore failed')})};
+  $('bkLoad').onclick=function(){Daybook.restoreFromFile().then(function(m){toast('Restored · '+m);refresh()}).catch(function(e){toast(e.message||'Restore failed')})};
   var st=$('status'),ready=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
   function upd(){st.className='pill'+(ready?' ok':'');st.lastChild.textContent=ready?(navigator.onLine?'Ready offline':'Offline'):'Saving offline…'}
   upd();addEventListener('online',upd);addEventListener('offline',upd);
