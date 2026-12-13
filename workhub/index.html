@@ -157,6 +157,14 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 .opt.monl{width:100%;padding:13px 16px;font-weight:600;font-size:14px;color:var(--ink2);border-top:1px solid var(--hair)}
 .opt.monl span{margin-left:auto;color:var(--acc)}
 .nhead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;color:var(--ink2);font-size:14px;font-weight:600}
+.lists{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:0 0 14px;padding:10px 16px;text-align:left;color:var(--ink);background:none;border:1.5px dashed rgba(113,207,113,.55);border-radius:999px;cursor:pointer}
+.lists i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#1a1a1b;color:#71cf71;flex:none}
+.lists i svg{width:22px;height:22px}
+.lists span{flex:1;min-width:0}.lists b{display:block;font-size:16px}.lists small{display:block;font-size:12.5px;color:#aeaeb5}
+.lists em{font-style:normal;color:#aeaeb5;font-size:22px}
+.lists:active{transform:scale(.97)}
+.clist{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 4px;color:var(--ink);text-decoration:none}
+.clist span{flex:1}.clist b{display:block;font-size:16px}.clist small{display:block;font-size:12.5px;color:#aeaeb5}
 .ngrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .nc{display:flex;flex-direction:column;align-items:stretch;gap:8px;text-align:left;min-height:160px;padding:14px;color:var(--ink);background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-tile)}
 .nt1{display:flex;justify-content:space-between;gap:6px}.nt1 b{font-size:16.5px;line-height:1.3;color:var(--imp);overflow-wrap:anywhere}
@@ -570,7 +578,8 @@ function notePreview(i){
 function vNotes(){
   const N=all().filter(i=>i.t==='nb').sort((a,b)=>(!!b.perm-!!a.perm)||(!!b.pin-!!a.pin)||(a.perm?a.ord-b.ord:(b.up||0)-(a.up||0)));
   return header('Saved notes','Daily notes')+'<div class="nhead"><span>'+N.length+' notes</span><button class="btn primary sm" data-act="newnote">'+ic.plus+'New note</button></div>'+
-    '<div class="ngrid">'+N.map(i=>'<button class="nc" data-act="note" data-id="'+i.id+'"><span class="nt1"><b>'+esc(i.text||'Untitled')+'</b>'+(i.pin?'<i aria-label="Pinned">'+ic.pin+'</i>':'')+'</span><span class="np">'+esc(notePreview(i))+'</span><span class="nd">'+(i.up?fmtDay(ymd(new Date(i.up))):'Permanent')+'</span></button>').join('')+'</div>';
+    '<div class="ngrid">'+N.map(i=>'<button class="nc" data-act="note" data-id="'+i.id+'"><span class="nt1"><b>'+esc(i.text||'Untitled')+'</b>'+(i.pin?'<i aria-label="Pinned">'+ic.pin+'</i>':'')+'</span><span class="np">'+esc(notePreview(i))+'</span><span class="nd">'+(i.up?fmtDay(ymd(new Date(i.up))):'Permanent')+'</span></button>').join('')+'</div>'+
+    '<button class="lists" data-act="lists"><i>'+ic.check+'</i><span><b>Checklists</b><small>General storm checklist</small></span><em aria-hidden="true">›</em></button>';
 }
 let noteDraft=null;
 function setNote(id,p){const c=S.items[id];if(!c)return;S.items[id]=Object.assign({},c,p,{up:Date.now()});save();render()}
@@ -887,6 +896,7 @@ const ACT={
   rdel:(id,a)=>{const k=a.dataset.id||id,c=S.items[k];if(!c)return;lastUndo={id:k,prev:c};put(k,null);toast('Deleted','Undo')},
   monall:()=>{S.ui.monAll=!S.ui.monAll;render()},
   note:id=>openNote(id),
+  lists:()=>openSheet(shH('Checklists')+'<a class="clist" href="../general/storm/"><span><b>General storm checklist</b><small>Before, during, after per island</small></span>›</a>'),
   newnote:()=>newNote(),
   dnew:id=>{const i=S.items[id],d={id:uid(),name:'',body:''};setNote(id,{drafts:(i.drafts||[]).concat([d])});openNote(id,d.id)},
   dopen:(id,a)=>openNote(id,a.dataset.d),
@@ -986,6 +996,7 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')swEnd(e);else
 
 /* ---------- iPhone Shortcuts / widget links: #add=text files a task right away, #cap=text opens Add prefilled ---------- */
 function linkAdd(){
+  if(location.hash==='#imp'){go('notes');openNote('nb-imp');return true}
   const m=location.hash.match(/^#(cap|add)(?:=([\s\S]*))?$/);if(!m)return false;
   let t='';try{t=decodeURIComponent((m[2]||'').replace(/\+/g,' '))}catch(e){}
   t=t.replace(/\r/g,'').slice(0,2000);try{history.replaceState(null,'','#'+S.ui.view)}catch(e){}
@@ -1006,24 +1017,6 @@ addEventListener('hashchange',()=>{if(linkAdd())return;const v=location.hash.sli
   Daybook.registerSW('../sw.js',()=>toast('New version ready','Reload',()=>location.reload()));
 })();
 
-/* swipe right to go back to the home screen; task rows keep their own swipe */
-(function(){
-  const app=document.getElementById('app');let sx=null,sy=0,dx=0,drag=false;
-  const reset=()=>{app.style.transition='';app.style.transform='';sx=null;drag=false};
-  app.addEventListener('touchstart',e=>{const p=e.touches[0];sx=e.touches.length===1&&p.clientX>30&&!e.target.closest('.sw,input,textarea,select')?p.clientX:null;sy=p.clientY;dx=0;drag=false},{passive:true});
-  app.addEventListener('touchmove',e=>{
-    if(sx===null)return;const p=e.touches[0],x=p.clientX-sx,y=p.clientY-sy;
-    if(!drag){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(x<0||Math.abs(y)>=x){sx=null;return}drag=true;app.style.transition='none'}
-    dx=Math.max(x,0);app.style.transform='translateX('+dx+'px)';
-  },{passive:true});
-  const end=cancel=>{
-    if(sx===null||!drag){sx=null;return}sx=null;drag=false;
-    app.style.transition='transform .35s cubic-bezier(.2,.9,.3,1)';
-    if(!cancel&&dx>80){app.style.transform='translateX(100%)';setTimeout(()=>{location.href='../'},250)}else app.style.transform='';
-  };
-  app.addEventListener('touchend',()=>end(false));app.addEventListener('touchcancel',()=>end(true));
-  addEventListener('pageshow',reset);
-})();
 </script>
 </body>
 </html>

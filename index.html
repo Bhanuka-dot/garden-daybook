@@ -53,12 +53,12 @@ a.bt{display:grid;place-items:center;text-decoration:none;margin-top:16px}
 .chip{flex:none;margin-top:6px;padding:5px 11px;border-radius:999px;background:#2c2c2e;border:1px solid transparent;font-size:11.5px;font-weight:600;color:var(--m-text-2)}
 .go{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:12px;padding:0 20px;border-radius:999px;border:1px solid transparent;color:var(--m-text-2);text-decoration:none;font-size:13px;font-weight:600}
 .go svg{width:18px;height:18px}
-.dock{position:fixed;z-index:5;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:2px;padding:8px;border-radius:999px;background:#2c2c2e;border:1px solid transparent;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.dock{position:fixed;z-index:5;left:max(9px,calc(50% - 231px));right:max(9px,calc(50% - 231px));bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:5px;padding:7px;border-radius:999px;background:#2c2c2e;border:1px solid transparent;box-shadow:0 12px 32px rgba(0,0,0,.45)}
 .ic{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;font:0/0 var(--m-font);color:#8e8e93;text-decoration:none;white-space:nowrap;cursor:pointer;border-radius:999px;transition:transform .15s ease}
-.ic em{position:relative;display:grid;place-items:center;width:40px;height:40px;font-style:normal}
-.ic svg{width:21px;height:21px}
-.ic.on{flex:none;gap:2px;padding:0 16px 0 6px;font:700 12px/1 var(--m-font);background:var(--m-lime);color:#000}
-.ic.on em{width:36px}
+.ic em{position:relative;display:grid;place-items:center;width:56px;height:58px;font-style:normal}
+.ic svg{width:33px;height:33px}
+.ic.on{flex:none;gap:2px;padding:0 14px 0 5px;font:700 13px/1 var(--m-font);background:var(--m-lime);color:#000}
+.ic.on em{width:48px}
 .ic:active{transform:scale(.95)}
 .ic.due em::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--m-amber);border:2px solid #2c2c2e}
 .ic:active em{transform:scale(.94)}
@@ -73,7 +73,8 @@ a.bt{display:grid;place-items:center;text-decoration:none;margin-top:16px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translate(-50%,12px);opacity:0;transition:all .3s;z-index:10;padding:12px 18px;border-radius:999px;background:#3a3a3c;color:var(--m-text);font-size:14.5px;font-weight:600;max-width:calc(100% - 28px);width:max-content;pointer-events:none}
 .toast button{border:0;background:none;color:var(--m-lime);font:700 14.5px var(--m-font);min-height:32px;padding:0 6px;cursor:pointer}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-@media (max-width:340px){#app{padding-left:16px;padding-right:16px}.dock{left:6px;right:6px;padding:6px}.ic em{width:36px}.ic.on{padding-right:12px}.foot{font-size:9.5px}}
+@media (max-width:385px){.dock{gap:2px}.ic em{width:52px}.ic.on em{width:44px}.ic.on{padding-right:10px}}
+@media (max-width:340px){#app{padding-left:16px;padding-right:16px}.dock{left:5px;right:5px;padding:5px;gap:0}.ic em{width:44px;height:50px}.ic.on{padding-right:8px;font-size:12px}.ic.on em{width:36px}.ic svg{width:28px;height:28px}.foot{font-size:9.5px}}
 @media (prefers-reduced-motion:reduce){.ic,.toast{transition:none}}
 html{background:#000}
 body{background:transparent!important}
@@ -93,14 +94,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="grow"></div>
   <div class="card" id="next" hidden><button class="tick" id="nTick" type="button" aria-label="Mark this task done"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></button><a class="what" href="workhub/"><b id="nText"></b><span id="nSub"></span></a><span class="chip" id="nChip"></span></div>
   <div class="card clear" id="clear" hidden><span class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><h2>All clear for today</h2><p id="cSub"></p><a class="bt p" href="workhub/">View Work Hub</a><button class="undo" id="cUndo" type="button">Undo · reopen task</button></div>
-  <a class="go" href="workhub/">Swipe for Work Hub →<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
+  <a class="go" href="workhub/#imp">★ Important notes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
 </div>
 <nav class="dock" aria-label="Apps">
   <a class="ic on" href="./" aria-current="page"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.5 21v-7h5v7"/></svg></em>Home</a>
   <a class="ic" href="workhub/"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></em>Work Hub</a>
   <a class="ic" href="attendance/"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/></svg></em>Attendance</a>
   <a class="ic" href="pr/"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/></svg></em>PR Check</a>
-  <a class="ic" href="general/"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 15.5a4.5 4.5 0 1 1 1.2-8.8A5.5 5.5 0 0 1 18.5 9a3.3 3.3 0 0 1-.5 6.5"/><path d="M12.5 13l-2 4h3l-2 4"/></svg></em>General</a>
   <button class="ic" id="bkOpen" type="button" aria-haspopup="dialog"><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 13v4.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V13"/></svg></em>Backup</button>
 </nav>
 <div class="scrim" id="scrim"></div>
@@ -178,27 +178,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   function undoable(id){toast('Task done · nice work');var u=document.createElement('button');u.type='button';u.textContent='Undo';u.onclick=function(){setDone(id,false);$('toast').classList.remove('on')};$('toast').appendChild(u)}
   $('nTick').onclick=function(){var id=nextId,b=this;if(!id||b.classList.contains('on'))return;b.classList.add('on');setTimeout(function(){setDone(id,true);undoable(id)},420)};
   $('cUndo').onclick=function(){if(lastDone)setDone(lastDone,false)};
-  /* swipe left for Work Hub: the screen follows the finger, past 80px it goes, else it springs back */
-  var app=$('app'),sx=null,sy=0,dx=0,dy=0,drag=false,pull=false,EASE='transform .35s cubic-bezier(.2,.9,.3,1)';
-  function settle(x){app.style.transition=EASE;app.style.transform=x?'translateX('+x+')':''}
-  function reset(){app.style.transition='';app.style.transform='';sx=null;drag=false;pull=false;$('ptr').style.height=''}
-  app.addEventListener('touchstart',function(e){var p=e.touches[0];sx=e.touches.length===1&&p.clientX>30?p.clientX:null;sy=p.clientY;dx=0;dy=0;drag=false;pull=false},{passive:true});
+  /* pull down to refresh */
+  var app=$('app'),sy=null,dy=0,pull=false;
+  function reset(){sy=null;pull=false;$('ptr').style.height=''}
+  app.addEventListener('touchstart',function(e){sy=e.touches.length===1&&window.scrollY<=0?e.touches[0].clientY:null;dy=0;pull=false},{passive:true});
   app.addEventListener('touchmove',function(e){
-    if(sx===null)return;var p=e.touches[0],x=p.clientX-sx,y=p.clientY-sy;
-    if(pull){dy=y;$('ptr').style.height=(y>8?28:0)+'px';$('ptr').textContent=y>70?'Release to refresh':'Pull to refresh';return}
-    if(!drag){if(Math.abs(x)<10&&Math.abs(y)<10)return;if(Math.abs(y)>=Math.abs(x)){if(y>0&&window.scrollY<=0){pull=true;return}sx=null;return}drag=true;app.style.transition='none'}
-    dx=x;app.style.transform='translateX('+(x<0?x:x*.2)+'px)';
+    if(sy===null)return;dy=e.touches[0].clientY-sy;pull=dy>10;
+    $('ptr').style.height=pull?'28px':'';$('ptr').textContent=dy>70?'Release to refresh':'Pull to refresh';
   },{passive:true});
   function doRefresh(){
     $('ptr').textContent='Refreshing…';
     if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){})});
     setTimeout(function(){$('ptr').style.height='';refresh();bk();toast('Refreshed')},450);
   }
-  function end(cancel){
-    if(pull){pull=false;sx=null;if(!cancel&&dy>70)doRefresh();else $('ptr').style.height='';return}
-    if(sx===null||!drag){sx=null;return}sx=null;drag=false;
-    if(!cancel&&dx<-80){settle('-100%');setTimeout(function(){location.href='workhub/'},250)}else settle('');
-  }
+  function end(cancel){if(pull&&!cancel&&dy>70)doRefresh();else $('ptr').style.height='';sy=null;pull=false}
   app.addEventListener('touchend',function(){end(false)});app.addEventListener('touchcancel',function(){end(true)});
   addEventListener('pageshow',reset);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});

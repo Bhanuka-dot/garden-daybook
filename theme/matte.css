@@ -81,7 +81,6 @@ html[data-dir="left"] :is(body[data-page] #main,body[data-page] #view,.wrap,#app
 :root[data-theme="matte"] .dock .ic:nth-child(2){--ig:#70b0f1}
 :root[data-theme="matte"] .dock .ic:nth-child(3){--ig:#71cf71}
 :root[data-theme="matte"] .dock .ic:nth-child(4){--ig:#e99e60}
-:root[data-theme="matte"] .dock .ic:nth-child(5){--ig:#70b0f1}
 :root[data-theme="matte"] .dock .ic.on{background:#48484a;color:#f5f5f7}
 :root[data-theme="matte"] .dock .ic.on em{box-shadow:none;background:#1a1a1b}
 @media (max-width:899px){:root[data-theme="matte"] body[data-page] .tab-ind{background:#48484a}:root[data-theme="matte"] body[data-page] .tab.on{color:var(--m-lime)}}

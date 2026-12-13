@@ -46,6 +46,8 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 .kv span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
 .kv .r b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#6b7280;margin-right:6px;vertical-align:1px}
 .kv .p b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+.stick{position:sticky;top:0;z-index:8;margin:0 -14px 8px;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;background:#000}
+.stick .seg{margin:0 0 6px}
 /* item search */
 .find{position:relative}
 .find input{width:100%;border:1.5px solid var(--acc);background:var(--m-input);border-radius:16px;padding:13px 14px;font-size:17px;outline:none;-webkit-appearance:none}
@@ -177,7 +179,10 @@ function bigHTML(b,left){
 function render(){
   const res=S.resort,b=budget(res),ym=YM,sp=spent(res,ym),pl=planTotal(res),left=r2(b-sp-pl),over=b>0&&left<0;
   const ls=S.lines[res],mName=MON[now.getMonth()]+' '+now.getFullYear();
-  let h='<div class="seg" role="group" aria-label="Island">'+RES.map(r=>'<button class="'+(r===res?'on ':'')+r.toLowerCase()+'" data-a="res" data-v="'+r+'">'+r+'</button>').join('')+'</div>';
+  const view=S.view==='spend'?'spend':'plan';
+  let h='<div class="stick"><div class="seg" role="group" aria-label="Island">'+RES.map(r=>'<button class="'+(r===res?'on ':'')+r.toLowerCase()+'" data-a="res" data-v="'+r+'">'+r+'</button>').join('')+'</div>'+
+    '<div class="seg" role="group" aria-label="Section">'+[['plan','Plan PR'],['spend','Spending']].map(x=>'<button class="'+(view===x[0]?'on':'')+'" data-a="view" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
+  if(view==='plan'){
   /* this month */
   const pr=b>0?Math.min(100,sp/b*100):0,pp=b>0?Math.min(100-pr,pl/b*100):0;
   h+='<section class="card"><div class="ch"><h2>'+mName+'</h2><span>'+(b>0?'Budget '+fmt(b):'No budget set')+'</span></div>'+
@@ -194,6 +199,7 @@ function render(){
     :'<div class="empty">Type an item name above and pick it. The last price fills in, change it if needed.</div>';
   h+='<button class="btn primary" data-a="raise"'+(ls.length?'':' disabled')+'>PR raised in system ✓</button>'+
     (ls.length?'<div class="row2"><button class="btn ghost" data-a="copy">Copy list</button><button class="btn ghost" data-a="clear">Clear list</button></div>':'')+'</section>';
+  }else{
   /* year */
   const y=S.year,cy=now.getFullYear();
   let yb=0,ys=0,rows='';
@@ -207,6 +213,7 @@ function render(){
     '<div class="kv" style="margin-bottom:10px"><div><b>'+fmt(ys)+'</b><span>Spent</span></div><div><b class="'+(yb&&yl<0?'over':'under')+'">'+fmt(Math.abs(yl))+'</b><span>'+(yl<0?'Over for the year':'Left for the year')+'</span></div><div><b>'+fmt(yb)+'</b><span>Year budget</span></div></div>'+
     rows+'<p class="note">Tap a month to see its PRs or add spend that isn\'t in the app.</p></section>';
   h+='<button class="btn" data-a="backup">Save backup · all apps</button><button class="btn ghost" data-a="budget">Change monthly budget ('+res+' '+fmt(b)+')</button>';
+  }
   $('view').innerHTML=h;
 }
 
@@ -263,6 +270,7 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,v=el.dataset.v;
   if(a==='close'){if(el.classList.contains('scrim')&&e.target!==el)return;closeSheet();return}
   if(a==='res'){S.resort=v;save();render()}
+  else if(a==='view'){S.view=v;save();render();scrollTo(0,0)}
   else if(a==='year'){S.year=+v;save();render()}
   else if(a==='pick'){const it=($('dd')._hits||[])[+el.dataset.i];if(it)addItem(it)}
   else if(a==='addnew'){addNew($('q').value)}

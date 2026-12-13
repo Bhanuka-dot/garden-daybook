@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<title>Storm checklist</title>
+<title>General storm checklist</title>
 <link rel="stylesheet" href="../../theme/matte.css">
 <link rel="manifest" href="../../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../../icons/icon-180.png">
@@ -59,14 +59,14 @@ label.dn .t{text-decoration:line-through;color:var(--ink3)}
 <script src="../../shared/motion.js"></script>
 </head>
 <body data-page><div class="wrap">
-<a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg>General</a>
-<h1>Storm checklist</h1>
-<p class="sub">NDMA alert 10–12 Dec · heavy rain, strong wind, rough sea</p>
+<a class="back" href="../../workhub/#notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5L8.5 12l6.5 6.5"/></svg>Checklists</a>
+<h1>General storm checklist</h1>
+<p class="sub">For any weather alert · heavy rain, strong wind, rough sea</p>
 <div class="top">
  <div class="seg" role="group" aria-label="Island"><button id="i-OXA" class="oxa" aria-pressed="true">OXA · Ailafushi</button><button id="i-OSL" class="osl" aria-pressed="false">OSL · Lobigili</button></div>
  <div class="bar"><i id="bar"></i></div>
  <div class="cnt"><span id="cnt"></span><span id="pc"></span></div>
- <div class="tabs" role="tablist"><button data-p="b" role="tab" aria-selected="true">Before<small>by 9 Dec · <i id="n-b"></i></small></button><button data-p="d" role="tab" aria-selected="false">During<small>10–12 Dec · <i id="n-d"></i></small></button><button data-p="a" role="tab" aria-selected="false">After<small>13 Dec + · <i id="n-a"></i></small></button></div>
+ <div class="tabs" role="tablist"><button data-p="b" role="tab" aria-selected="true">Before<small>On alert · <i id="n-b"></i></small></button><button data-p="d" role="tab" aria-selected="false">During<small>In storm · <i id="n-d"></i></small></button><button data-p="a" role="tab" aria-selected="false">After<small>All clear · <i id="n-a"></i></small></button></div>
 </div>
 <div class="stop"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5L2.8 19.5h18.4z"/><path d="M12 10v4.2"/><path d="M12 17.2v.1"/></svg>Stop-work rules</b><ul>
 <li>No climbing, ladders or chainsaw in rain or wind</li>
@@ -77,13 +77,13 @@ label.dn .t{text-decoration:line-through;color:var(--ink3)}
 <div id="list"></div>
 <div class="foot"><button id="rst">Clear ticks for this island</button></div>
 <div class="dlg" id="dlg"><p>Clear all ticks for <b id="dI"></b>?</p><button id="yes">Clear</button><button class="n" id="no">Cancel</button></div>
-<p class="note">Ticks are saved on this phone only. Full version with sign-off: OXA-OSL_SevereWeatherChecklist_Dec-2026.docx</p>
+<p class="note">Ticks are saved on this phone only.</p>
 </div>
 <script>
 "use strict";
 {
-const D={b:[["Coconut trees",[["Cut dead fronds and spathes","Coconut climbers"],["Remove all loose and mature nuts near guest areas","Coconut climbers"],["Mark leaning or damaged trunks","Climber + Supervisor"],["Climbing done by 9 Dec evening, full PPE","Coconut climbers"]]],
-["Trees and plantings",[["Remove dead and hanging branches","Gardeners"],["Light thinning on dense canopies","Gardeners"],["Tighten stakes on privacy trees and new plants","Gardeners"],["Stop new planting until 13 Dec","Manager"]]],
+const D={b:[["Coconut trees",[["Cut dead fronds and spathes","Coconut climbers"],["Remove all loose and mature nuts near guest areas","Coconut climbers"],["Mark leaning or damaged trunks","Climber + Supervisor"],["Climbing done before the storm, full PPE","Coconut climbers"]]],
+["Trees and plantings",[["Remove dead and hanging branches","Gardeners"],["Light thinning on dense canopies","Gardeners"],["Tighten stakes on privacy trees and new plants","Gardeners"],["Stop new planting until all clear","Manager"]]],
 ["Pots and nursery",[["Orchids and desert roses under cover, off the ground","Gardeners"],["Lay down or move tall pots on decks","Gardeners + HK"],["Secure shade net, racks, hanging baskets","Gardeners"]]],
 ["Tools, buggies, chemicals",[["All tools, hoses, ladders inside","Gardeners"],["Buggies parked under cover, charged","Supervisor"],["Chainsaw and blower fuelled and tested","Supervisor"],["Chemicals and fertiliser 30 cm off floor, store locked","Manager / Store"],["Irrigation timers off","Supervisor"]]],
 ["Drains and flooding",[["Clear all drains and soak pits","Gardeners"],["List flood points","Supervisor"],["Sandbags ready at flood points and stores","Gardeners + Eng."]]],
@@ -93,10 +93,9 @@ d:[["Safety",[["No climbing or tree work in wind or rain","All"],["Stop work at 
 ["Checks",[["Headcount start and end of each shift","Supervisor"],["Check flood points every 2–3 h","Gardeners"],["Fallen tree: tape off, call Security and Eng.","Supervisor"],["Branch near power line: don't touch, call Eng.","All"],["Clear small debris from paths when safe","Gardeners"],["Empty water from pot saucers","Gardeners"],["Share MMS/NDMA updates in group","Manager"]]]],
 a:[["Clean up",[["Clear paths and villa entrances first","All"],["Remove fallen fronds, branches, nuts","Gardeners"],["Chainsaw only by trained staff with PPE","Supervisor"],["Climbing only when calm and trunks dry","Coconut climbers"]]],
 ["Damage check",[["Check every tree for new lean or cracks","Manager"],["Re-stake privacy trees and new plants","Gardeners"],["Fix waterlogged or eroded beds","Gardeners"],["Check pots, orchids, desert roses before moving back","Gardeners"],["Clear drains again, report standing water over 24 h","Gardeners"],["Check stores and machines for water damage","Store"]]],
-["Report",[["Before/after photos of all damage","Supervisor"],["Damage summary with MVR cost by 14 Dec","Manager"],["Resume spraying only 48 h after rain stops","Manager"],["Update coconut, room and chemical logs","Manager"]]]]};
+["Report",[["Before/after photos of all damage","Supervisor"],["Damage summary with MVR cost within 48 h","Manager"],["Resume spraying only 48 h after rain stops","Manager"],["Update coconut, room and chemical logs","Manager"]]]]};
 const K="gl-storm-dec26";let S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
-const td=new Date(),md=(td.getMonth()+1)*100+td.getDate();
-let isl=localStorage.getItem(K+".isl")||"OXA",ph=md<1210?"b":md<=1212?"d":"a";
+let isl=localStorage.getItem(K+".isl")||"OXA",ph="b";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
 const all=()=>Object.keys(D).reduce((o,p)=>o.concat(D[p].reduce((q,g,gi)=>q.concat(g[1].map((_,ti)=>p+gi+"-"+ti)),[])),[]);
