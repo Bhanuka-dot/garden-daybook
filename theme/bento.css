@@ -1,0 +1,200 @@
+/* ==================================================================
+   GARDEN DAYBOOK · BLACK GLASS (loaded last on every page)
+   Black page, #1C1C1E tiles that float on deep soft shadows,
+   bright white text, thin #2C2C2E borders, iOS system font.
+   COLOUR RULE: only the menus have colour (dock icons, and the
+   selected tab of each section bar). Everything else is white / grey.
+   ================================================================== */
+:root[data-theme="matte"]{
+  --m-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif!important;
+  --m-bg:#000!important;--m-tile:#1C1C1E!important;--m-tile-solid:#1C1C1E!important;
+  --m-raised:#2C2C2E!important;--m-well:#2C2C2E!important;--m-input:#2C2C2E!important;--m-disc:#2C2C2E!important;
+  --m-border:1px solid #2C2C2E!important;
+  --m-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.72),0 3px 8px rgba(0,0,0,.55)!important;
+  --m-shadow-sm:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.6)!important;
+  --m-sheet-shadow:0 -10px 40px rgba(0,0,0,.7)!important;
+  --m-text:#FFFFFF!important;--m-head:#FFFFFF!important;--m-text-2:#D1D1D6!important;--m-eyebrow:#AEAEB2!important;--m-icon-off:#8E8E93!important;--m-ring:#48484A!important;
+  /* every accent becomes white / grey */
+  --m-lime:#FFFFFF!important;--m-on-lime:#000!important;--m-green:#FFFFFF!important;
+  --m-amber:#D1D1D6!important;--m-violet:#D1D1D6!important;--m-oxa:#FFFFFF!important;--m-osl:#FFFFFF!important;
+  --m-red:#FFFFFF!important;--m-red-soft:rgba(255,255,255,.10)!important;
+  --m-nav:#1C1C1E!important;--m-nav-on:#3A3A3C!important;
+  /* page-level accents */
+  --acc:#FFFFFF!important;--on-acc:#000!important;--imp:#D1D1D6!important;--mg:#D1D1D6!important;
+  --late:#FFFFFF!important;--late-bg:rgba(255,255,255,.10)!important;--over:#FFFFFF!important;--over-bg:rgba(255,255,255,.10)!important;--stop:#FFFFFF!important;
+  --green:#FFFFFF!important;--green-ink:#FFFFFF!important;--blue:#FFFFFF!important;--blue-ink:#FFFFFF!important;--tint:#FFFFFF!important;--tint-ink:#FFFFFF!important;
+  --orange:#C7C7CC!important;--orange-ink:#D1D1D6!important;--red:#E5E5EA!important;--red-ink:#E5E5EA!important;--indigo:#AEAEB2!important;--indigo-ink:#D1D1D6!important;
+  --amb1:transparent!important;--amb2:transparent!important;--amb3:transparent!important;
+  --mat:#1C1C1E!important;--mat-thick:#1C1C1E!important;--mat-solid:#1C1C1E!important;
+  --label:#FFFFFF!important;--label2:#D1D1D6!important;--ink:#FFFFFF!important;--ink2:#D1D1D6!important;
+  --hair:#2C2C2E!important;--sep:#2C2C2E!important;--edge:#2C2C2E!important;
+  --shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.72),0 3px 8px rgba(0,0,0,.55)!important;
+  --gl:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%);
+}
+html,body{background:#000!important;font-family:var(--m-font)!important;-webkit-font-smoothing:antialiased}
+#app,main,.wrap{background:transparent!important}
+.atmo{display:none!important}
+/* faint glass on the tiles */
+.card,.nc,.offt,.off2,.st,.sheet,.dd,.tile,.grp,.banner,.sumcard,.fbar,.lists,.bkt,.bt-t,.hero,.clear{background-image:var(--gl)!important}
+/* no "All apps" links: the dock is always there */
+.pilllink[href="../"],.top>a[href="../"],.rail-f a[href="../"]{display:none!important}
+
+/* ---- dock: the only place with colour ---- */
+.bdock{position:fixed;z-index:60;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:66px;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 50%),rgba(28,28,30,.92);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border:1px solid #2C2C2E;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.8),0 4px 10px rgba(0,0,0,.6)}
+.bdock a{flex:1;min-width:0;height:54px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;color:var(--ig);text-decoration:none;font:600 13px/1 var(--m-font);transition:transform .15s ease,background-color .15s ease}
+.bdock a:active{transform:scale(.94)}
+.bdock a span{display:none;color:#FFFFFF;white-space:nowrap}
+.bdock a.on{flex:1.7;background:#3A3A3C;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.bdock a.on span{display:inline}
+.bdock svg{width:28px;height:28px;flex:none;stroke-width:1.75}
+@media (max-width:340px){.bdock{left:6px;right:6px;gap:2px}.bdock svg{width:25px;height:25px}.bdock a{font-size:12px}}
+
+/* ---- Work Hub: section tabs at the top, capture bar above the dock (phone) ---- */
+@media (max-width:899px){
+  .tabbar{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;left:max(12px,calc(50% - 228px))!important;right:max(12px,calc(50% - 228px))!important;width:auto!important;height:48px!important;padding:4px!important;border-radius:999px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
+  .tabbar .tab{height:40px!important;flex-direction:row!important;gap:6px!important;font-size:14px!important;color:#8E8E93!important}
+  .tabbar .tab svg{width:18px!important;height:18px!important}
+  .tabbar .tab.on{color:#30D158!important}
+  .tab-ind{background:#3A3A3C!important;border-radius:999px!important;box-shadow:none!important}
+  .tabbar .tab .bd{top:1px!important;background:#FFFFFF!important;color:#000!important}
+  body:has(.tabbar) #app{padding-bottom:170px!important}
+  .qb{position:fixed!important;z-index:55;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 144px);height:58px;border-radius:999px!important;border:1px solid #2C2C2E!important;background:rgba(28,28,30,.94)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 36px rgba(0,0,0,.8)!important;padding:6px 6px 6px 22px!important}
+  .qb .go{width:48px!important;height:48px!important}
+  body:has(.qb) #app{padding-bottom:225px!important}
+}
+.rail .tab.on,.tab.on{color:#30D158}
+/* ---- Attendance: section tabs at the top ---- */
+nav#tabs{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;height:48px!important;padding:4px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;width:min(calc(100% - 28px),440px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
+nav#tabs button{min-height:40px!important;flex-direction:row!important;gap:5px!important;font-size:13px!important;color:#8E8E93!important;background:transparent!important}
+nav#tabs svg{display:none}
+nav#tabs button[aria-current="page"]{background:#3A3A3C!important;color:#0A84FF!important}
+body:has(nav#tabs) main{padding-bottom:170px!important}
+/* ---- PR, General, Storm: room for the dock ---- */
+body:has(.stick) #app,body:has(.wrap) .wrap{padding-bottom:110px!important}
+.stick{background:#000!important}
+
+/* ---- quiet page content: white / grey only ---- */
+.nc .nt1 b,.banner b,.banner .go,.offt h3 span,.offt p i,.off2 b,.off2 i,.tag,.btn.ghost,.plus,.opt.monl span,.opt.dayrow span,.tlg,.top a,.dd .new,.yr.cur .m,.under,.navbtn,.pilllink,.cta.ghost,.fbar button,.row select,.f select,.lists i,.bkt i{color:#FFFFFF!important}
+.stat,.qdest,.pv .d{color:#D1D1D6!important}
+.stat i{background:#D1D1D6!important}
+.tag,.pst{background:#2C2C2E!important;color:#FFFFFF!important;border-color:transparent!important}
+.seg button.on,.seg button.on.oxa,.seg button.on.osl{color:#FFFFFF!important}
+.banner{border-color:#2C2C2E!important;color:#D1D1D6!important}
+.banner *{color:#FFFFFF!important}
+.lists{border-color:#3A3A3C!important}
+.lists i,.bkt i{background:#2C2C2E!important}
+.bkt em,.bkt em.due{background:#2C2C2E!important;color:#FFFFFF!important}
+.bkt em.due{background:#FFFFFF!important;color:#000!important}
+.pill i,.pill.ok i{background:#FFFFFF!important}
+
+/* ---- Home: hero / wallet layout ---- */
+body:has(#app.home)::before{background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.15) 100%),url(home-bg.webp) center bottom/cover no-repeat!important;opacity:1!important;filter:none!important}
+#app.home{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)!important}
+.home .hd{font:600 12px/1.2 var(--m-font);letter-spacing:.08em;color:#D1D1D6}
+.home .date b{font-family:var(--m-font)!important;font-weight:700!important;letter-spacing:-.05em!important;color:#FFFFFF}
+.home .date span{color:#FFFFFF}
+.home h1{color:#D1D1D6!important}
+.home .card,.home .go,.hero,.bt-t{background-color:#1C1C1E!important;border:1px solid #2C2C2E!important;box-shadow:var(--m-shadow)!important}
+.hero{display:block;margin:20px 0 10px;padding:18px 18px 16px;border-radius:28px;color:#FFFFFF;text-decoration:none;transition:transform .15s ease}
+.hero:active,.bt-t:active{transform:scale(.97)}
+.hero small{display:block;font:600 13px/1.2 var(--m-font);color:#D1D1D6}
+.hero .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.hero .two>div{padding:12px 14px;border-radius:20px;background:#2C2C2E;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.hero .two span{display:block;font:600 12px/1.2 var(--m-font);letter-spacing:.06em;color:#D1D1D6}
+.hero .two b{display:block;margin-top:6px;font:700 clamp(18px,6.2vw,24px)/1.1 var(--m-font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#FFFFFF;white-space:nowrap}
+.hero .two em{display:block;margin-top:2px;font:500 12.5px/1.2 var(--m-font);font-style:normal;color:#D1D1D6}
+.hero .mute{display:block;margin-top:10px;font:500 15px/1.3 var(--m-font);color:#D1D1D6}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.bt-t{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;padding:10px 16px;border-radius:999px;color:#FFFFFF;text-decoration:none;transition:transform .15s ease}
+.bt-t small{font:500 12.5px/1.2 var(--m-font);color:#D1D1D6}
+.bt-t b{font:700 20px/1 var(--m-font);font-variant-numeric:tabular-nums;color:#FFFFFF;text-align:right}
+.bt-t b.s{font-size:13px;font-weight:600;line-height:1.25}
+/* All clear: one slim banner, button on the right */
+.home .clear{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;text-align:left!important;gap:12px!important;padding:12px 12px 12px 14px!important;border-radius:999px!important}
+.home .clear .big{width:36px;height:36px;background:#FFFFFF!important;color:#000!important;flex:none}
+.home .clear .big svg{width:18px;height:18px}
+.home .clear .txt{flex:1;min-width:0}
+.home .clear h2{margin:0!important;font-size:15px!important;color:#FFFFFF}
+.home .clear p{margin:2px 0 0!important;font-size:12.5px!important;color:#D1D1D6!important}
+.home .clear a.bt{width:auto!important;margin:0!important;min-height:42px;padding:0 16px;display:grid;place-items:center;background:#FFFFFF!important;color:#000!important;font-size:14px}
+.home .clear .undo{width:100%;margin:-4px 0 0;min-height:32px;color:#D1D1D6}
+.home .clear .undo[hidden]{display:none}
+.home .tick.on span{background:#FFFFFF!important;border-color:#FFFFFF!important}
+.home .chip{background:#2C2C2E!important;color:#FFFFFF!important}
+.home .foot{margin-top:auto;padding-top:16px;text-align:center;color:#8E8E93}
+.home .go{margin-top:10px!important;color:#FFFFFF!important}
+
+/* ---- Backup tile in Daily notes ---- */
+.bkt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:0 0 14px;padding:10px 16px;border-radius:26px;background-color:#1C1C1E;border:1px solid #2C2C2E;box-shadow:var(--m-shadow);color:#FFFFFF;text-align:left;cursor:pointer}
+.bkt:active{transform:scale(.97)}
+.bkt i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;flex:none}
+.bkt i svg{width:22px;height:22px}
+.bkt span{flex:1;min-width:0}.bkt b{display:block;font-size:16px}.bkt small{display:block;font-size:12.5px;color:#D1D1D6}
+.bkt em{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:5px 9px}
+
+/* ---- leftovers: no colour in page content ---- */
+body:has(#app.home){background:transparent!important}
+.banner{background-color:#1C1C1E!important;border:1px solid #2C2C2E!important;box-shadow:var(--m-shadow)!important}
+.b-og{background:#3A3A3C!important}
+/* Attendance draws many status colours inline (legend, timeline, codes): show them in grey */
+body:has(nav#tabs) #main,body:has(nav#tabs) #overlay .sheet{filter:grayscale(1)}
+.bt-t small{white-space:nowrap}
+
+/* ==================================================================
+   CLAUDE-APP COLOURS (v54 final) · menus unchanged
+   page #191919 · blocks #0F0F0F · lines #2A2A2A · text white / #B8B8B8
+   iOS red only for due / overdue
+   ================================================================== */
+:root[data-theme="matte"]{
+  --m-bg:#191919!important;--m-tile:#0F0F0F!important;--m-tile-solid:#0F0F0F!important;
+  --m-raised:#2A2A2A!important;--m-well:#2A2A2A!important;--m-input:#0F0F0F!important;--m-disc:#2A2A2A!important;
+  --m-border:1px solid #2A2A2A!important;--hair:#2A2A2A!important;--sep:#2A2A2A!important;--edge:#2A2A2A!important;
+  --m-text-2:#B8B8B8!important;--m-eyebrow:#959595!important;--label2:#B8B8B8!important;--ink2:#B8B8B8!important;
+  --mat:#0F0F0F!important;--mat-thick:#0F0F0F!important;--mat-solid:#0F0F0F!important;
+  --m-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 34px rgba(0,0,0,.5)!important;
+  --late:#FF453A!important;--late-bg:rgba(255,69,58,.16)!important;--due:#FF453A;
+}
+html,body,body:has(#app.home){background:#191919!important}
+body:has(#app.home)::before{display:none!important}
+.stick{background:#191919!important}
+.card,.nc,.offt,.off2,.st,.dd,.tile,.grp,.banner,.sumcard,.fbar,.bkt,.det{background-color:#0F0F0F!important;border-color:#2A2A2A!important}
+.tag,.pst,.bkt em,.lists i,.bkt i{background:#2A2A2A!important}
+.bkt em.due{background:#FF453A!important;color:#fff!important}
+
+/* ---- Home ---- */
+#app.h27{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 104px)!important;min-height:100dvh}
+.h27 .t27{display:flex;justify-content:space-between;align-items:center}
+.h27 .lab{font:600 15px/1.2 var(--m-font);color:#B8B8B8;letter-spacing:-.01em}
+.rb{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;text-decoration:none;transition:transform .15s ease}
+.rb:active{transform:scale(.92)}
+.rb svg{width:24px;height:24px}
+.rb.w{background:#FFFFFF;color:#191919;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.rb.d{width:76px;height:76px;background:#2A2A2A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.5)}
+.rb.d svg{width:28px;height:28px}
+.h27 h1.big{margin:14px 0 0!important;font:700 clamp(38px,11vw,46px)/1.04 var(--m-font)!important;letter-spacing:-.035em;color:#FFFFFF!important}
+.h27 #dmon{text-transform:capitalize}
+.h27 .st27{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
+.h27 .st27 b{display:block;font:700 34px/1 var(--m-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#FFFFFF}
+.h27 .st27 small{display:block;margin-top:6px;font:500 15px/1.3 var(--m-font);color:#B8B8B8}
+.h27 .st27 small span{color:#FFFFFF}
+.det{flex:1;display:flex;flex-direction:column;min-height:170px;margin:20px 0 16px;padding:18px 18px 10px;border-radius:32px;border:1px solid #2A2A2A;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 40px rgba(0,0,0,.5);color:#FFFFFF;text-decoration:none}
+.det small{font:600 13px/1.2 var(--m-font);color:#B8B8B8}
+.det ul{list-style:none;margin:10px 0 0;padding:0}
+.det li{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #2A2A2A;font:500 15px/1.35 var(--m-font)}
+.det li:last-child{border:0}
+.det li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.det li i{flex:none;font:600 11px/1 var(--m-font);font-style:normal;padding:5px 8px;border-radius:999px;background:#2A2A2A;color:#FFFFFF}
+.det li em{flex:none;font:600 11px/1 var(--m-font);font-style:normal;padding:5px 8px;border-radius:999px}
+.det li .late,.h27 .chip.late{color:#FF453A!important;background:rgba(255,69,58,.16)!important}
+.det li.none,.det li.more{color:#959595;font-size:14px}
+.h27 .card{margin-bottom:14px;border-radius:28px!important;box-shadow:none!important}
+.h27 .tick.on span{background:#FFFFFF!important;border-color:#FFFFFF!important}
+.h27 .chip{background:#2A2A2A!important;color:#FFFFFF!important}
+.clear27 .cl{margin:0 0 10px;text-align:center;font:500 14px/1.3 var(--m-font);color:#B8B8B8}
+.clear27 .cl b{color:#FFFFFF}
+.buy{display:grid;place-items:center;height:64px;border-radius:999px;background:#FFFFFF;color:#191919;font:700 18px/1 var(--m-font);text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .15s ease}
+.buy:active{transform:scale(.97)}
+.clear27 .undo{display:block;margin:6px auto 0;border:0;background:none;color:#959595;font:600 12px var(--m-font);min-height:36px}
+.clear27 .undo[hidden]{display:none}
+.h27 .foot{margin-top:14px!important;text-align:center;font-size:11px;color:#6E6E6E}
+.tag.late,.late{color:#FF453A!important;background:rgba(255,69,58,.16)!important}

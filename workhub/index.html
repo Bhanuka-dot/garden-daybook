@@ -259,6 +259,7 @@ label.lb{display:block;font-size:12px;font-weight:600;letter-spacing:1.6px;text-
 @media (max-width:899px){.tab-ind{background:var(--acc);box-shadow:none}.tab.on{color:var(--on-acc)}}
 </style>
 <script src="../shared/motion.js"></script>
+<link rel="stylesheet" href="../theme/bento.css"><script src="../shared/bento.js"></script>
 </head>
 <body data-page>
 <div id="app"><main id="main"></main></div>
@@ -380,7 +381,8 @@ function load(){
   return true;
 }
 let saveT=0;
-function saveNow(){clearTimeout(saveT);Daybook.set(CACHE,{at:Date.now(),items:S.items,meetings:S.meetings,briefs:S.briefs,meta:S.meta})}
+let noSave=false;
+function saveNow(){clearTimeout(saveT);if(noSave)return;Daybook.set(CACHE,{at:Date.now(),items:S.items,meetings:S.meetings,briefs:S.briefs,meta:S.meta})}
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}
 addEventListener('pagehide',saveNow);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});
@@ -579,8 +581,11 @@ function vNotes(){
   const N=all().filter(i=>i.t==='nb').sort((a,b)=>(!!b.perm-!!a.perm)||(!!b.pin-!!a.pin)||(a.perm?a.ord-b.ord:(b.up||0)-(a.up||0)));
   return header('Saved notes','Daily notes')+'<div class="nhead"><span>'+N.length+' notes</span><button class="btn primary sm" data-act="newnote">'+ic.plus+'New note</button></div>'+
     '<div class="ngrid">'+N.map(i=>'<button class="nc" data-act="note" data-id="'+i.id+'"><span class="nt1"><b>'+esc(i.text||'Untitled')+'</b>'+(i.pin?'<i aria-label="Pinned">'+ic.pin+'</i>':'')+'</span><span class="np">'+esc(notePreview(i))+'</span><span class="nd">'+(i.up?fmtDay(ymd(new Date(i.up))):'Permanent')+'</span></button>').join('')+'</div>'+
-    '<button class="lists" data-act="lists"><i>'+ic.check+'</i><span><b>Checklists</b><small>General storm checklist</small></span><em aria-hidden="true">›</em></button>';
+    '<button class="lists" data-act="lists"><i>'+ic.check+'</i><span><b>Checklists</b><small>General storm checklist</small></span><em aria-hidden="true">›</em></button>'+bkTile();
 }
+function bkDays(){try{return Daybook.daysSinceBackup()}catch(e){return null}}
+function bkTile(){const d=bkDays(),due=d==null||d>=7;return '<button class="bkt" data-act="bkopen"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 13v4.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V13"/></svg></i><span><b>Backup</b><small>Save or restore all apps</small></span><em class="'+(due?'due':'')+'">'+(d==null?'Due':d===0?'Today':d+'d ago')+'</em></button>'}
+function bkSheet(){const d=bkDays();openSheet(shH('Backup · all apps')+'<p style="color:var(--ink2);margin:0 0 12px">Everything lives on this phone and works offline. '+(d==null?'<b>No backup saved yet.</b>':'Last backup '+(d===0?'today':d===1?'yesterday':d+' days ago')+'.')+'</p><div style="display:grid;gap:10px"><button class="btn primary" data-act="bksave">Save backup</button><button class="btn" data-act="bkload">Restore from file</button></div>')}
 let noteDraft=null;
 function setNote(id,p){const c=S.items[id];if(!c)return;S.items[id]=Object.assign({},c,p,{up:Date.now()});save();render()}
 function openNote(id,draft){
@@ -896,6 +901,9 @@ const ACT={
   rdel:(id,a)=>{const k=a.dataset.id||id,c=S.items[k];if(!c)return;lastUndo={id:k,prev:c};put(k,null);toast('Deleted','Undo')},
   monall:()=>{S.ui.monAll=!S.ui.monAll;render()},
   note:id=>openNote(id),
+  bkopen:()=>bkSheet(),
+  bksave:()=>{Daybook.backupAll();closeSheet();toast('Backup saved');setTimeout(render,300)},
+  bkload:()=>{saveNow();Daybook.restoreFromFile().then(m=>{noSave=true;closeSheet();toast('Restored · '+m);setTimeout(()=>location.reload(),800)}).catch(e=>toast(e.message||'Restore failed'))},
   lists:()=>openSheet(shH('Checklists')+'<a class="clist" href="../general/storm/"><span><b>General storm checklist</b><small>Before, during, after per island</small></span>›</a>'),
   newnote:()=>newNote(),
   dnew:id=>{const i=S.items[id],d={id:uid(),name:'',body:''};setNote(id,{drafts:(i.drafts||[]).concat([d])});openNote(id,d.id)},
