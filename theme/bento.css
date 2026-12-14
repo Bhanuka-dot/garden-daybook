@@ -198,3 +198,40 @@ body:has(#app.home)::before{display:none!important}
 .clear27 .undo[hidden]{display:none}
 .h27 .foot{margin-top:14px!important;text-align:center;font-size:11px;color:#6E6E6E}
 .tag.late,.late{color:#FF453A!important;background:rgba(255,69,58,.16)!important}
+
+/* ==================================================================
+   v55 · menus in the Claude-app colours, composer pill, red stars
+   ================================================================== */
+:root[data-theme="matte"]{--imp:#FF453A!important;--bar:rgba(15,15,15,.94);--bar-line:#2E2E2E;--bar-on:#3B3B3B}
+/* menus: same shape, Claude colours */
+.bdock,.tabbar,nav#tabs{background:var(--bar)!important;border:1px solid var(--bar-line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.6)!important}
+.bdock a.on,.tab-ind,nav#tabs button[aria-current="page"]{background:var(--bar-on)!important}
+/* no number badges in the menus */
+.tabbar .tab .bd,nav#tabs .bd,nav#tabs .badge{display:none!important}
+/* stars: important = iOS red */
+.pri.imp,.on.imp,.gh.imp,.star.on,[data-act="pin"][aria-pressed="true"]{color:#FF453A!important}
+.det small{color:#B8B8B8}
+.det small::first-letter{color:#FF453A}
+/* Work Hub Today: composer pill (input on top, chips below) above the section tabs */
+@media (max-width:899px){
+  .cmp{position:fixed;z-index:55;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 144px);padding:6px 6px 8px;border-radius:30px;background:var(--bar);border:1px solid var(--bar-line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 36px rgba(0,0,0,.65)}
+  .cmp .qb{position:static!important;height:auto!important;margin:0!important;padding:4px 4px 4px 16px!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .cmp .qb .go{width:44px!important;height:44px!important}
+  .cmp .qdest{min-height:0;margin:0 12px;font-size:12px;color:#B8B8B8!important}
+  .cmp .qdest:empty{display:none}
+  .cmp .picks{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;margin:4px 0 0!important;padding:0 4px!important;scrollbar-width:none;grid-template-columns:none!important}
+  .cmp .picks::-webkit-scrollbar{display:none}
+  .cmp .picks button{flex:none!important;min-height:34px!important;height:34px;padding:0 13px!important;border-radius:999px!important;font-size:13px!important;background:#2A2A2A!important;color:#FFFFFF!important;border:0!important}
+  .cmp .picks button.on{background:#FFFFFF!important;color:#191919!important}
+  body:has(.cmp) #app{padding-bottom:290px!important}
+}
+/* Home: backup button top right, red dot when due */
+.rb.w{border:0;cursor:pointer;position:relative}
+.rb.w.due::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#FF453A;border:2px solid #191919}
+/* toasts sit above the floating bars */
+body:has(.tabbar) .toast,body:has(nav#tabs) .toast{bottom:calc(env(safe-area-inset-bottom) + 150px)!important}
+body:has(.cmp) .toast{bottom:calc(env(safe-area-inset-bottom) + 270px)!important}
+/* Home wallpaper (Home only) */
+html:has(#app.home){background:#0b0b0b!important}
+body:has(#app.home){background:transparent!important}
+body:has(#app.home)::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(home-bg.webp) center top/cover no-repeat!important;opacity:1!important;filter:none!important}

@@ -496,8 +496,8 @@ function withPicks(r){
   return r;
 }
 function qBox(ph){
-  return '<div class="qb"><input id="qb" type="text" placeholder="'+(ph||'Type a task…')+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Type or speak a new item"><button class="go" data-act="qadd" aria-label="Add">'+ic.plus+'</button></div><div class="qdest" id="qdest"></div>'+
-    '<div class="picks">'+PICKS.map(p=>'<button data-act="pick" data-w="'+p[0]+'" aria-pressed="'+!!pick[p[0]]+'" class="'+(pick[p[0]]?'on':'')+'">'+p[1]+'</button>').join('')+'</div>';
+  return '<div class="cmp"><div class="qb"><input id="qb" type="text" placeholder="'+(ph||'Type a task…')+'" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Type or speak a new item"><button class="go" data-act="qadd" aria-label="Add">'+ic.plus+'</button></div><div class="qdest" id="qdest"></div>'+
+    '<div class="picks">'+PICKS.map(p=>'<button data-act="pick" data-w="'+p[0]+'" aria-pressed="'+!!pick[p[0]]+'" class="'+(pick[p[0]]?'on':'')+'">'+p[1]+'</button>').join('')+'</div></div>';
 }
 function qAdd(){
   const el=$('#qb');if(!el)return;const r=withPicks(qParse(el.value));if(!r){el.focus();return}

@@ -87,7 +87,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </head>
 <body data-page>
 <div id="app" class="home h27">
-  <div class="t27"><div><div class="lab">Garden Daybook</div><div class="pill" id="status" hidden><i></i><span>Checking…</span></div><span id="hd" hidden></span></div><a class="rb w" href="workhub/" aria-label="Open Work Hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/></svg></a></div>
+  <div class="t27"><div><div class="lab">Garden Daybook</div><div class="pill" id="status" hidden><i></i><span>Checking…</span></div><span id="hd" hidden></span></div><button class="rb w" id="bkOpen" type="button" aria-label="Save or restore backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 13v4.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V13"/></svg></button></div>
   <div class="ptr" id="ptr" aria-live="polite"></div>
   <h1 class="big"><time id="today"></time><br><span id="dnum"></span> <span id="dmon"></span></h1>
   <div class="st27"><div><b id="tN">0</b><small>tasks today<br>Off today · <span id="tOff"></span></small></div><a class="rb d" href="workhub/#imp" aria-label="Important notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a></div>
@@ -204,10 +204,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
   addEventListener('pageshow',refresh);
   var tt=0;window.toast=function(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)};
-  function bk(){var d=Daybook.daysSinceBackup();$('bkTx').innerHTML='Everything lives on this device and works offline. '+(d==null?'<b>No backup saved yet.</b>':d>=7?'<b>Last backup '+d+' days ago.</b>':'Last backup '+(d===0?'today':d===1?'yesterday':d+' days ago')+'.')}
+  function bk(){var d=Daybook.daysSinceBackup();$('bkOpen').classList.toggle('due',d==null||d>=7);$('bkTx').innerHTML='Everything lives on this device and works offline. '+(d==null?'<b>No backup saved yet.</b>':d>=7?'<b>Last backup '+d+' days ago.</b>':'Last backup '+(d===0?'today':d===1?'yesterday':d+' days ago')+'.')}
   bk();
-  function sheet(on){document.body.classList.toggle('open',on);if(on){bk();$('bkSave').focus()}}
-  $('bkClose').onclick=$('scrim').onclick=function(){sheet(false)};
+  function sheet(on){document.body.classList.toggle('open',on);if(on){bk();$('bkSave').focus()}else $('bkOpen').focus()}
+  $('bkOpen').onclick=function(){sheet(true)};$('bkClose').onclick=$('scrim').onclick=function(){sheet(false)};
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('open'))sheet(false)});
   $('bkSave').onclick=function(){Daybook.backupAll();toast('Backup saved');setTimeout(bk,300)};
   $('bkLoad').onclick=function(){Daybook.restoreFromFile().then(function(m){toast('Restored · '+m);refresh()}).catch(function(e){toast(e.message||'Restore failed')})};
