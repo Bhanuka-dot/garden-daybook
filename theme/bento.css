@@ -137,7 +137,6 @@ body:has(#app.home){background:transparent!important}
 .banner{background-color:#1C1C1E!important;border:1px solid #2C2C2E!important;box-shadow:var(--m-shadow)!important}
 .b-og{background:#3A3A3C!important}
 /* Attendance draws many status colours inline (legend, timeline, codes): show them in grey */
-body:has(nav#tabs) #main,body:has(nav#tabs) #overlay .sheet{filter:grayscale(1)}
 .bt-t small{white-space:nowrap}
 
 /* ==================================================================
@@ -235,3 +234,79 @@ body:has(.cmp) .toast{bottom:calc(env(safe-area-inset-bottom) + 270px)!important
 html:has(#app.home){background:#0b0b0b!important}
 body:has(#app.home){background:transparent!important}
 body:has(#app.home)::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(home-bg.webp) center top/cover no-repeat!important;opacity:1!important;filter:none!important}
+
+/* ==================================================================
+   v57 · colour that means something, readability, iOS-style motion
+   (checked against Impeccable craft floor + UI/UX Pro Max:
+    text ≥4.5:1, colour always paired with a letter/word, offset shadows,
+    motion with a reduced-motion path)
+   ================================================================== */
+:root[data-theme="matte"]{
+  /* iOS system colours for status meaning only */
+  --ios-green:#30D158;--ios-red:#FF453A;--ios-orange:#FF9F0A;--ios-indigo:#7D7AFF;--ios-grey:#98989F;
+  --green:#30D158!important;--green-rgb:48,209,88!important;--green-ink:#30D158!important;--green-ink-rgb:48,209,88!important;
+  --red:#FF453A!important;--red-rgb:255,69,58!important;--red-ink:#FF6961!important;--red-ink-rgb:255,105,97!important;
+  --orange:#FF9F0A!important;--orange-rgb:255,159,10!important;--orange-ink:#FFB340!important;--orange-ink-rgb:255,179,64!important;
+  --indigo:#7D7AFF!important;--indigo-rgb:125,122,255!important;--indigo-ink:#9D9BFF!important;--indigo-ink-rgb:157,155,255!important;
+  --gray:#98989F!important;--gray-rgb:152,152,159!important;--gray-ink:#AEAEB2!important;--gray-ink-rgb:174,174,178!important;
+  /* lift the faint text */
+  --m-eyebrow:#A1A1A6!important;--label3:#8E8E93!important;--m-icon-off:#98989F!important;--ink3:#A1A1A6!important;
+}
+::placeholder,.qb input::placeholder{color:#9A9AA0!important}
+.h27 .foot,.foot{color:#8E8E93!important}
+
+/* tinted status chips: one style for every meaning (warning style) */
+.tag.og{color:var(--ios-green)!important;background:rgba(48,209,88,.16)!important}
+body:has(nav#tabs) .st{background:rgba(var(--c-rgb),.18)!important;color:var(--c)!important;border:0!important;box-shadow:none!important;font-weight:700}
+body:has(nav#tabs) .st.c-none{background:rgba(152,152,159,.12)!important;color:#98989F!important}
+body:has(nav#tabs) .stat{background:rgba(var(--c-rgb),.13)!important;border:0!important}
+body:has(nav#tabs) .stat b{color:var(--c)!important}
+body:has(nav#tabs) .stat span{color:var(--c)!important;opacity:.9}
+body:has(nav#tabs) .stat[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--c)!important}
+body:has(nav#tabs) .c-P i{background:rgba(48,209,88,.16)!important;color:#30D158!important;opacity:1!important;font-weight:700}
+body:has(nav#tabs) .codes button{color:var(--c)!important}
+body:has(nav#tabs) .codes button small{color:#B8B8B8!important}
+body:has(nav#tabs) .ok{background:rgba(48,209,88,.16)!important;color:#30D158!important}
+
+/* zebra rows: one line dark, one line grey */
+body:has(nav#tabs) .list .row{background:#0F0F0F!important}
+body:has(nav#tabs) .list .row:nth-child(even){background:#1C1C1E!important}
+body:has(nav#tabs) .list{border:1px solid #2A2A2A}
+.yr:nth-child(even){background:rgba(255,255,255,.035)!important;border-radius:12px}
+
+/* PR spend bars: white at the start, red as the month fills up */
+.yr .bar{container-type:inline-size}
+.yr .bar i{background:linear-gradient(90deg,#FFFFFF 0%,#FFC4BF 55%,#FF453A 100%)!important;background-size:100cqw 100%!important;background-repeat:no-repeat!important}
+.yr .bar i.o{background:#FF453A!important}
+
+/* sheets always come fully up, above the menus */
+.scrim{z-index:200!important}
+.sheet{z-index:201!important}
+.toast{z-index:210!important}
+#overlay .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
+
+/* ---- motion: springy, quick, never on anything that holds the fixed bars ---- */
+:root{--spring:cubic-bezier(.34,1.42,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+button,a,.row,.nc,.bkt,.lists,.det,.hero,.bt-t,.st,.stat,.chip,.tag{transition:transform .32s var(--spring),background-color .2s ease,color .2s ease,box-shadow .25s ease}
+button:active,.row:active,.nc:active,.det:active,.bkt:active,.lists:active,.stat:active{transform:scale(.97)}
+.bdock a svg,.tabbar .tab svg{transition:transform .35s var(--spring)}
+.bdock a:active svg,.tabbar .tab:active svg{transform:scale(.82)}
+.bdock a.on svg{animation:pop-in .45s var(--spring)}
+.tab-ind{transition:transform .45s var(--spring),width .3s var(--out)!important}
+@keyframes pop-in{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@keyframes blur-in{from{opacity:0;filter:blur(10px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
+@keyframes rise-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+html.enter .h27 h1.big{animation:blur-in .7s var(--out) backwards}
+html.enter .h27 .st27{animation:rise-in .55s var(--out) .08s backwards}
+html.enter .h27 .det{animation:rise-in .6s var(--out) .14s backwards}
+html.enter .h27 .det li{animation:rise-in .5s var(--out) backwards}
+html.enter .h27 .det li:nth-child(2){animation-delay:.2s}html.enter .h27 .det li:nth-child(3){animation-delay:.25s}html.enter .h27 .det li:nth-child(n+4){animation-delay:.3s}
+html.enter .h27 .rb{animation:pop-in .5s var(--spring) .1s backwards}
+html.enter body:has(nav#tabs) .list,html.enter body:has(nav#tabs) .stats{animation:rise-in .5s var(--out) backwards}
+.bdock,.tabbar,nav#tabs{animation:rise-in .5s var(--out) backwards}
+.cmp .picks button.on{animation:pop-in .3s var(--spring)}
+#overlay .sheet{animation:sheet-up .42s var(--spring)!important}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}

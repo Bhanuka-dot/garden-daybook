@@ -698,9 +698,10 @@ let rq=0,pend=false,anim=false;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;doRender()})}
 function doRender(){
   const ae=document.activeElement;
-  if(ae&&ae.closest&&ae.closest('#main')&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)){pend=true;return}
+  if(ae&&ae.closest&&ae.closest('#main,body>.cmp')&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)){pend=true;return}
   pend=false;closeSwipes();
   $('#main').innerHTML=VIEWS[S.ui.view]();
+  {const o=document.querySelector('body>.cmp');if(o)o.remove();const c=$('#main .cmp');if(c&&matchMedia('(max-width:899px)').matches)document.body.appendChild(c)} /* capture pill lives outside the sliding page so it never jumps */
   if(anim){anim=false;const m=$('#main');m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin')}
   chrome();
 }
