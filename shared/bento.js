@@ -12,3 +12,17 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
+/* Hide the menus while scrolling down, show them again on the first scroll up. */
+(function(){
+  var last=new WeakMap(),root=document.documentElement,acc=0;
+  function y(t){return t===document||t===window?(window.scrollY||root.scrollTop):t.scrollTop}
+  document.addEventListener('scroll',function(e){
+    var t=e.target===document?document:e.target; if(t!==document&&!(t.scrollHeight>t.clientHeight+40))return;
+    var k=t===document?root:t,now=y(t),prev=last.has(k)?last.get(k):now,d=now-prev; last.set(k,now);
+    if(document.body.classList.contains('open')||document.querySelector('.sheet.on,.scrim.on,#overlay .sheet'))return;
+    acc=(d>0)===(acc>0)?acc+d:d;
+    if(now<60||acc<-8)root.classList.remove('bars-off');
+    else if(acc>14)root.classList.add('bars-off');
+  },{capture:true,passive:true});
+  addEventListener('pageshow',function(){root.classList.remove('bars-off')});
+})();

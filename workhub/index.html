@@ -534,7 +534,7 @@ function vToday(){
   const d=new Date(),hr=d.getHours(),T=todayTasks(),DT=doneToday();
   let h=readyBanner()+header((hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+' · '+WDS[d.getDay()],d.getDate()+' '+MOS[d.getMonth()]);
   const bd=Daybook.daysSinceBackup();
-  h+=qBox();
+  h+='<button class="newtask" data-act="cap">'+ic.plus+'New task</button>';
   let body=rows(T,{quietToday:true})+rows(DT.slice(0,5),{nopri:true});
   if(DT.length>5)body+='<button class="opt monl" data-act="donemore">'+(DT.length-5)+' more done today<span>Meeting ›</span></button>';
   if(!body)body='<div class="empty">Nothing for today. Type it in the box at the top.</div>';
@@ -727,7 +727,10 @@ let sheetOpts=null;
 const shH=t=>'<div class="sh-h"><h3>'+t+'</h3><button class="ib" data-act="close" aria-label="Close">'+ic.x+'</button></div>';
 function openSheet(html,o){o=o||{};const sh=$('#sheet');sh.innerHTML=html;sh.scrollTop=0;sheetOpts=o;void sh.offsetHeight;sh.classList.add('on');$('#scrim').classList.add('on');
   if(o.focus){const f=sh.querySelector(o.focus);if(f){try{f.focus({preventScroll:true})}catch(e){f.focus()}}}}
-function closeSheet(){setTimeout(dropEmptyNotes,0);const sh=$('#sheet');sh.classList.remove('on');$('#scrim').classList.remove('on');sheetOpts=null;if(document.activeElement)try{document.activeElement.blur()}catch(e){}setTimeout(()=>{if(!sh.classList.contains('on'))sh.innerHTML=''},380);if(pend)render()}
+let capHome=false;
+function openCap(){pick={};openSheet(shH('New task')+'<div class="capsheet">'+qBox()+'</div>');setTimeout(()=>{const n=$('#qb');if(n)n.focus()},350)}
+/* opened from Home: closing the pop-up goes back Home */
+function closeSheet(){if(capHome&&$('#sheet .capsheet')){capHome=false;setTimeout(()=>{location.href='../'},250)}setTimeout(dropEmptyNotes,0);const sh=$('#sheet');sh.classList.remove('on');$('#scrim').classList.remove('on');sheetOpts=null;if(document.activeElement)try{document.activeElement.blur()}catch(e){}setTimeout(()=>{if(!sh.classList.contains('on'))sh.innerHTML=''},380);if(pend)render()}
 function vvSync(){const v=window.visualViewport;if(v)document.documentElement.style.setProperty('--vvh',Math.round(v.height)+'px')}
 if(window.visualViewport){visualViewport.addEventListener('resize',vvSync);vvSync()}
 const coarse=()=>{try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}};
@@ -934,6 +937,7 @@ const ACT={
   mclr:()=>{S.ui.mclr=!S.ui.mclr;render()},
   copymeet:()=>copyText(meetText()),
   qadd:()=>qAdd(),
+  cap:()=>openCap(),
   updone:()=>{S.ui.upDone=!S.ui.upDone;render()},
   meetitem:(id,a)=>{const m=S.meetings[a.dataset.m];if(!m)return;const ix=+a.dataset.ix;const prev=m;haptic();
     const host=a.closest('.sw');if(host)host.classList.add('done');
@@ -1006,6 +1010,7 @@ document.addEventListener('pointercancel',e=>{if(sw&&sw.lock==='x')swEnd(e);else
 /* ---------- iPhone Shortcuts / widget links: #add=text files a task right away, #cap=text opens Add prefilled ---------- */
 function linkAdd(){
   if(location.hash==='#imp'){go('notes');openNote('nb-imp');return true}
+  if(location.hash==='#cap'){capHome=true;history.replaceState(null,'',location.pathname);openCap();return true}
   const m=location.hash.match(/^#(cap|add)(?:=([\s\S]*))?$/);if(!m)return false;
   let t='';try{t=decodeURIComponent((m[2]||'').replace(/\+/g,' '))}catch(e){}
   t=t.replace(/\r/g,'').slice(0,2000);try{history.replaceState(null,'','#'+S.ui.view)}catch(e){}
