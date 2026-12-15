@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Work Hub">
 <meta name="theme-color" content="#000000">
 <title>Work Hub</title>
@@ -525,7 +525,8 @@ function teamCard(){
   const tb=TP.length?TP.map(x=>'<div class="sw"><div class="sw-fg row"><button class="chk" data-act="meetitem" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'" aria-label="Told to the team">'+ic.tick+'</button><div class="rt" data-act="meetedit" data-m="'+esc(x.m)+'" data-ix="'+x.ix+'"><div class="tx">'+esc(x.x)+'</div><div class="mt"><span>'+(x.date===t?'Added today':fmtDay(x.date))+'</span></div></div></div></div>').join(''):'<div class="empty">Tap + to add a point. Tick it once you have told them.</div>';
   return card('Team briefing · 8:30',(TP.length?'<button class="btn ghost sm" data-act="copyteam">'+ic.copy+'Copy</button>':'')+quickB('meet','Add team point'),tb);
 }
-function readyBanner(){
+function readyBanner(){return ''; /* 4 PM banner removed on request; the Meeting tab still has the update */
+
   const d=new Date();if(d.getHours()*60+d.getMinutes()<15*60+45)return '';
   const M=meetData();
   return '<button class="ready" data-act="tab" data-v="meet"><b>WORK HUB · 4 PM</b>Your 4 PM update is ready · '+M.done.length+' done, '+M.og.length+' ongoing, '+M.ask.length+' to ask ›</button>';

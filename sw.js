@@ -1,7 +1,7 @@
 /* Garden Daybook offline cache. Bump VERSION on every release so devices pick up the new files. */
-const VERSION = 'daybook-v58';
+const VERSION = 'daybook-v59';
 const FILES = [
-  './', './index.html', './manifest.webmanifest', './theme/matte.css', './theme/bento.css', './theme/home-bg.webp', './shared/core.js', './shared/motion.js', './shared/bento.js', './theme/leaves.webp',
+  './', './index.html', './manifest.webmanifest', './theme/matte.css', './theme/bento.css', './theme/home-bg.webp', './shared/core.js', './shared/motion.js', './shared/bento.js', './shared/quickadd.js', './theme/leaves.webp',
   './icons/icon-180.png', './icons/icon-192.png', './icons/icon-512.png',
   './workhub/', './workhub/index.html',
   './attendance/', './attendance/index.html', './attendance/logic.js',
