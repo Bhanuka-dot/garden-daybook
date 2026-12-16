@@ -42,9 +42,9 @@
   --indigo:#7D7AFF!important;--indigo-rgb:125,122,255!important;--indigo-ink:#9D9BFF!important;--indigo-ink-rgb:157,155,255!important;
   --gray:#98989F!important;--gray-rgb:152,152,159!important;--gray-ink:#AEAEB2!important;--gray-ink-rgb:174,174,178!important;
   /* menus */
-  --bar:rgba(28,28,30,.62);--bar-line:rgba(255,255,255,.10);--bar-on:rgba(255,255,255,.14);
+  --bar:rgba(30,30,32,.74);--m-r-card:26px!important;--m-r-tile:22px!important;--bar-line:rgba(255,255,255,.10);--bar-on:rgba(255,255,255,.14);
   --glass-blur:blur(26px) saturate(190%);
-  --glass-edge:inset 0 .5px 0 rgba(255,255,255,.28),inset 0 0 0 .5px rgba(255,255,255,.08);
+  --glass-edge:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.10);
   --glass-shadow:0 8px 30px rgba(0,0,0,.45);
   /* motion */
   --spring:cubic-bezier(.34,1.42,.64,1);--out:cubic-bezier(.22,1,.36,1);
@@ -152,6 +152,30 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .hd2{position:relative}
 .hd2>.stat{position:absolute;top:0;right:0}
 
+/* ---------- 3c. Matched to the iPhone (Settings, App Library) ---------- */
+/* grouped rows: big rounded blocks, dark square icon tiles with a coloured symbol, grey › */
+.bkt,.lists{border-radius:26px!important;min-height:64px!important;background-color:#1C1C1E!important;border:0!important;box-shadow:none!important;padding:10px 16px 10px 14px!important}
+.bkt i,.lists i{width:40px!important;height:40px!important;border-radius:11px!important;background:#2C2C2E!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.08)}
+.bkt i{color:#0A84FF!important}
+.lists i{color:#30D158!important}
+.lists b,.bkt b{font-weight:400!important;font-size:17px!important}
+.lists small,.bkt small{font-size:13px!important;color:#98989F!important}
+.lists em{display:none}
+.bkt::after,.lists::after{content:"";flex:none;width:8px;height:14px;margin-left:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 14'%3E%3Cpath d='M1 1l6 6-6 6' fill='none' stroke='%238E8E93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+/* iOS badge: red circle with white text */
+.bkt em.due{min-width:26px;height:26px;padding:0 8px!important;display:grid;place-items:center;border-radius:13px;background:#FF453A!important;color:#FFFFFF!important;font:500 15px/1 var(--m-font)!important}
+/* on/off settings use the iOS switch */
+#f-rota,.sheet input[type=checkbox]:not(label input){-webkit-appearance:none;appearance:none;flex:none;position:relative;width:51px!important;height:31px!important;margin:0;border-radius:999px!important;background:rgba(120,120,128,.32)!important;border:0!important;cursor:pointer;transition:background-color .25s ease}
+#f-rota::after,.sheet input[type=checkbox]:not(label input)::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#FFFFFF;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s var(--spring)}
+#f-rota:checked,.sheet input[type=checkbox]:not(label input):checked{background:#30D158!important}
+#f-rota:checked::after,.sheet input[type=checkbox]:not(label input):checked::after{transform:translateX(20px)}
+/* forms in sheets: one grey block, label left, plain value right (like Settings) */
+.sheet .form{background:#2C2C2E!important;border-radius:26px!important;border:0!important;box-shadow:none!important}
+.form .f input:not([type=checkbox]),.form .f select,.form .f textarea{background:transparent!important;border-radius:0!important;padding-right:0!important}
+.form .f #f-rota{margin-left:auto}
+/* section labels and footers like Settings */
+.tlg,.eyebrow{color:#8E8E93!important}
+
 /* ---------- 4. Home ---------- */
 html:has(#app.home){background:#0b0b0b!important}
 html:has(#app.home)::after{background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.16) 60%,rgba(0,0,0,0) 100%)}
@@ -177,7 +201,7 @@ button.rb{border:0;cursor:pointer;font:inherit}
 .rb.d{width:64px;height:64px;background:#30D158;color:#000;box-shadow:0 8px 24px rgba(48,209,88,.28)}
 .rb.d svg{width:28px;height:28px}
 /* important tasks card */
-.det{display:flex;flex-direction:column;margin:20px 0 16px;padding:16px 18px 8px;border-radius:28px;border:0;color:#FFFFFF;text-decoration:none}
+.det{display:flex;flex-direction:column;margin:20px 0 16px;padding:16px 18px 8px;border-radius:26px;border:0;color:#FFFFFF;text-decoration:none}
 #app.h27 .det{background:var(--bar)!important;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);box-shadow:var(--glass-edge),var(--glass-shadow)!important}
 .det small{font:600 13px/1.2 var(--m-font);color:#98989F}
 .det small::first-letter{color:#FF453A}
