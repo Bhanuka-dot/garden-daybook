@@ -51,8 +51,8 @@ html,body{background:#000!important;font-family:var(--m-font)!important;-webkit-
 
 /* ---- Work Hub: section tabs at the top, capture bar above the dock (phone) ---- */
 @media (max-width:899px){
-  .tabbar{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;left:max(12px,calc(50% - 228px))!important;right:max(12px,calc(50% - 228px))!important;width:auto!important;height:48px!important;padding:4px!important;border-radius:999px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
-  .tabbar .tab{height:40px!important;flex-direction:row!important;gap:6px!important;font-size:14px!important;color:#8E8E93!important}
+  .tabbar{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;left:max(12px,calc(50% - 228px))!important;right:max(12px,calc(50% - 228px))!important;width:auto!important;height:52px!important;padding:4px!important;border-radius:999px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
+  .tabbar .tab{height:44px!important;flex-direction:row!important;gap:6px!important;font-size:14px!important;color:#8E8E93!important}
   .tabbar .tab svg{width:18px!important;height:18px!important}
   .tabbar .tab.on{color:#30D158!important}
   .tab-ind{background:#3A3A3C!important;border-radius:999px!important;box-shadow:none!important}
@@ -64,8 +64,8 @@ html,body{background:#000!important;font-family:var(--m-font)!important;-webkit-
 }
 .rail .tab.on,.tab.on{color:#30D158}
 /* ---- Attendance: section tabs at the top ---- */
-nav#tabs{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;height:48px!important;padding:4px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;width:min(calc(100% - 28px),440px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
-nav#tabs button{min-height:40px!important;flex-direction:row!important;gap:5px!important;font-size:13px!important;color:#8E8E93!important;background:transparent!important}
+nav#tabs{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;height:52px!important;padding:4px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;width:min(calc(100% - 28px),440px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
+nav#tabs button{min-height:44px!important;flex-direction:row!important;gap:5px!important;font-size:13px!important;color:#8E8E93!important;background:transparent!important}
 nav#tabs svg{display:none}
 nav#tabs button[aria-current="page"]{background:#3A3A3C!important;color:#0A84FF!important}
 body:has(nav#tabs) main{padding-bottom:170px!important}
@@ -314,7 +314,7 @@ html.enter body:has(nav#tabs) .list,html.enter body:has(nav#tabs) .stats{animati
 /* ==================================================================
    v58 · Home = important tasks only · New task pop-up · hide-on-scroll bars
    ================================================================== */
-.h27 #next,.h27 #clear{display:none!important}
+.h27 #tOff a{color:#FFFFFF;text-decoration:none;display:inline-block;min-height:44px;line-height:44px;margin:-12px 0}
 /* plain fade for the big date (blur left a boxed edge on iPhone) */
 html.enter .h27 h1.big{animation:rise-in .6s var(--out) backwards!important}
 /* Work Hub Today: slim "New task" button instead of the floating bar */

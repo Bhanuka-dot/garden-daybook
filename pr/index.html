@@ -26,7 +26,7 @@ button{cursor:pointer}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3)}
 h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:3px 4px 14px;color:var(--m-head)}
 .seg{display:flex;background:var(--m-well);box-shadow:var(--m-well-shadow);border-radius:14px;padding:3px;gap:2px;margin:0 0 14px}
-.seg button{flex:1;border:0;background:none;min-height:42px;border-radius:11px;font-size:15px;font-weight:600;color:var(--ink2)}
+.seg button{flex:1;border:0;background:none;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--ink2)}
 .seg button.on{background:var(--m-raised);color:var(--ink);box-shadow:var(--m-shadow-sm)}
 .seg button.on.oxa{color:var(--m-oxa)} .seg button.on.osl{color:var(--m-osl)}
 .card{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-card);margin:0 0 14px;padding:14px 16px}
@@ -129,6 +129,7 @@ const pad=n=>String(n).padStart(2,'0');
 const now=new Date(),TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),YM=TODAY.slice(0,7);
 const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:null};
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const usd=n=>'US$'+fmt(n);
 const fmt=n=>{n=n==null||!isFinite(n)?0:r2(n);return n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 
@@ -175,7 +176,7 @@ function search(q){
 /* ---------- view ---------- */
 function bigHTML(b,left){
   if(!(b>0))return '<span>Restore your file on the home screen, or set the budget below.</span>';
-  const c=left<0?'over':'under';return '<b class="'+c+'">'+fmt(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Under budget')+'</span>';
+  const c=left<0?'over':'under';return '<b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Under budget')+'</span>';
 }
 function render(){
   const res=S.resort,b=budget(res),ym=YM,sp=spent(res,ym),pl=planTotal(res),left=r2(b-sp-pl),over=b>0&&left<0;
@@ -186,17 +187,17 @@ function render(){
   if(view==='plan'){
   /* this month */
   const pr=b>0?Math.min(100,sp/b*100):0,pp=b>0?Math.min(100-pr,pl/b*100):0;
-  h+='<section class="card"><div class="ch"><h2>'+mName+'</h2><span>'+(b>0?'Budget '+fmt(b):'No budget set')+'</span></div>'+
+  h+='<section class="card"><div class="ch"><h2>'+mName+'</h2><span>'+(b>0?'Budget '+usd(b):'No budget set')+'</span></div>'+
     '<div class="big">'+bigHTML(b,left)+'</div>'+
     '<div class="meter'+(over?' over':'')+'"><i class="r" style="width:'+pr+'%"></i><i class="p" style="left:'+pr+'%;width:'+(over?100-pr:pp)+'%"></i></div>'+
-    '<div class="kv"><div class="r"><b>'+fmt(sp)+'</b><span>Raised this month</span></div><div class="p"><b>'+fmt(pl)+'</b><span>This PR (planning)</span></div><div><b>'+fmt(b)+'</b><span>Month budget</span></div></div>'+
+    '<div class="kv"><div class="r"><b>'+usd(sp)+'</b><span>Raised this month</span></div><div class="p"><b>'+usd(pl)+'</b><span>This PR (planning)</span></div><div><b>'+usd(b)+'</b><span>Month budget</span></div></div>'+
     '</section>';
   /* plan */
   h+='<section class="card"><div class="ch"><h2>Plan this PR</h2><span>'+ls.length+' item'+(ls.length===1?'':'s')+'</span></div>'+
     '<div class="find"><input id="q" type="text" placeholder="Type an item… e.g. compost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find or add an item"><div class="dd" id="dd" hidden></div></div>';
   h+=ls.length?ls.map(l=>'<div class="ln" data-id="'+l.id+'"><div class="n">'+esc(l.n)+'</div><button class="x" data-a="rm" aria-label="Remove '+esc(l.n)+'">✕</button>'+
-      '<div class="ctl"><input data-f="qty" inputmode="decimal" value="'+esc(l.qty)+'" aria-label="Quantity"><span class="u">'+esc(l.u||'Each')+' × $</span><input data-f="price" inputmode="decimal" value="'+(l.price==null?'':esc(l.price))+'" placeholder="price" aria-label="Price"><span class="t" data-t>'+fmt(lineTotal(l))+'</span></div></div>').join('')+
-      '<div class="tot"><span>Total</span><span id="tot">'+fmt(pl)+'</span></div>'
+      '<div class="ctl"><input data-f="qty" inputmode="decimal" value="'+esc(l.qty)+'" aria-label="Quantity"><span class="u">'+esc(l.u||'Each')+' × US$</span><input data-f="price" inputmode="decimal" value="'+(l.price==null?'':esc(l.price))+'" placeholder="price" aria-label="Price"><span class="t" data-t>'+fmt(lineTotal(l))+'</span></div></div>').join('')+
+      '<div class="tot"><span>Total</span><span id="tot">'+usd(pl)+'</span></div>'
     :'<div class="empty">Type an item name above and pick it. The last price fills in, change it if needed.</div>';
   h+='<button class="btn primary" data-a="raise"'+(ls.length?'':' disabled')+'>PR raised in system ✓</button>'+
     (ls.length?'<div class="row2"><button class="btn ghost" data-a="copy">Copy list</button><button class="btn ghost" data-a="clear">Clear list</button></div>':'')+'</section>';
@@ -209,11 +210,11 @@ function render(){
     rows+='<button class="yr'+(k===YM?' cur':'')+(!past&&!s?' fut':'')+'" data-a="month" data-v="'+k+'"><span class="m">'+MON[m]+'</span><span class="bar"><i class="'+(b>0&&s>b?'o':'')+'" style="width:'+w+'%"></i></span><span class="v">'+(s||actualOf(res,k)?fmt(s):'–')+(b>0&&past&&s?'<small class="'+(d<0?'over':'under')+'">'+(d<0?'+'+fmt(-d)+' over':fmt(d)+' under')+'</small>':'')+'</span></button>'}
   const yl=r2(yb-ys);
   const years=[...new Set([2026,cy,y,cy+(now.getMonth()===11?1:0)])].filter(v=>v>=2026).sort();
-  h+='<section class="card"><div class="ch"><h2>'+y+' · '+res+'</h2><span>Year budget '+fmt(yb)+'</span></div>'+
+  h+='<section class="card"><div class="ch"><h2>'+y+' · '+res+'</h2><span>Year budget '+usd(yb)+'</span></div>'+
     (years.length>1?'<div class="seg" style="margin:0 0 10px">'+years.map(v=>'<button class="'+(v===y?'on':'')+'" data-a="year" data-v="'+v+'">'+v+'</button>').join('')+'</div>':'')+
-    '<div class="kv" style="margin-bottom:10px"><div><b>'+fmt(ys)+'</b><span>Spent</span></div><div><b class="'+(yb&&yl<0?'over':'under')+'">'+fmt(Math.abs(yl))+'</b><span>'+(yl<0?'Over for the year':'Left for the year')+'</span></div><div><b>'+fmt(yb)+'</b><span>Year budget</span></div></div>'+
+    '<div class="kv" style="margin-bottom:10px"><div><b>'+usd(ys)+'</b><span>Spent</span></div><div><b class="'+(yb&&yl<0?'over':'under')+'">'+usd(Math.abs(yl))+'</b><span>'+(yl<0?'Over for the year':'Left for the year')+'</span></div><div><b>'+usd(yb)+'</b><span>Year budget</span></div></div>'+
     rows+'<p class="note">Tap a month to see its PRs or add spend that isn\'t in the app.</p></section>';
-  h+='<button class="btn" data-a="backup">Save backup · all apps</button><button class="btn ghost" data-a="budget">Change monthly budget ('+res+' '+fmt(b)+')</button>';
+  h+='<button class="btn" data-a="backup">Save backup · all apps</button><button class="btn ghost" data-a="budget">Change monthly budget ('+res+' '+usd(b)+')</button>';
   }
   $('view').innerHTML=h;
 }
@@ -238,13 +239,13 @@ function showDD(){
   const q=$('q'),dd=$('dd');if(!q||!dd)return;const v=q.value.trim();
   if(!v){dd.hidden=true;dd.innerHTML='';return}
   const hits=search(v),res=S.resort;
-  let h=hits.map((it,i)=>{const lp=lastPrice(it,res);return '<button data-a="pick" data-i="'+i+'"><span>'+esc(it.n)+'</span><small>'+(lp.price!=null?'$'+fmt(lp.price)+' / '+esc(lp.unit||'Each'):'no price yet')+'</small></button>'}).join('');
+  let h=hits.map((it,i)=>{const lp=lastPrice(it,res);return '<button data-a="pick" data-i="'+i+'"><span>'+esc(it.n)+'</span><small>'+(lp.price!=null?usd(lp.price)+' / '+esc(lp.unit||'Each'):'no price yet')+'</small></button>'}).join('');
   if(!hits.some(it=>norm(it.n)===norm(v)))h+='<button data-a="addnew" class="new"><span>+ Add “'+esc(v)+'”</span><small>new item</small></button>';
   dd.innerHTML=h;dd.hidden=false;dd._hits=hits;
 }
 function raise(){
   const res=S.resort,ls=S.lines[res];if(!ls.length)return;
-  sheet('<h3>PR raised in system</h3><p class="sub">'+res+' · total $'+fmt(planTotal(res))+' counts as spent in the month you pick.</p>'+
+  sheet('<h3>PR raised in system</h3><p class="sub">'+res+' · total '+usd(planTotal(res))+' counts as spent in the month you pick.</p>'+
     '<label for="r-no">PR number (optional)</label><input id="r-no" placeholder="e.g. i26-45120" autocomplete="off">'+
     '<label for="r-date">Date raised</label><input id="r-date" type="date" value="'+TODAY+'">'+
     '<button class="btn primary" data-a="raisego">Save and clear the list</button><button class="btn ghost" data-a="close">Cancel</button>');
@@ -258,10 +259,10 @@ function raiseGo(){
 }
 function monthSheet(ym){
   const res=S.resort,rs=raisedIn(res,ym).sort((a,b)=>String(a.date).localeCompare(b.date)),a=actualOf(res,ym),m=a?a.v:manualOf(res,ym),b=budget(res),s=spent(res,ym);
-  sheet('<h3>'+MON[+ym.slice(5)-1]+' '+ym.slice(0,4)+' · '+res+'</h3><p class="sub">Spent $'+fmt(s)+(b>0?' of $'+fmt(b)+' · '+(s>b?'$'+fmt(s-b)+' over':'$'+fmt(b-s)+' under'):'')+'</p>'+
+  sheet('<h3>'+MON[+ym.slice(5)-1]+' '+ym.slice(0,4)+' · '+res+'</h3><p class="sub">Spent '+usd(s)+(b>0?' of '+usd(b)+' · '+(s>b?usd(s-b)+' over':usd(b-s)+' under'):'')+'</p>'+
     (a&&a.note?'<p class="sub">'+esc(a.note)+'</p>':'')+
     (a&&rs.some(r=>!later(r,a))?'<p class="sub">PRs saved before the confirmed total are already inside it.</p>':'')+
-    (rs.length?rs.map(r=>'<div class="pr"><div><b>'+esc(r.pr||'PR')+'</b> · $'+fmt(r.total)+'<small>'+esc(r.date)+' · '+(r.lines||[]).length+' items</small></div><button class="x" data-a="unraise" data-v="'+esc(r.id)+'">Remove</button></div>').join(''):'<p class="sub">No PRs saved in the app for this month.</p>')+
+    (rs.length?rs.map(r=>'<div class="pr"><div><b>'+esc(r.pr||'PR')+'</b> · '+usd(r.total)+'<small>'+esc(r.date)+' · '+(r.lines||[]).length+' items</small></div><button class="x" data-a="unraise" data-v="'+esc(r.id)+'">Remove</button></div>').join(''):'<p class="sub">No PRs saved in the app for this month.</p>')+
     '<label for="m-x">'+(a?'Confirmed month total ($)':'Other spend this month, not in the app ($)')+'</label><input id="m-x" inputmode="decimal" value="'+(m?m:'')+'" placeholder="0">'+
     '<button class="btn primary" data-a="msave" data-v="'+ym+'">Save</button><button class="btn ghost" data-a="close">Close</button>');
 }
@@ -296,9 +297,9 @@ document.addEventListener('input',e=>{
   ln.querySelector('[data-t]').textContent=fmt(lineTotal(l));
   /* update the totals without redrawing the inputs being typed in */
   const res=S.resort,b=budget(res),sp=spent(res,YM),pl=planTotal(res),left=r2(b-sp-pl),over=left<0;
-  $('tot').textContent=fmt(pl);const big=document.querySelector('.big');
+  $('tot').textContent=usd(pl);const big=document.querySelector('.big');
   if(big)big.innerHTML=bigHTML(b,left);
-  const kp=document.querySelector('.kv .p b');if(kp)kp.textContent=fmt(pl);
+  const kp=document.querySelector('.kv .p b');if(kp)kp.textContent=usd(pl);
   const m=document.querySelector('.meter');if(m){m.classList.toggle('over',over);const pr=b>0?Math.min(100,sp/b*100):0,pp=b>0?Math.min(100-pr,pl/b*100):0;const pi=m.querySelector('.p');pi.style.left=pr+'%';pi.style.width=(over?100-pr:pp)+'%'}
 });
 document.addEventListener('keydown',e=>{

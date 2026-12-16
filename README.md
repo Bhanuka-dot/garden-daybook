@@ -1,4 +1,4 @@
-# Garden Daybook v37 (offline)
+# Garden Daybook v60 (offline)
 
 Three apps in one install, one matte dark look, and no internet needed after the first open. Data stays on each device.
 

@@ -538,7 +538,7 @@ function vToday(){
   h+='<button class="newtask" data-act="cap">'+ic.plus+'New task</button>';
   let body=rows(T,{quietToday:true})+rows(DT.slice(0,5),{nopri:true});
   if(DT.length>5)body+='<button class="opt monl" data-act="donemore">'+(DT.length-5)+' more done today<span>Meeting ›</span></button>';
-  if(!body)body='<div class="empty">Nothing for today. Type it in the box at the top.</div>';
+  if(!body)body='<div class="empty">Nothing for today. Tap New task to add one.</div>';
   h+='<section class="card flat">'+body+'</section>'+comingCard();
   if((bd==null||bd>=7)&&Object.keys(S.items).length)h+='<button class="banner" data-act="backup"><span>'+(bd==null?'<b>No backup saved yet.</b> Save one, it holds all three apps.':'<b>Last backup '+bd+' days ago.</b> Save one for all apps.')+'</span><span class="go">Save ›</span></button>';
   return h;
