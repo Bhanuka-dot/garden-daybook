@@ -1,357 +1,165 @@
 /* ==================================================================
-   GARDEN DAYBOOK · BLACK GLASS (loaded last on every page)
-   Black page, #1C1C1E tiles that float on deep soft shadows,
-   bright white text, thin #2C2C2E borders, iOS system font.
-   COLOUR RULE: only the menus have colour (dock icons, and the
-   selected tab of each section bar). Everything else is white / grey.
+   GARDEN DAYBOOK · page layer (loaded last on every page)
+   One file, one pass: tokens → base → menus → Home → apps → sheets → motion.
+   Colour rule: white / grey content; iOS colours only where they mean
+   something (red = due/overdue/important, green = present/ongoing).
    ================================================================== */
+
+/* ---------- 1. Tokens ---------- */
 :root[data-theme="matte"]{
   --m-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif!important;
-  --m-bg:#000!important;--m-tile:#1C1C1E!important;--m-tile-solid:#1C1C1E!important;
-  --m-raised:#2C2C2E!important;--m-well:#2C2C2E!important;--m-input:#2C2C2E!important;--m-disc:#2C2C2E!important;
-  --m-border:1px solid #2C2C2E!important;
-  --m-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.72),0 3px 8px rgba(0,0,0,.55)!important;
+  /* surfaces */
+  --m-bg:#191919!important;--m-tile:#0F0F0F!important;--m-tile-solid:#0F0F0F!important;
+  --m-raised:#2A2A2A!important;--m-well:#2A2A2A!important;--m-input:#0F0F0F!important;--m-disc:#2A2A2A!important;
+  --m-border:1px solid #2A2A2A!important;--hair:#2A2A2A!important;--sep:#2A2A2A!important;--edge:#2A2A2A!important;
+  --mat:#0F0F0F!important;--mat-thick:#0F0F0F!important;--mat-solid:#0F0F0F!important;
+  --m-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 34px rgba(0,0,0,.5)!important;
   --m-shadow-sm:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px rgba(0,0,0,.6)!important;
   --m-sheet-shadow:0 -10px 40px rgba(0,0,0,.7)!important;
-  --m-text:#FFFFFF!important;--m-head:#FFFFFF!important;--m-text-2:#D1D1D6!important;--m-eyebrow:#AEAEB2!important;--m-icon-off:#8E8E93!important;--m-ring:#48484A!important;
-  /* every accent becomes white / grey */
+  --shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.72),0 3px 8px rgba(0,0,0,.55)!important;
+  --gl:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%);
+  --amb1:transparent!important;--amb2:transparent!important;--amb3:transparent!important;
+  /* text */
+  --m-text:#FFFFFF!important;--m-head:#FFFFFF!important;--m-text-2:#B8B8B8!important;--m-eyebrow:#A1A1A6!important;
+  --m-icon-off:#98989F!important;--m-ring:#48484A!important;
+  --label:#FFFFFF!important;--label2:#B8B8B8!important;--label3:#8E8E93!important;
+  --ink:#FFFFFF!important;--ink2:#B8B8B8!important;--ink3:#A1A1A6!important;
+  /* old accents all go white / grey */
   --m-lime:#FFFFFF!important;--m-on-lime:#000!important;--m-green:#FFFFFF!important;
   --m-amber:#D1D1D6!important;--m-violet:#D1D1D6!important;--m-oxa:#FFFFFF!important;--m-osl:#FFFFFF!important;
   --m-red:#FFFFFF!important;--m-red-soft:rgba(255,255,255,.10)!important;
   --m-nav:#1C1C1E!important;--m-nav-on:#3A3A3C!important;
-  /* page-level accents */
-  --acc:#FFFFFF!important;--on-acc:#000!important;--imp:#D1D1D6!important;--mg:#D1D1D6!important;
-  --late:#FFFFFF!important;--late-bg:rgba(255,255,255,.10)!important;--over:#FFFFFF!important;--over-bg:rgba(255,255,255,.10)!important;--stop:#FFFFFF!important;
-  --green:#FFFFFF!important;--green-ink:#FFFFFF!important;--blue:#FFFFFF!important;--blue-ink:#FFFFFF!important;--tint:#FFFFFF!important;--tint-ink:#FFFFFF!important;
-  --orange:#C7C7CC!important;--orange-ink:#D1D1D6!important;--red:#E5E5EA!important;--red-ink:#E5E5EA!important;--indigo:#AEAEB2!important;--indigo-ink:#D1D1D6!important;
-  --amb1:transparent!important;--amb2:transparent!important;--amb3:transparent!important;
-  --mat:#1C1C1E!important;--mat-thick:#1C1C1E!important;--mat-solid:#1C1C1E!important;
-  --label:#FFFFFF!important;--label2:#D1D1D6!important;--ink:#FFFFFF!important;--ink2:#D1D1D6!important;
-  --hair:#2C2C2E!important;--sep:#2C2C2E!important;--edge:#2C2C2E!important;
-  --shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.72),0 3px 8px rgba(0,0,0,.55)!important;
-  --gl:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 46%);
+  --acc:#FFFFFF!important;--on-acc:#000!important;--imp:#FF453A!important;--mg:#D1D1D6!important;
+  --blue:#FFFFFF!important;--blue-ink:#FFFFFF!important;--tint:#FFFFFF!important;--tint-ink:#FFFFFF!important;
+  --over:#FFFFFF!important;--over-bg:rgba(255,255,255,.10)!important;--stop:#FFFFFF!important;
+  /* iOS colours, for status meaning only */
+  --ios-green:#30D158;--ios-red:#FF453A;--ios-orange:#FF9F0A;--ios-indigo:#7D7AFF;--ios-grey:#98989F;
+  --late:#FF453A!important;--late-bg:rgba(255,69,58,.16)!important;--due:#FF453A;
+  --green:#30D158!important;--green-rgb:48,209,88!important;--green-ink:#30D158!important;--green-ink-rgb:48,209,88!important;
+  --red:#FF453A!important;--red-rgb:255,69,58!important;--red-ink:#FF6961!important;--red-ink-rgb:255,105,97!important;
+  --orange:#FF9F0A!important;--orange-rgb:255,159,10!important;--orange-ink:#FFB340!important;--orange-ink-rgb:255,179,64!important;
+  --indigo:#7D7AFF!important;--indigo-rgb:125,122,255!important;--indigo-ink:#9D9BFF!important;--indigo-ink-rgb:157,155,255!important;
+  --gray:#98989F!important;--gray-rgb:152,152,159!important;--gray-ink:#AEAEB2!important;--gray-ink-rgb:174,174,178!important;
+  /* menus */
+  --bar:rgba(15,15,15,.94);--bar-line:#2E2E2E;--bar-on:#3B3B3B;
+  /* motion */
+  --spring:cubic-bezier(.34,1.42,.64,1);--out:cubic-bezier(.22,1,.36,1);
 }
-html,body{background:#000!important;font-family:var(--m-font)!important;-webkit-font-smoothing:antialiased}
+:root{--spring:cubic-bezier(.34,1.42,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+
+/* ---------- 2. Base ---------- */
+html,body{background:#191919!important;font-family:var(--m-font)!important;-webkit-font-smoothing:antialiased}
 #app,main,.wrap{background:transparent!important}
 .atmo{display:none!important}
-/* faint glass on the tiles */
-.card,.nc,.offt,.off2,.st,.sheet,.dd,.tile,.grp,.banner,.sumcard,.fbar,.lists,.bkt,.bt-t,.hero,.clear{background-image:var(--gl)!important}
+::placeholder,.qb input::placeholder{color:#9A9AA0!important}
+/* status bar: see-through, with a soft fade so the clock stays readable */
+html::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 18px);z-index:150;pointer-events:none;background:linear-gradient(180deg,rgba(25,25,25,.94) 0%,rgba(25,25,25,.78) 55%,rgba(25,25,25,0) 100%)}
 /* no "All apps" links: the dock is always there */
 .pilllink[href="../"],.top>a[href="../"],.rail-f a[href="../"]{display:none!important}
 
-/* ---- dock: the only place with colour ---- */
-.bdock{position:fixed;z-index:60;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:66px;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 50%),rgba(28,28,30,.92);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);border:1px solid #2C2C2E;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.8),0 4px 10px rgba(0,0,0,.6)}
-.bdock a{flex:1;min-width:0;height:54px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;color:var(--ig);text-decoration:none;font:600 13px/1 var(--m-font);transition:transform .15s ease,background-color .15s ease}
-.bdock a:active{transform:scale(.94)}
+/* blocks: near-black with a faint top sheen */
+.card,.nc,.offt,.off2,.st,.sheet,.dd,.tile,.grp,.banner,.sumcard,.fbar,.lists,.bkt{background-image:var(--gl)!important}
+.card,.nc,.offt,.off2,.st,.dd,.tile,.grp,.banner,.sumcard,.fbar,.bkt,.det{background-color:#0F0F0F!important;border-color:#2A2A2A!important}
+.banner{border:1px solid #2A2A2A!important;box-shadow:var(--m-shadow)!important;color:#D1D1D6!important}
+.banner *{color:#FFFFFF!important}
+.lists{border-color:#3A3A3C!important}
+.b-og{background:#3A3A3C!important}
+
+/* quiet content: white / grey only */
+.nc .nt1 b,.banner b,.banner .go,.offt h3 span,.offt p i,.off2 b,.off2 i,.tag,.btn.ghost,.plus,.opt.monl span,.opt.dayrow span,.tlg,.top a,.dd .new,.yr.cur .m,.under,.navbtn,.pilllink,.cta.ghost,.fbar button,.row select,.f select,.lists i,.bkt i{color:#FFFFFF!important}
+.stat,.qdest,.pv .d{color:#D1D1D6!important}
+.stat i{background:#D1D1D6!important}
+.seg button.on,.seg button.on.oxa,.seg button.on.osl{color:#FFFFFF!important}
+.pill i,.pill.ok i{background:#FFFFFF!important}
+.foot{color:#8E8E93!important}
+
+/* chips: grey by default, tinted only when they mean something */
+.tag,.pst{background:#2A2A2A!important;color:#FFFFFF!important;border-color:transparent!important}
+.lists i,.bkt i{background:#2A2A2A!important}
+.tag.late,.late{color:#FF453A!important;background:rgba(255,69,58,.16)!important}
+.tag.og{color:var(--ios-green)!important;background:rgba(48,209,88,.16)!important}
+/* important star = iOS red */
+.pri.imp,.on.imp,.gh.imp,.star.on,[data-act="pin"][aria-pressed="true"]{color:#FF453A!important}
+
+/* ---------- 3. Menus: one dock at the bottom of every page ---------- */
+.bdock{position:fixed;z-index:60;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 14px);height:66px;display:flex;align-items:center;gap:6px;padding:6px;border-radius:999px;background:var(--bar)!important;border:1px solid var(--bar-line)!important;-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.6)!important}
+.bdock a{flex:1;min-width:0;height:54px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;color:var(--ig);text-decoration:none;font:600 13px/1 var(--m-font)}
 .bdock a span{display:none;color:#FFFFFF;white-space:nowrap}
-.bdock a.on{flex:1.7;background:#3A3A3C;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.bdock a.on{flex:1.7;background:var(--bar-on);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .bdock a.on span{display:inline}
 .bdock svg{width:28px;height:28px;flex:none;stroke-width:1.75}
 @media (max-width:340px){.bdock{left:6px;right:6px;gap:2px}.bdock svg{width:25px;height:25px}.bdock a{font-size:12px}}
 
-/* ---- Work Hub: section tabs at the top, capture bar above the dock (phone) ---- */
+/* Work Hub section tabs (phone) */
 @media (max-width:899px){
-  .tabbar{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;left:max(12px,calc(50% - 228px))!important;right:max(12px,calc(50% - 228px))!important;width:auto!important;height:52px!important;padding:4px!important;border-radius:999px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
+  .tabbar{position:fixed!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;left:max(12px,calc(50% - 228px))!important;right:max(12px,calc(50% - 228px))!important;width:auto!important;height:52px!important;padding:4px!important;border-radius:999px!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}
   .tabbar .tab{height:44px!important;flex-direction:row!important;gap:6px!important;font-size:14px!important;color:#8E8E93!important}
   .tabbar .tab svg{width:18px!important;height:18px!important}
   .tabbar .tab.on{color:#30D158!important}
-  .tab-ind{background:#3A3A3C!important;border-radius:999px!important;box-shadow:none!important}
-  .tabbar .tab .bd{top:1px!important;background:#FFFFFF!important;color:#000!important}
-  body:has(.tabbar) #app{padding-bottom:170px!important}
-  .qb{position:fixed!important;z-index:55;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 144px);height:58px;border-radius:999px!important;border:1px solid #2C2C2E!important;background:rgba(28,28,30,.94)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 36px rgba(0,0,0,.8)!important;padding:6px 6px 6px 22px!important}
-  .qb .go{width:48px!important;height:48px!important}
-  body:has(.qb) #app{padding-bottom:225px!important}
+  .tab-ind{border-radius:999px!important;box-shadow:none!important}
 }
-.rail .tab.on,.tab.on{color:#30D158}
-/* ---- Attendance: section tabs at the top ---- */
-nav#tabs{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;height:52px!important;padding:4px!important;background:rgba(28,28,30,.92)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border:1px solid #2C2C2E!important;width:min(calc(100% - 28px),440px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.75)!important}
+.tab.on{color:#30D158}
+/* Attendance section tabs */
+nav#tabs{top:auto!important;bottom:calc(env(safe-area-inset-bottom) + 88px)!important;height:52px!important;padding:4px!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;width:min(calc(100% - 28px),440px)!important}
 nav#tabs button{min-height:44px!important;flex-direction:row!important;gap:5px!important;font-size:13px!important;color:#8E8E93!important;background:transparent!important}
 nav#tabs svg{display:none}
-nav#tabs button[aria-current="page"]{background:#3A3A3C!important;color:#0A84FF!important}
-body:has(nav#tabs) main{padding-bottom:170px!important}
-/* ---- PR, General, Storm: room for the dock ---- */
+nav#tabs button[aria-current="page"]{color:#5FA8FF!important}
+/* both section bars share the dock's look */
+.tabbar,nav#tabs{background:var(--bar)!important;border:1px solid var(--bar-line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.6)!important}
+.tab-ind,nav#tabs button[aria-current="page"]{background:var(--bar-on)!important}
+.tabbar .tab .bd,nav#tabs .bd,nav#tabs .badge{display:none!important}
+/* room under the content for the bars, and toasts above them */
+body:has(.tabbar) #app{padding-bottom:170px!important}
+body:has(nav#tabs) main{padding-top:calc(env(safe-area-inset-top) + 10px)!important;padding-bottom:170px!important}
 body:has(.stick) #app,body:has(.wrap) .wrap{padding-bottom:110px!important}
-.stick{background:#000!important}
-
-/* ---- quiet page content: white / grey only ---- */
-.nc .nt1 b,.banner b,.banner .go,.offt h3 span,.offt p i,.off2 b,.off2 i,.tag,.btn.ghost,.plus,.opt.monl span,.opt.dayrow span,.tlg,.top a,.dd .new,.yr.cur .m,.under,.navbtn,.pilllink,.cta.ghost,.fbar button,.row select,.f select,.lists i,.bkt i{color:#FFFFFF!important}
-.stat,.qdest,.pv .d{color:#D1D1D6!important}
-.stat i{background:#D1D1D6!important}
-.tag,.pst{background:#2C2C2E!important;color:#FFFFFF!important;border-color:transparent!important}
-.seg button.on,.seg button.on.oxa,.seg button.on.osl{color:#FFFFFF!important}
-.banner{border-color:#2C2C2E!important;color:#D1D1D6!important}
-.banner *{color:#FFFFFF!important}
-.lists{border-color:#3A3A3C!important}
-.lists i,.bkt i{background:#2C2C2E!important}
-.bkt em,.bkt em.due{background:#2C2C2E!important;color:#FFFFFF!important}
-.bkt em.due{background:#FFFFFF!important;color:#000!important}
-.pill i,.pill.ok i{background:#FFFFFF!important}
-
-/* ---- Home: hero / wallet layout ---- */
-body:has(#app.home)::before{background:linear-gradient(180deg,rgba(0,0,0,.25) 0%,rgba(0,0,0,0) 40%,rgba(0,0,0,.15) 100%),url(home-bg.webp) center bottom/cover no-repeat!important;opacity:1!important;filter:none!important}
-#app.home{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)!important}
-.home .hd{font:600 12px/1.2 var(--m-font);letter-spacing:.08em;color:#D1D1D6}
-.home .date b{font-family:var(--m-font)!important;font-weight:700!important;letter-spacing:-.05em!important;color:#FFFFFF}
-.home .date span{color:#FFFFFF}
-.home h1{color:#D1D1D6!important}
-.home .card,.home .go,.hero,.bt-t{background-color:#1C1C1E!important;border:1px solid #2C2C2E!important;box-shadow:var(--m-shadow)!important}
-.hero{display:block;margin:20px 0 10px;padding:18px 18px 16px;border-radius:28px;color:#FFFFFF;text-decoration:none;transition:transform .15s ease}
-.hero:active,.bt-t:active{transform:scale(.97)}
-.hero small{display:block;font:600 13px/1.2 var(--m-font);color:#D1D1D6}
-.hero .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
-.hero .two>div{padding:12px 14px;border-radius:20px;background:#2C2C2E;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.hero .two span{display:block;font:600 12px/1.2 var(--m-font);letter-spacing:.06em;color:#D1D1D6}
-.hero .two b{display:block;margin-top:6px;font:700 clamp(18px,6.2vw,24px)/1.1 var(--m-font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#FFFFFF;white-space:nowrap}
-.hero .two em{display:block;margin-top:2px;font:500 12.5px/1.2 var(--m-font);font-style:normal;color:#D1D1D6}
-.hero .mute{display:block;margin-top:10px;font:500 15px/1.3 var(--m-font);color:#D1D1D6}
-.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
-.bt-t{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;padding:10px 16px;border-radius:999px;color:#FFFFFF;text-decoration:none;transition:transform .15s ease}
-.bt-t small{font:500 12.5px/1.2 var(--m-font);color:#D1D1D6}
-.bt-t b{font:700 20px/1 var(--m-font);font-variant-numeric:tabular-nums;color:#FFFFFF;text-align:right}
-.bt-t b.s{font-size:13px;font-weight:600;line-height:1.25}
-/* All clear: one slim banner, button on the right */
-.home .clear{flex-direction:row!important;flex-wrap:wrap;align-items:center!important;text-align:left!important;gap:12px!important;padding:12px 12px 12px 14px!important;border-radius:999px!important}
-.home .clear .big{width:36px;height:36px;background:#FFFFFF!important;color:#000!important;flex:none}
-.home .clear .big svg{width:18px;height:18px}
-.home .clear .txt{flex:1;min-width:0}
-.home .clear h2{margin:0!important;font-size:15px!important;color:#FFFFFF}
-.home .clear p{margin:2px 0 0!important;font-size:12.5px!important;color:#D1D1D6!important}
-.home .clear a.bt{width:auto!important;margin:0!important;min-height:42px;padding:0 16px;display:grid;place-items:center;background:#FFFFFF!important;color:#000!important;font-size:14px}
-.home .clear .undo{width:100%;margin:-4px 0 0;min-height:32px;color:#D1D1D6}
-.home .clear .undo[hidden]{display:none}
-.home .tick.on span{background:#FFFFFF!important;border-color:#FFFFFF!important}
-.home .chip{background:#2C2C2E!important;color:#FFFFFF!important}
-.home .foot{margin-top:auto;padding-top:16px;text-align:center;color:#8E8E93}
-.home .go{margin-top:10px!important;color:#FFFFFF!important}
-
-/* ---- Backup tile in Daily notes ---- */
-.bkt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:0 0 14px;padding:10px 16px;border-radius:26px;background-color:#1C1C1E;border:1px solid #2C2C2E;box-shadow:var(--m-shadow);color:#FFFFFF;text-align:left;cursor:pointer}
-.bkt:active{transform:scale(.97)}
-.bkt i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;flex:none}
-.bkt i svg{width:22px;height:22px}
-.bkt span{flex:1;min-width:0}.bkt b{display:block;font-size:16px}.bkt small{display:block;font-size:12.5px;color:#D1D1D6}
-.bkt em{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:5px 9px}
-
-/* ---- leftovers: no colour in page content ---- */
-body:has(#app.home){background:transparent!important}
-.banner{background-color:#1C1C1E!important;border:1px solid #2C2C2E!important;box-shadow:var(--m-shadow)!important}
-.b-og{background:#3A3A3C!important}
-/* Attendance draws many status colours inline (legend, timeline, codes): show them in grey */
-.bt-t small{white-space:nowrap}
-
-/* ==================================================================
-   CLAUDE-APP COLOURS (v54 final) · menus unchanged
-   page #191919 · blocks #0F0F0F · lines #2A2A2A · text white / #B8B8B8
-   iOS red only for due / overdue
-   ================================================================== */
-:root[data-theme="matte"]{
-  --m-bg:#191919!important;--m-tile:#0F0F0F!important;--m-tile-solid:#0F0F0F!important;
-  --m-raised:#2A2A2A!important;--m-well:#2A2A2A!important;--m-input:#0F0F0F!important;--m-disc:#2A2A2A!important;
-  --m-border:1px solid #2A2A2A!important;--hair:#2A2A2A!important;--sep:#2A2A2A!important;--edge:#2A2A2A!important;
-  --m-text-2:#B8B8B8!important;--m-eyebrow:#959595!important;--label2:#B8B8B8!important;--ink2:#B8B8B8!important;
-  --mat:#0F0F0F!important;--mat-thick:#0F0F0F!important;--mat-solid:#0F0F0F!important;
-  --m-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 14px 34px rgba(0,0,0,.5)!important;
-  --late:#FF453A!important;--late-bg:rgba(255,69,58,.16)!important;--due:#FF453A;
-}
-html,body,body:has(#app.home){background:#191919!important}
-body:has(#app.home)::before{display:none!important}
+body:has(.tabbar) .toast,body:has(nav#tabs) .toast{bottom:calc(env(safe-area-inset-bottom) + 150px)!important}
+body:has(.cmp) .toast{bottom:calc(env(safe-area-inset-bottom) + 270px)!important}
 .stick{background:#191919!important}
-.card,.nc,.offt,.off2,.st,.dd,.tile,.grp,.banner,.sumcard,.fbar,.bkt,.det{background-color:#0F0F0F!important;border-color:#2A2A2A!important}
-.tag,.pst,.bkt em,.lists i,.bkt i{background:#2A2A2A!important}
-.bkt em.due{background:#FF453A!important;color:#fff!important}
 
-/* ---- Home ---- */
+/* ---------- 4. Home ---------- */
+html:has(#app.home){background:#0b0b0b!important}
+html:has(#app.home)::after{background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.16) 60%,rgba(0,0,0,0) 100%)}
+body:has(#app.home){background:transparent!important}
+body:has(#app.home)::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(home-bg.webp) center top/cover no-repeat!important;opacity:1!important;filter:none!important}
 #app.h27{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 104px)!important;min-height:100dvh}
 .h27 .t27{display:flex;justify-content:space-between;align-items:center}
 .h27 .lab{font:600 15px/1.2 var(--m-font);color:#B8B8B8;letter-spacing:-.01em}
-.rb{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;text-decoration:none;transition:transform .15s ease}
-.rb:active{transform:scale(.92)}
-.rb svg{width:24px;height:24px}
-.rb.w{background:#FFFFFF;color:#191919;box-shadow:0 8px 22px rgba(0,0,0,.45)}
-.rb.d{width:76px;height:76px;background:#2A2A2A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.5)}
-.rb.d svg{width:28px;height:28px}
 .h27 h1.big{margin:14px 0 0!important;font:700 clamp(38px,11vw,46px)/1.04 var(--m-font)!important;letter-spacing:-.035em;color:#FFFFFF!important}
 .h27 #dmon{text-transform:capitalize}
 .h27 .st27{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:22px}
 .h27 .st27 b{display:block;font:700 34px/1 var(--m-font);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#FFFFFF}
 .h27 .st27 small{display:block;margin-top:6px;font:500 15px/1.3 var(--m-font);color:#B8B8B8}
 .h27 .st27 small span{color:#FFFFFF}
+.h27 #tOff a{color:#FFFFFF;text-decoration:none;display:inline-block;min-height:44px;line-height:44px;margin:-12px 0}
+.h27 .foot{margin-top:14px!important;padding-top:16px;text-align:center;font-size:11px}
+/* round buttons: backup (white, red dot when due) and New task (grey) */
+.rb{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:50%;text-decoration:none}
+.rb svg{width:24px;height:24px}
+button.rb{border:0;cursor:pointer;font:inherit}
+.rb.w{position:relative;background:#FFFFFF;color:#191919;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.rb.w.due::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#FF453A;border:2px solid #191919}
+.rb.d{width:76px;height:76px;background:#2A2A2A;color:#FFFFFF;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 26px rgba(0,0,0,.5)}
+.rb.d svg{width:28px;height:28px}
+/* important tasks card */
 .det{flex:1;display:flex;flex-direction:column;min-height:170px;margin:20px 0 16px;padding:18px 18px 10px;border-radius:32px;border:1px solid #2A2A2A;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 16px 40px rgba(0,0,0,.5);color:#FFFFFF;text-decoration:none}
 .det small{font:600 13px/1.2 var(--m-font);color:#B8B8B8}
+.det small::first-letter{color:#FF453A}
 .det ul{list-style:none;margin:10px 0 0;padding:0}
 .det li{display:flex;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #2A2A2A;font:500 15px/1.35 var(--m-font)}
 .det li:last-child{border:0}
 .det li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.det li i{flex:none;font:600 11px/1 var(--m-font);font-style:normal;padding:5px 8px;border-radius:999px;background:#2A2A2A;color:#FFFFFF}
-.det li em{flex:none;font:600 11px/1 var(--m-font);font-style:normal;padding:5px 8px;border-radius:999px}
-.det li .late,.h27 .chip.late{color:#FF453A!important;background:rgba(255,69,58,.16)!important}
+.det li i,.det li em{flex:none;font:600 11px/1 var(--m-font);font-style:normal;padding:5px 8px;border-radius:999px}
+.det li i{background:#2A2A2A;color:#FFFFFF}
 .det li.none,.det li.more{color:#959595;font-size:14px}
-.h27 .card{margin-bottom:14px;border-radius:28px!important;box-shadow:none!important}
-.h27 .tick.on span{background:#FFFFFF!important;border-color:#FFFFFF!important}
-.h27 .chip{background:#2A2A2A!important;color:#FFFFFF!important}
-.clear27 .cl{margin:0 0 10px;text-align:center;font:500 14px/1.3 var(--m-font);color:#B8B8B8}
-.clear27 .cl b{color:#FFFFFF}
-.buy{display:grid;place-items:center;height:64px;border-radius:999px;background:#FFFFFF;color:#191919;font:700 18px/1 var(--m-font);text-decoration:none;box-shadow:0 10px 26px rgba(0,0,0,.45);transition:transform .15s ease}
-.buy:active{transform:scale(.97)}
-.clear27 .undo{display:block;margin:6px auto 0;border:0;background:none;color:#959595;font:600 12px var(--m-font);min-height:36px}
-.clear27 .undo[hidden]{display:none}
-.h27 .foot{margin-top:14px!important;text-align:center;font-size:11px;color:#6E6E6E}
-.tag.late,.late{color:#FF453A!important;background:rgba(255,69,58,.16)!important}
-
-/* ==================================================================
-   v55 · menus in the Claude-app colours, composer pill, red stars
-   ================================================================== */
-:root[data-theme="matte"]{--imp:#FF453A!important;--bar:rgba(15,15,15,.94);--bar-line:#2E2E2E;--bar-on:#3B3B3B}
-/* menus: same shape, Claude colours */
-.bdock,.tabbar,nav#tabs{background:var(--bar)!important;border:1px solid var(--bar-line)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px rgba(0,0,0,.6)!important}
-.bdock a.on,.tab-ind,nav#tabs button[aria-current="page"]{background:var(--bar-on)!important}
-/* no number badges in the menus */
-.tabbar .tab .bd,nav#tabs .bd,nav#tabs .badge{display:none!important}
-/* stars: important = iOS red */
-.pri.imp,.on.imp,.gh.imp,.star.on,[data-act="pin"][aria-pressed="true"]{color:#FF453A!important}
-.det small{color:#B8B8B8}
-.det small::first-letter{color:#FF453A}
-/* Work Hub Today: composer pill (input on top, chips below) above the section tabs */
-@media (max-width:899px){
-  .cmp{position:fixed;z-index:55;left:max(12px,calc(50% - 228px));right:max(12px,calc(50% - 228px));bottom:calc(env(safe-area-inset-bottom) + 144px);padding:6px 6px 8px;border-radius:30px;background:var(--bar);border:1px solid var(--bar-line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 16px 36px rgba(0,0,0,.65)}
-  .cmp .qb{position:static!important;height:auto!important;margin:0!important;padding:4px 4px 4px 16px!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-  .cmp .qb .go{width:44px!important;height:44px!important}
-  .cmp .qdest{min-height:0;margin:0 12px;font-size:12px;color:#B8B8B8!important}
-  .cmp .qdest:empty{display:none}
-  .cmp .picks{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;margin:4px 0 0!important;padding:0 4px!important;scrollbar-width:none;grid-template-columns:none!important}
-  .cmp .picks::-webkit-scrollbar{display:none}
-  .cmp .picks button{flex:none!important;min-height:34px!important;height:34px;padding:0 13px!important;border-radius:999px!important;font-size:13px!important;background:#2A2A2A!important;color:#FFFFFF!important;border:0!important}
-  .cmp .picks button.on{background:#FFFFFF!important;color:#191919!important}
-  body:has(.cmp) #app{padding-bottom:290px!important}
-}
-/* Home: backup button top right, red dot when due */
-.rb.w{border:0;cursor:pointer;position:relative}
-.rb.w.due::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#FF453A;border:2px solid #191919}
-/* toasts sit above the floating bars */
-body:has(.tabbar) .toast,body:has(nav#tabs) .toast{bottom:calc(env(safe-area-inset-bottom) + 150px)!important}
-body:has(.cmp) .toast{bottom:calc(env(safe-area-inset-bottom) + 270px)!important}
-/* Home wallpaper (Home only) */
-html:has(#app.home){background:#0b0b0b!important}
-body:has(#app.home){background:transparent!important}
-body:has(#app.home)::before{display:block!important;content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(home-bg.webp) center top/cover no-repeat!important;opacity:1!important;filter:none!important}
-
-/* ==================================================================
-   v57 · colour that means something, readability, iOS-style motion
-   (checked against Impeccable craft floor + UI/UX Pro Max:
-    text ≥4.5:1, colour always paired with a letter/word, offset shadows,
-    motion with a reduced-motion path)
-   ================================================================== */
-:root[data-theme="matte"]{
-  /* iOS system colours for status meaning only */
-  --ios-green:#30D158;--ios-red:#FF453A;--ios-orange:#FF9F0A;--ios-indigo:#7D7AFF;--ios-grey:#98989F;
-  --green:#30D158!important;--green-rgb:48,209,88!important;--green-ink:#30D158!important;--green-ink-rgb:48,209,88!important;
-  --red:#FF453A!important;--red-rgb:255,69,58!important;--red-ink:#FF6961!important;--red-ink-rgb:255,105,97!important;
-  --orange:#FF9F0A!important;--orange-rgb:255,159,10!important;--orange-ink:#FFB340!important;--orange-ink-rgb:255,179,64!important;
-  --indigo:#7D7AFF!important;--indigo-rgb:125,122,255!important;--indigo-ink:#9D9BFF!important;--indigo-ink-rgb:157,155,255!important;
-  --gray:#98989F!important;--gray-rgb:152,152,159!important;--gray-ink:#AEAEB2!important;--gray-ink-rgb:174,174,178!important;
-  /* lift the faint text */
-  --m-eyebrow:#A1A1A6!important;--label3:#8E8E93!important;--m-icon-off:#98989F!important;--ink3:#A1A1A6!important;
-}
-::placeholder,.qb input::placeholder{color:#9A9AA0!important}
-.h27 .foot,.foot{color:#8E8E93!important}
-
-/* tinted status chips: one style for every meaning (warning style) */
-.tag.og{color:var(--ios-green)!important;background:rgba(48,209,88,.16)!important}
-body:has(nav#tabs) .st{background:rgba(var(--c-rgb),.18)!important;color:var(--c)!important;border:0!important;box-shadow:none!important;font-weight:700}
-body:has(nav#tabs) .st.c-none{background:rgba(152,152,159,.12)!important;color:#98989F!important}
-body:has(nav#tabs) .stat{background:rgba(var(--c-rgb),.13)!important;border:0!important}
-body:has(nav#tabs) .stat b{color:var(--c)!important}
-body:has(nav#tabs) .stat span{color:var(--c)!important;opacity:.9}
-body:has(nav#tabs) .stat[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--c)!important}
-body:has(nav#tabs) .c-P i{background:rgba(48,209,88,.16)!important;color:#30D158!important;opacity:1!important;font-weight:700}
-body:has(nav#tabs) .codes button{color:var(--c)!important}
-body:has(nav#tabs) .codes button small{color:#B8B8B8!important}
-body:has(nav#tabs) .ok{background:rgba(48,209,88,.16)!important;color:#30D158!important}
-
-/* zebra rows: one line dark, one line grey */
-body:has(nav#tabs) .list .row{background:#0F0F0F!important}
-body:has(nav#tabs) .list .row:nth-child(even){background:#1C1C1E!important}
-body:has(nav#tabs) .list{border:1px solid #2A2A2A}
-.yr:nth-child(even){background:rgba(255,255,255,.035)!important;border-radius:12px}
-
-/* PR spend bars: white at the start, red as the month fills up */
-.yr .bar{container-type:inline-size}
-.yr .bar i{background:linear-gradient(90deg,#FFFFFF 0%,#FFC4BF 55%,#FF453A 100%)!important;background-size:100cqw 100%!important;background-repeat:no-repeat!important}
-.yr .bar i.o{background:#FF453A!important}
-
-/* sheets always come fully up, above the menus */
-.scrim{z-index:200!important}
-.sheet{z-index:201!important}
-.toast{z-index:210!important}
-#overlay .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)!important}
-
-/* ---- motion: springy, quick, never on anything that holds the fixed bars ---- */
-:root{--spring:cubic-bezier(.34,1.42,.64,1);--out:cubic-bezier(.22,1,.36,1)}
-button,a,.row,.nc,.bkt,.lists,.det,.hero,.bt-t,.st,.stat,.chip,.tag{transition:transform .32s var(--spring),background-color .2s ease,color .2s ease,box-shadow .25s ease}
-button:active,.row:active,.nc:active,.det:active,.bkt:active,.lists:active,.stat:active{transform:scale(.97)}
-.bdock a svg,.tabbar .tab svg{transition:transform .35s var(--spring)}
-.bdock a:active svg,.tabbar .tab:active svg{transform:scale(.82)}
-.bdock a.on svg{animation:pop-in .45s var(--spring)}
-.tab-ind{transition:transform .45s var(--spring),width .3s var(--out)!important}
-@keyframes pop-in{0%{transform:scale(.7)}100%{transform:scale(1)}}
-@keyframes blur-in{from{opacity:0;filter:blur(10px);transform:translateY(8px)}to{opacity:1;filter:blur(0);transform:none}}
-@keyframes rise-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
-html.enter .h27 h1.big{animation:blur-in .7s var(--out) backwards}
-html.enter .h27 .st27{animation:rise-in .55s var(--out) .08s backwards}
-html.enter .h27 .det{animation:rise-in .6s var(--out) .14s backwards}
-html.enter .h27 .det li{animation:rise-in .5s var(--out) backwards}
-html.enter .h27 .det li:nth-child(2){animation-delay:.2s}html.enter .h27 .det li:nth-child(3){animation-delay:.25s}html.enter .h27 .det li:nth-child(n+4){animation-delay:.3s}
-html.enter .h27 .rb{animation:pop-in .5s var(--spring) .1s backwards}
-html.enter body:has(nav#tabs) .list,html.enter body:has(nav#tabs) .stats{animation:rise-in .5s var(--out) backwards}
-.bdock,.tabbar,nav#tabs{animation:rise-in .5s var(--out) backwards}
-.cmp .picks button.on{animation:pop-in .3s var(--spring)}
-#overlay .sheet{animation:sheet-up .42s var(--spring)!important}
-@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-}
-
-/* ==================================================================
-   v58 · Home = important tasks only · New task pop-up · hide-on-scroll bars
-   ================================================================== */
-.h27 #tOff a{color:#FFFFFF;text-decoration:none;display:inline-block;min-height:44px;line-height:44px;margin:-12px 0}
-/* plain fade for the big date (blur left a boxed edge on iPhone) */
-html.enter .h27 h1.big{animation:rise-in .6s var(--out) backwards!important}
-/* Work Hub Today: slim "New task" button instead of the floating bar */
-.newtask{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0 0 14px;border-radius:999px;background:#0F0F0F;border:1px solid #2A2A2A;color:#FFFFFF;font:600 15px/1 var(--m-font);box-shadow:var(--m-shadow);cursor:pointer}
-.newtask svg{width:18px;height:18px}
-body:has(.tabbar) #app{padding-bottom:170px!important}
-/* the composer inside the pop-up */
-.sheet .cmp,.capsheet .cmp{position:static!important;padding:6px 6px 8px;border-radius:26px;background:#0F0F0F!important;border:1px solid #2A2A2A;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-.capsheet .cmp .qb{position:static!important;height:auto!important;margin:0!important;padding:4px 4px 4px 16px!important;border:0!important;background:none!important;box-shadow:none!important}
-.capsheet .cmp .picks{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible;margin:8px 0 0!important;padding:0 4px!important}
-.capsheet .cmp .picks button{flex:none!important;min-height:38px!important;height:38px;padding:0 14px!important;border-radius:999px!important;font-size:14px!important;background:#2A2A2A!important;color:#FFFFFF!important;border:0!important}
-.capsheet .cmp .picks button.on{background:#FFFFFF!important;color:#191919!important}
-.capsheet .qdest{margin:6px 14px 0;font-size:13px;color:#B8B8B8!important}
-/* bars slide away while scrolling down, come back on scroll up */
-.bdock,.tabbar,nav#tabs,.stick{transition:translate .38s cubic-bezier(.22,1,.36,1),opacity .3s ease}
-html.bars-off .bdock,html.bars-off .tabbar,html.bars-off nav#tabs{translate:0 calc(100% + 120px);opacity:0;pointer-events:none}
-html.bars-off .stick{translate:0 calc(-100% - 10px)}
-@media (prefers-reduced-motion:reduce){.bdock,.tabbar,nav#tabs,.stick{transition:none}}
-
-/* ==================================================================
-   v59 · status bar blends into the page (no hard line) · Home New task pop-up
-   ================================================================== */
-/* status bar is see-through now; a soft fade keeps the clock readable */
-html::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 18px);z-index:150;pointer-events:none;background:linear-gradient(180deg,rgba(25,25,25,.94) 0%,rgba(25,25,25,.78) 55%,rgba(25,25,25,0) 100%)}
-html:has(#app.home)::after{background:linear-gradient(180deg,rgba(0,0,0,.38) 0%,rgba(0,0,0,.16) 60%,rgba(0,0,0,0) 100%)}
-body:has(nav#tabs) main{padding-top:calc(env(safe-area-inset-top) + 10px)!important}
-body:has(#app.home)::before{background-position:center top!important}
-
-/* Home: New task pop-up (sits at the top so the keyboard never covers it) */
+/* New task pop-up (at the top, so the keyboard never covers it) */
 .capscrim{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .28s ease}
 .capscrim.on{opacity:1;pointer-events:auto}
-.capsh{position:fixed;z-index:301;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);max-width:560px;margin:0 auto;padding:16px 14px 14px;border-radius:30px;background:#191919;border:1px solid #2E2E2E;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.7);transform:translateY(-24px) scale(.97);opacity:0;transition:transform .42s cubic-bezier(.34,1.42,.64,1),opacity .25s ease}
+.capsh{position:fixed;z-index:301;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 8px);max-width:560px;margin:0 auto;padding:16px 14px 14px;border-radius:30px;background:#191919;border:1px solid #2E2E2E;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.7);transform:translateY(-24px) scale(.97);opacity:0;transition:transform .42s var(--spring),opacity .25s ease}
 .capsh.on{transform:none;opacity:1}
 .capsh[hidden]{display:none}
 .caph{display:flex;align-items:center;justify-content:space-between;margin:0 4px 12px}
 .caph h2{margin:0;font:700 22px/1.1 var(--m-font);letter-spacing:-.02em;color:#FFFFFF}
-.capx{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #2E2E2E;background:#0F0F0F;color:#FFFFFF;cursor:pointer}
+.capx{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #2E2E2E;background:#0F0F0F;color:#FFFFFF;cursor:pointer}
 .capx svg{width:18px;height:18px}
 .capbox{padding:6px 6px 10px;border-radius:24px;background:#0F0F0F;border:1px solid #2A2A2A}
 .capin{display:flex;align-items:center;gap:8px;padding:2px 2px 2px 14px}
@@ -363,15 +171,86 @@ body:has(#app.home)::before{background-position:center top!important}
 .cappk button{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:#2A2A2A;color:#FFFFFF;font:600 14px/1 var(--m-font);cursor:pointer}
 .cappk button.on{background:#FFFFFF;color:#191919}
 body.capon .bdock{translate:0 calc(100% + 120px);opacity:0}
-button.rb{border:0;cursor:pointer;font:inherit}
-@media (prefers-reduced-motion:reduce){.capsh,.capscrim{transition:none}}
 
-/* ---- v59 checks (Impeccable polish + UI/UX Pro Max pre-delivery) ---- */
-/* every tap target at least 44 px, without changing how it looks */
-.capx{width:44px;height:44px}
+/* ---------- 5. Work Hub ---------- */
+.newtask{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin:0 0 14px;border-radius:999px;background:#0F0F0F;border:1px solid #2A2A2A;color:#FFFFFF;font:600 15px/1 var(--m-font);box-shadow:var(--m-shadow);cursor:pointer}
+.newtask svg{width:18px;height:18px}
+/* the composer inside the New task sheet */
+.sheet .cmp,.capsheet .cmp{position:static!important;padding:6px 6px 8px;border-radius:26px;background:#0F0F0F!important;border:1px solid #2A2A2A;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.cmp .qb{position:static!important;height:auto!important;margin:0!important;padding:4px 4px 4px 16px!important;border:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.cmp .qb .go{width:44px!important;height:44px!important}
+.cmp .qdest{min-height:0;margin:6px 14px 0;font-size:13px;color:#B8B8B8!important}
+.cmp .qdest:empty{display:none}
+.cmp .picks{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible;margin:8px 0 0!important;padding:0 4px!important;scrollbar-width:none;grid-template-columns:none!important}
+.cmp .picks::-webkit-scrollbar{display:none}
+.cmp .picks button{flex:none!important;min-height:38px!important;height:38px;padding:0 14px!important;border-radius:999px!important;font-size:14px!important;background:#2A2A2A!important;color:#FFFFFF!important;border:0!important}
+.cmp .picks button.on{background:#FFFFFF!important;color:#191919!important;animation:pop-in .3s var(--spring)}
+/* backup tile in Daily notes */
+.bkt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;margin:0 0 14px;padding:10px 16px;border-radius:26px;border:1px solid #2C2C2E;box-shadow:var(--m-shadow);color:#FFFFFF;text-align:left;cursor:pointer}
+.bkt i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;flex:none}
+.bkt i svg{width:22px;height:22px}
+.bkt span{flex:1;min-width:0}.bkt b{display:block;font-size:16px}.bkt small{display:block;font-size:12.5px;color:#D1D1D6}
+.bkt em{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:5px 9px;background:#2A2A2A!important;color:#FFFFFF!important}
+.bkt em.due{background:#D70015!important;color:#FFFFFF!important}
+
+/* ---------- 6. Attendance: status colours, zebra rows ---------- */
+body:has(nav#tabs) .st{background:rgba(var(--c-rgb),.18)!important;color:var(--c)!important;border:0!important;box-shadow:none!important;font-weight:700}
+body:has(nav#tabs) .st.c-none{background:rgba(152,152,159,.12)!important;color:#98989F!important}
+body:has(nav#tabs) .stat{background:rgba(var(--c-rgb),.13)!important;border:0!important}
+body:has(nav#tabs) .stat b{color:var(--c)!important}
+body:has(nav#tabs) .stat span{color:var(--c)!important;opacity:.9}
+body:has(nav#tabs) .stat[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--c)!important}
+body:has(nav#tabs) .c-P i{background:rgba(48,209,88,.16)!important;color:#30D158!important;opacity:1!important;font-weight:700}
+body:has(nav#tabs) .codes button{color:var(--c)!important}
+body:has(nav#tabs) .codes button small{color:#B8B8B8!important}
+body:has(nav#tabs) .ok{background:rgba(48,209,88,.16)!important;color:#30D158!important}
+body:has(nav#tabs) .list{border:1px solid #2A2A2A}
+body:has(nav#tabs) .list .row{background:#0F0F0F!important}
+body:has(nav#tabs) .list .row:nth-child(even){background:#1C1C1E!important}
+
+/* ---------- 7. PR: zebra months, spend bars white → red ---------- */
+.yr:nth-child(even){background:rgba(255,255,255,.035)!important;border-radius:12px}
+.yr .bar{container-type:inline-size}
+.yr .bar i{background:linear-gradient(90deg,#FFFFFF 0%,#FFC4BF 55%,#FF453A 100%)!important;background-size:100cqw 100%!important;background-repeat:no-repeat!important}
+.yr .bar i.o{background:#FF453A!important}
+
+/* ---------- 8. Sheets and toasts above the menus ---------- */
+.scrim{z-index:200!important}
+.sheet{z-index:201!important}
+.toast{z-index:210!important}
+#overlay .sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 18px)!important;animation:sheet-up .42s var(--spring)!important}
+
+/* ---------- 9. Tap targets: at least 44 px without changing the look ---------- */
 .plus,.chk,.stat{position:relative}
 .plus::after,.chk::after{content:"";position:absolute;inset:-9px}
 .stat::after{content:"";position:absolute;left:-6px;right:-6px;top:-14px;bottom:-14px}
-/* faint text lifted to 4.5:1 */
-.bkt em.due{background:#D70015!important;color:#FFFFFF!important}
-nav#tabs button[aria-current="page"]{color:#5FA8FF!important}
+
+/* ---------- 10. Motion: springy and quick, with a reduced-motion path ---------- */
+button,a,.row,.nc,.bkt,.lists,.det,.st,.stat,.tag{transition:transform .32s var(--spring),background-color .2s ease,color .2s ease,box-shadow .25s ease}
+button:active,.row:active,.nc:active,.det:active,.bkt:active,.lists:active,.stat:active{transform:scale(.97)}
+.rb{transition:transform .15s ease}
+.rb:active{transform:scale(.92)}
+.bdock a{transition:transform .15s ease,background-color .15s ease}
+.bdock a:active{transform:scale(.94)}
+.bdock a svg,.tabbar .tab svg{transition:transform .35s var(--spring)}
+.bdock a:active svg,.tabbar .tab:active svg{transform:scale(.82)}
+.bdock a.on svg{animation:pop-in .45s var(--spring)}
+.tab-ind{transition:transform .45s var(--spring),width .3s var(--out)!important}
+@keyframes pop-in{0%{transform:scale(.7)}100%{transform:scale(1)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+html.enter .h27 h1.big{animation:rise-in .6s var(--out) backwards}
+html.enter .h27 .st27{animation:rise-in .55s var(--out) .08s backwards}
+html.enter .h27 .det{animation:rise-in .6s var(--out) .14s backwards}
+html.enter .h27 .det li{animation:rise-in .5s var(--out) backwards}
+html.enter .h27 .det li:nth-child(2){animation-delay:.2s}html.enter .h27 .det li:nth-child(3){animation-delay:.25s}html.enter .h27 .det li:nth-child(n+4){animation-delay:.3s}
+html.enter .h27 .rb{animation:pop-in .5s var(--spring) .1s backwards}
+html.enter body:has(nav#tabs) .list,html.enter body:has(nav#tabs) .stats{animation:rise-in .5s var(--out) backwards}
+.bdock,.tabbar,nav#tabs{animation:rise-in .5s var(--out) backwards}
+/* menus slide away while scrolling down, come back on scroll up */
+.bdock,.tabbar,nav#tabs,.stick{transition:translate .38s var(--out),opacity .3s ease}
+html.bars-off .bdock,html.bars-off .tabbar,html.bars-off nav#tabs{translate:0 calc(100% + 120px);opacity:0;pointer-events:none}
+html.bars-off .stick{translate:0 calc(-100% - 10px)}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
