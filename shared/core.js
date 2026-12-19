@@ -1,11 +1,12 @@
-/* Garden Daybook · shared core (v36)
-   One place for: on-device storage, file save/pick, backup of all three apps in one file,
+/* Garden Daybook · shared core (v64)
+   One place for: on-device storage, file save/pick, backup of Notes, Attendance and PR in one file,
    restore from any older backup file, and the "new version ready" prompt.
    Works on Safari 15 (iPhone 7): no top-level await, no structuredClone. */
 (function (g) {
   "use strict";
   var KEYS = {
-    wh: "wh.cache.v1",                 /* Work Hub: {at, items, meetings, briefs, meta} */
+    notes: "gd.notes.v1",              /* Notes (home page): {notes, tomb, set} */
+    wh: "wh.cache.v1",                 /* old Work Hub (removed in v64): read once for the Coming up note */
     attCfg: "gl-att/att/config",       /* Attendance: {people, leaves, rota} */
     attMonth: "gl-att/months/",        /* + YYYY-MM: {o:{pid_DD:code}, c:{DD:true}} */
     prCat: "pr.catalog",               /* PR Planner catalogue (array) */
@@ -137,6 +138,12 @@
     cur.raised = cur.raised || []; (st.raised || []).forEach(function (x) { if (x && x.id && !cur.raised.some(function (y) { return y.id === x.id; })) cur.raised.push(x); });
     var fill = function (a, b) { if (!b || typeof b !== "object") return a; a = a && typeof a === "object" ? a : {}; Object.keys(b).forEach(function (k) { if (a[k] == null || a[k] === "") a[k] = b[k]; else if (typeof a[k] === "object" && typeof b[k] === "object") a[k] = fill(a[k], b[k]); }); return a; };
     ["spendBudget", "manual", "map", "budget", "budgetOver"].forEach(function (k) { if (st[k]) cur[k] = fill(cur[k], st[k]); });
+    /* PR number table (v64): rows kept from both copies, matched by id */
+    ["OXA", "OSL"].forEach(function (r) {
+      var src = ((st.prTable || {})[r]) || []; if (!src.length) return;
+      cur.prTable = cur.prTable || {}; cur.prTable[r] = cur.prTable[r] || [];
+      src.forEach(function (x) { if (x && x.id && !cur.prTable[r].some(function (y) { return y.id === x.id; })) cur.prTable[r].push(x); });
+    });
     /* confirmed month totals: the newer one wins */
     ["OXA", "OSL"].forEach(function (r) {
       var src = (st.actual || {})[r] || {};
@@ -149,27 +156,48 @@
     return cat.length + " catalogue items";
   }
 
+  /* ---------- Notes: the newest edit of each note wins, deleted notes stay deleted ---------- */
+  function writeNotes(inc, replace) {
+    var cur = replace ? null : get(KEYS.notes), n = 0;
+    if (!cur || !cur.notes) { set(KEYS.notes, inc); return Object.keys(inc.notes).length + " notes"; }
+    cur.tomb = cur.tomb || {};
+    /* a new device starts with empty fixed notes: drop an empty one when the file brings the same note */
+    var empty = function (x) { return !(x.items || []).some(function (i) { return (i.x || "").trim(); }) && !(x.months || []).some(function (m) { return (m.items || []).some(function (i) { return (i.x || "").trim(); }); }); };
+    Object.keys(inc.notes).forEach(function (id) {
+      var b = inc.notes[id]; if (!b || cur.notes[id]) return;
+      Object.keys(cur.notes).forEach(function (k) { var a = cur.notes[k]; if (a && !a.del && a.title === b.title && a.kind === b.kind && empty(a)) delete cur.notes[k]; });
+    });
+    Object.keys(inc.tomb || {}).forEach(function (id) { var t = inc.tomb[id], a = cur.notes[id]; if (a && (a.up || 0) <= t) delete cur.notes[id]; cur.tomb[id] = Math.max(cur.tomb[id] || 0, t); });
+    Object.keys(inc.notes).forEach(function (id) {
+      var b = inc.notes[id], a = cur.notes[id]; if (!b || !b.kind) return;
+      if (cur.tomb[id] && cur.tomb[id] >= (b.up || 0)) return;
+      if (!a || (b.up || 0) > (a.up || 0)) { cur.notes[id] = b; n++; }
+    });
+    set(KEYS.notes, cur);
+    return n + " updated";
+  }
+
   /* ---------- one file for everything ---------- */
   function exportAll() {
-    var wh = get(KEYS.wh) || {};
     return {
-      app: "daybook", v: 2, at: Date.now(),
-      workhub: { items: wh.items || {}, meetings: wh.meetings || {}, briefs: wh.briefs || {}, meta: wh.meta || {} },
+      app: "daybook", v: 3, at: Date.now(),
+      notes: get(KEYS.notes) || null,
       attendance: readAtt(),
       pr: { catalog: get(KEYS.prCat) || [], state: get(KEYS.prState) || null }
     };
   }
-  /* Accepts the v36 all-apps file, or any older single-app file (Work Hub, Attendance, PR Planner). */
+  /* Accepts the v64 file (Notes, Attendance, PR), older all-apps files, or any older single-app file. */
   function importAny(o, opts) {
     opts = opts || {}; var only = opts.only || null, done = [];
     if (!o || typeof o !== "object") throw new Error("That file is not a Daybook backup");
-    var wh = null, att = null, pr = null;
-    if (o.app === "daybook") { wh = o.workhub; att = o.attendance; pr = o.pr; }
+    var wh = null, att = null, pr = null, nt = null;
+    if (o.app === "daybook") { wh = o.workhub; att = o.attendance; pr = o.pr; nt = o.notes; }
     else if (o.app === "attendance" || (o.cfg && o.months)) att = { cfg: o.cfg, months: o.months };
     else if (o.app === "pr" || Array.isArray(o.catalog)) pr = { catalog: o.catalog, state: o.state };
     else if (o.items) wh = o;
-    if (!wh && !att && !pr) throw new Error("That file is not a Daybook backup");
-    if (wh && (!only || only === "wh")) { var m = mergeWH(get(KEYS.wh), wh, opts.replace); var n = m._merged; delete m._merged; set(KEYS.wh, m); done.push("Work Hub " + Object.keys(m.items).length + " items" + (n != null ? " (" + n + " updated)" : "")); }
+    if (!wh && !att && !pr && !nt) throw new Error("That file is not a Daybook backup");
+    if (nt && nt.notes && (!only || only === "notes")) done.push("Notes " + writeNotes(nt, opts.replace));
+    if (wh && (!only || only === "wh")) { var m = mergeWH(get(KEYS.wh), wh, opts.replace); delete m._merged; set(KEYS.wh, m); done.push("old Work Hub items for Coming up"); }
     if (att && att.cfg && (!only || only === "att")) done.push("Attendance " + writeAtt(att, opts.replace));
     if (pr && (!only || only === "pr")) done.push("PR " + writePR(pr, opts.replace));
     if (!done.length) throw new Error("This file has nothing for this app");

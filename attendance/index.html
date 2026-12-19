@@ -390,7 +390,7 @@ const S = {
   cfg:null, months:{}, ready:false, slow:false, flash:"", pyear: (now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear())
 };
 
-/* ---------- storage: this device (localStorage), shared with Work Hub for the off-day tiles ---------- */
+/* ---------- storage: this device (localStorage), part of the one Daybook backup file ---------- */
 const queues = {};
 let lsWarned = false;
 function ls(k, v){ try{ if(v === undefined){ const t = localStorage.getItem(k); return t ? JSON.parse(t) : null; } localStorage.setItem(k, JSON.stringify(v)); }catch(e){ if(v !== undefined && !lsWarned){ lsWarned = true; toast("Storage is full or blocked. Save a backup file now."); } } return null; }
@@ -539,7 +539,7 @@ function viewExport(){
     <button class="cta ghost" data-act="bexport">Save backup · all apps</button>
     <button class="cta ghost" data-act="bimport">Restore from file</button>
     <button class="cta danger" data-act="breplace">Replace attendance from file</button>
-    <p class="note">Everything is saved on this device and works with no signal. One backup file holds Work Hub, Attendance and PR Planner. Save it each week; to move to another device, AirDrop it and Restore there. Restore merges people, leave, rota and marks.</p>`;
+    <p class="note">Everything is saved on this device and works with no signal. One backup file holds Notes, Attendance and PR. Save it each week; to move to another device, AirDrop it and Restore there. Restore merges people, leave, rota and marks.</p>`;
   return h;
 }
 function saveFile(name, blob){

@@ -1,12 +1,14 @@
-# Garden Daybook v63 (offline)
+# Garden Daybook v64 (offline)
 
-Three apps in one install, one matte dark look, and no internet needed after the first open. Data stays on each device.
+One install with three parts, all on a dark iPhone look, and no internet needed after the first open. Data stays on each device.
 
-| App | Path | What it's for |
+| Part | Path | What it's for |
 |---|---|---|
-| Work Hub | `workhub/` | **Today**: who is off (from Attendance), To do / Done / Ask management tiles, today's tasks by priority, team briefing, morning brief (only what you typed). **Upcoming**: mails, documents, monthly deadlines and everything dated after today. **Meeting**: done today, ongoing, starting tomorrow, ask management, one Copy. |
-| G&L Attendance | `attendance/` | Daily marks, month grid, people, leave, Friday rota, Excel export. It decides who is off. **Plan** tab: yearly vacation plan with clash checks (pairs who can't be off together, max per island, gap between vacations), Approve turns a request into AL, Excel export. |
-| PR Check | `pr/` | One screen: this month's budget vs PRs raised and the PR being planned (under / over), item picker from saved items with last price, "PR raised in system" saves it, Jan–Dec year view. |
+| Notes (home) | `/` | Work notes: **New tasks** (10 ticked → Completed works; a line with *done* or *ongoing* → Meeting note), **Team briefing** (keeps last 5 ticked), **Completed works**, **Coming up**, **Purchasing list** (month by month), **Meeting note** (OXA / OSL; a line with *osl* goes to OSL, else OXA), **My reminder**. Notes / Search switch at the top. |
+| Attendance | `attendance/` | Daily marks, month grid, people, leave, Friday rota, vacation plan, Excel export. |
+| PR | `pr/` | OXA / OSL tabs. Budget OXA US$1,760, OSL US$800 (tap to change). Type an item: saved names show with their last price, the price fills in (editable), type the count. Line totals, list total, and **Left** or **Over budget**. A separate **PR numbers** table (PR number, total). |
+
+Bottom bar: **Notes · Attendance · PR**.
 
 ## Where it runs
 GitHub Pages from this repo (`main`, folder `/ (root)`): `https://bhanuka-dot.github.io/garden-daybook/`.
@@ -16,32 +18,24 @@ A push to `main` updates every installed device the next time it opens online. D
 ## Install (online once per device)
 - **iPhone:** open the link in **Safari** → Share → **Add to Home Screen**. Add only the Daybook icon.
 - **Mac:** Safari → File → **Add to Dock**.
-- Open **Work Hub**, **Attendance** and **PR Planner** once while online, so they're saved for offline use.
-- New device only: front page → **Restore from file** → pick your latest backup file.
+- Open **Notes**, **Attendance** and **PR** once while online, so they're saved for offline use.
+- New device only: Notes → **D** → **Restore from file** → pick your latest backup file.
 
-## Adding tasks fast
-Tap **+**. Type one item per line. In the text you can use:
-- `OXA` or `OSL` to set the island
-- a day such as `tomorrow`, `fri` or `12 dec`
-- `!` for Important, `!!` for Management
-
-Tap ☆ on any task to change its priority: Normal → ★ Important → Management.
-
-Swipe a task right to mark it done. Swipe left for Tomorrow or Delete.
-
-iPhone Shortcut link: `…/workhub/#add=Your task text` adds a task straight away.
+## Adding fast
+iPhone Shortcut link: `…/garden-daybook/#add=Your text&to=tasks`
+- `to` = any word of a note's name (`tasks`, `team`, `coming`, `purchasing`, `meeting`, `reminder`), or `oxa` / `osl` for Meeting note.
+- Leave `to` out to pick the note on screen. One item per line.
 
 ## Backup
-One file holds all three apps: front page → **Save backup** (also under ⚙ in Work Hub). Save it weekly to Files or iCloud Drive.
+One file holds Notes, Attendance and PR: Notes → **D** → **Save backup file**. Save it every Friday to Files or iCloud Drive.
 
-To move to another device, AirDrop the file and **Restore** there. Restore merges: the newest edit of each item wins, and deleted items stay deleted.
-
-Restore also accepts the old single-app backup files.
+To move to another device, AirDrop the file and **Restore** there. Restore merges: the newest edit of each note wins, and deleted notes stay deleted. Older backup files still restore (their Work Hub part only adds to Coming up).
 
 ## Releasing a change
-Edit the files, change `VERSION` in `sw.js` (for example `daybook-v37`), push to `main`. Each device updates the next time it opens online.
+Edit the files, change `VERSION` in `sw.js` (for example `daybook-v65`), push to `main`. Each device updates the next time it opens online.
 
 ## Notes
 - No staff names or data are in the code (this repo is public). Data lives on each device and moves by backup file only.
 - `vendor/exceljs.min.js` is ExcelJS 4.4.0 (MIT), bundled so Excel export works offline. Poppins font: OFL.
-- On first open, v36 removes the old walk-through, follow-ups, purchasing, notes and daily logs from Work Hub. It keeps one copy, which you can save under ⚙ → **Save old v35 data**.
+- v64 removed Work Hub, the old Home page and `general/`. On first open, Work Hub's Coming up items are copied into the Coming up note; the old Work Hub data stays on the device, unused.
+- The PR budgets (1,760 / 800) are in `pr/index.html`, so they are visible in this public repo.

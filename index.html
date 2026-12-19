@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="matte">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,156 +8,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Daybook">
 <meta name="theme-color" content="#000000">
+<meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="theme/matte.css">
 <title>Garden Daybook</title>
-<style>
-/* Front page follows the approved black and green mockup. */
-@font-face{font-family:'DayNum';src:url('vendor/fonts/nunito-latin-900-normal.woff2') format('woff2');font-display:swap}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{overflow-x:hidden;overscroll-behavior-y:contain;margin:0;min-height:100%;background:#000;color:var(--m-text);font-family:var(--m-font);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-[hidden]{display:none!important}
-#app{touch-action:pan-y;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 104px)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.foot{margin:0;font-size:11px;line-height:1.45;color:#8e8e93}
-.dock{position:fixed;z-index:5;left:max(9px,calc(50% - 231px));right:max(9px,calc(50% - 231px));bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:5px;padding:7px;border-radius:999px;background:#2c2c2e;border:1px solid transparent;box-shadow:0 12px 32px rgba(0,0,0,.45)}
-.ic{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;border:0;background:none;padding:0;font:0/0 var(--m-font);color:#8e8e93;text-decoration:none;white-space:nowrap;cursor:pointer;border-radius:999px;transition:transform .15s ease}
-.ic em{position:relative;display:grid;place-items:center;width:56px;height:58px;font-style:normal}
-.ic svg{width:33px;height:33px}
-.ic.on{flex:none;gap:2px;padding:0 14px 0 5px;font:700 13px/1 var(--m-font);background:var(--m-lime);color:#000}
-.ic.on em{width:48px}
-.ic:active{transform:scale(.95)}
-.ic.due em::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:var(--m-amber);border:2px solid #2c2c2e}
-.ic:active em{transform:scale(.94)}
-.scrim{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.65);display:none}
-.sheet{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 8px);max-width:624px;margin:0 auto;z-index:9;padding:18px 16px 16px;border-radius:30px;background:#2c2c2e;display:none}
-.open .scrim,.open .sheet{display:block}
-.ptr{height:0;overflow:hidden;text-align:center;font-size:11px;font-weight:600;color:var(--m-text-2);line-height:28px;transition:height .2s}
-.sheet h2{margin:0 0 6px;font-size:18px;font-weight:600}
-.sheet p{margin:0 0 14px;font-size:14px;line-height:1.45;color:var(--m-text-2)}
-.sheet p b{color:var(--m-amber)}
-.bt{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:999px;font:600 15px var(--m-font);background:#2c2c2e;color:var(--m-text);cursor:pointer}
-.bt.p{background:var(--m-lime);color:var(--m-on-lime)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 130px);transform:translate(-50%,12px);opacity:0;transition:all .3s;z-index:10;padding:12px 18px;border-radius:999px;background:#3a3a3c;color:var(--m-text);font-size:14.5px;font-weight:600;max-width:calc(100% - 28px);width:max-content;pointer-events:none}
-.toast button{border:0;background:none;color:var(--m-lime);font:700 14.5px var(--m-font);min-height:32px;padding:0 6px;cursor:pointer}
-.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-@media (max-width:385px){.dock{gap:2px}.ic em{width:52px}.ic.on em{width:44px}.ic.on{padding-right:10px}}
-@media (max-width:340px){#app{padding-left:16px;padding-right:16px}.dock{left:5px;right:5px;padding:5px;gap:0}.ic em{width:44px;height:50px}.ic.on{padding-right:8px;font-size:12px}.ic.on em{width:36px}.ic svg{width:28px;height:28px}.foot{font-size:9.5px}}
-@media (prefers-reduced-motion:reduce){.ic,.toast{transition:none}}
-html{background:#000}
-body{background:transparent!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.62) 0%,rgba(0,0,0,.45) 34%,rgba(0,0,0,.05) 62%,rgba(0,0,0,.12) 82%,rgba(0,0,0,.55) 100%),url(theme/leaves.webp) center bottom/cover no-repeat}
-</style>
-<script src="shared/motion.js"></script>
-<link rel="stylesheet" href="theme/bento.css"><script src="shared/bento.js"></script><script src="shared/quickadd.js"></script>
+<link rel="stylesheet" href="notes/notes.css">
+<script src="shared/bento.js"></script>
 </head>
-<body data-page>
-<div id="app" class="home h27">
-  <div class="t27"><div><div class="lab">Garden Daybook</div></div><button class="rb w" id="bkOpen" type="button" aria-label="Save or restore backup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 8 12 3.5 16.5 8"/><path d="M5 13v4.5a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V13"/></svg></button></div>
-  <div class="ptr" id="ptr" aria-live="polite"></div>
-  <h1 class="big"><time id="today"></time><br><span id="dnum"></span> <span id="dmon"></span></h1>
-  <div class="st27"><div><b id="tN">0</b><small>tasks today<br><span id="tOff"></span></small></div><button class="rb d" id="capOpen" type="button" aria-label="New task" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  <a class="det" href="workhub/"><small>★ Important tasks</small><ul id="imp"></ul></a>
-  <div class="foot">Atmosphere Core · Design by Bhanuka<br><span id="ver"></span></div>
-</div>
-<div class="scrim" id="scrim"></div>
-<section class="sheet" id="bkSheet" role="dialog" aria-modal="true" aria-label="Backup">
-  <h2>Backup · all three apps</h2>
-  <p id="bkTx">Everything lives on this device and works offline.</p>
-  <button class="bt p" id="bkSave" type="button">Save backup</button><button class="bt" id="bkLoad" type="button">Restore from file</button><button class="bt" id="bkClose" type="button">Close</button>
-</section>
-<div class="capscrim" id="capScrim"></div>
-<div class="capsh" id="capSh" role="dialog" aria-modal="true" aria-labelledby="capT" hidden>
-  <div class="caph"><h2 id="capT">New task</h2><button class="capx" id="capX" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div class="capbox"><div class="capin"><input id="capIn" type="text" placeholder="Type a task…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Type a new task"><button class="capgo" id="capGo" type="button" aria-label="Add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-  <div class="capdest" id="capDest" aria-live="polite"></div><div class="cappk" id="capPk"></div></div>
-</div>
-<div class="toast" id="toast" role="status"></div>
+<body>
+<main id="app" aria-live="polite"></main>
+<nav id="bar"></nav>
+<div id="scrim"></div>
+<section id="sheet" role="dialog" aria-modal="true"></section>
+<div id="toast" role="status"></div>
 <script src="shared/core.js"></script>
-<script>
-"use strict";
-(function(){
-  var $=function(id){return document.getElementById(id)};
-  var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-  function items(){var c=Daybook.get(Daybook.KEYS.wh);return c&&c.items?Object.keys(c.items).map(function(k){return c.items[k]}).filter(Boolean):[]}
-  function offCode(p,d,cfg,m){ /* same rules as Work Hub */
-    if((p.from&&d<p.from)||(p.to&&d>p.to))return '';
-    var k=p.id+'_'+d.slice(8);if(m.o&&m.o[k])return m.o[k];
-    var lv=(cfg.leaves||[]).filter(function(l){return l.pid===p.id&&l.from<=d&&d<=(l.to||l.from)});if(lv.length)return lv[lv.length-1].code;
-    var wd=new Date(d+'T00:00:00').getDay();
-    if(p.grp==='PERM'&&p.rota&&wd===5){var r=(cfg.rota||[]).filter(function(x){return x.date===d})[0];if(r)return r.pid===p.id?'P':'O'}
-    return p.off===wd?'O':'P';
-  }
-  function offLine(t){ /* "Off today · OXA 2 · OSL 1", or a link to set up Attendance */
-    var cfg=Daybook.get(Daybook.KEYS.attCfg);
-    if(!cfg||!cfg.people||!cfg.people.length)return '<a href="attendance/">Set up Attendance ›</a>';
-    var m=Daybook.get(Daybook.KEYS.attMonth+t.slice(0,7))||{};
-    return 'Off today · '+['OXA','OSL'].map(function(r){return r+' '+cfg.people.filter(function(p){var c=offCode(p,t,cfg,m);return (p.prop===r||p.prop==='Both')&&c&&c!=='P'}).length}).join(' · ');
-  }
-  function impList(all,t){ /* starred tasks not done yet, oldest due first */
-    var a=all.filter(function(i){return i.t==='task'&&!i.done&&(i.pin||i.mgmt)});
-    a.sort(function(p,q){return (p.due||'9').localeCompare(q.due||'9')});
-    $('imp').innerHTML=a.length?a.slice(0,5).map(function(i){var late=i.due&&i.due<t,dd=i.due===t;return '<li><span>'+esc(i.text||'')+'</span>'+(i.mgmt?'<i>Mgmt</i>':'')+(i.prop==='OXA'||i.prop==='OSL'?'<i>'+i.prop+'</i>':'')+(late?'<em class="late">Overdue</em>':dd?'<em class="late">Today</em>':'')+'</li>'}).join('')+(a.length>5?'<li class="more">+'+(a.length-5)+' more</li>':''):'<li class="none">No important tasks. Tap ★ on a task in Work Hub.</li>';
-  }
-  function refresh(){
-    var d=new Date(),t=Daybook.today(),all=[];try{all=items()}catch(e){}
-    $('today').textContent=DAYS[d.getDay()];
-    $('dnum').textContent=d.getDate();
-    $('dmon').textContent=['january','february','march','april','may','june','july','august','september','october','november','december'][d.getMonth()];
-    $('tN').textContent=all.filter(function(i){return (i.t==='task'||i.t==='inbox')&&!i.done&&(!i.due||i.due<=t)}).length;
-    try{$('tOff').innerHTML=offLine(t)}catch(e){$('tOff').textContent=''}
-    impList(all,t);
-  }
-  refresh();window.homeRefresh=refresh;
-  /* pull down to refresh */
-  var app=$('app'),sy=null,dy=0,pull=false;
-  function reset(){sy=null;pull=false;$('ptr').style.height=''}
-  app.addEventListener('touchstart',function(e){sy=e.touches.length===1&&window.scrollY<=0?e.touches[0].clientY:null;dy=0;pull=false},{passive:true});
-  app.addEventListener('touchmove',function(e){
-    if(sy===null)return;dy=e.touches[0].clientY-sy;pull=dy>10;
-    $('ptr').style.height=pull?'28px':'';$('ptr').textContent=dy>70?'Release to refresh':'Pull to refresh';
-  },{passive:true});
-  function doRefresh(){
-    $('ptr').textContent='Refreshing…';
-    if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){})});
-    setTimeout(function(){$('ptr').style.height='';refresh();bk();toast('Refreshed')},450);
-  }
-  function end(cancel){if(pull&&!cancel&&dy>70)doRefresh();else $('ptr').style.height='';sy=null;pull=false}
-  app.addEventListener('touchend',function(){end(false)});app.addEventListener('touchcancel',function(){end(true)});
-  addEventListener('pageshow',reset);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh()});
-  addEventListener('pageshow',refresh);
-  var tt=0;window.toast=function(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},3200)};
-  function bk(){var d=Daybook.daysSinceBackup();$('bkOpen').classList.toggle('due',d==null||d>=7);$('bkTx').innerHTML='Everything lives on this device and works offline. '+(d==null?'<b>No backup saved yet.</b>':d>=7?'<b>Last backup '+d+' days ago.</b>':'Last backup '+(d===0?'today':d===1?'yesterday':d+' days ago')+'.')}
-  bk();
-  function sheet(on){document.body.classList.toggle('open',on);if(on){bk();$('bkSave').focus()}else $('bkOpen').focus()}
-  $('bkOpen').onclick=function(){sheet(true)};$('bkClose').onclick=$('scrim').onclick=function(){sheet(false)};
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.body.classList.contains('open'))sheet(false)});
-  $('bkSave').onclick=function(){Daybook.backupAll();toast('Backup saved');setTimeout(bk,300)};
-  $('bkLoad').onclick=function(){Daybook.restoreFromFile().then(function(m){toast('Restored · '+m);refresh()}).catch(function(e){toast(e.message||'Restore failed')})};
-  if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(function(){Daybook.version().then(function(v){$('ver').textContent=v})});
-  Daybook.persist();
-  Daybook.registerSW('sw.js',function(){toast('New version ready · close and reopen the app')});
-})();
-</script>
-<script>
-/* New task pop-up on Home: types straight into Work Hub, never leaves Home */
-(function(){
-  var $=function(i){return document.getElementById(i)},pick={},sh=$('capSh'),sc=$('capScrim'),inp=$('capIn'),Q=window.QuickAdd;
-  if(!Q)return;
-  function chips(){$('capPk').innerHTML=Q.PICKS.map(function(p){var on=!!pick[p[0]];return '<button type="button" data-w="'+p[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+p[1]+'</button>'}).join('')}
-  function dest(){$('capDest').textContent=Q.preview(inp.value,pick)}
-  function open(){pick={};inp.value='';chips();dest();sh.hidden=false;document.body.classList.add('capon');requestAnimationFrame(function(){sh.classList.add('on');sc.classList.add('on')});setTimeout(function(){inp.focus()},60)}
-  function close(){sh.classList.remove('on');sc.classList.remove('on');document.body.classList.remove('capon');inp.blur();setTimeout(function(){if(!sh.classList.contains('on'))sh.hidden=true},340);$('capOpen').focus()}
-  function go(){var m=Q.add(inp.value,pick);if(!m){inp.focus();return}inp.value='';pick={};chips();dest();try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}window.toast(m);if(window.homeRefresh)window.homeRefresh();inp.focus()}
-  $('capOpen').onclick=open;$('capX').onclick=close;sc.onclick=close;$('capGo').onclick=go;
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go()}});
-  inp.addEventListener('input',dest);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&sh.classList.contains('on'))close()});
-  $('capPk').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var w=b.dataset.w;if(pick[w])delete pick[w];else{pick[w]=1;(Q.CLASH[w]||[]).forEach(function(c){delete pick[c]})}chips();dest();inp.focus()});
-})();
-</script>
+<script src="notes/notes.js"></script>
 </body>
 </html>

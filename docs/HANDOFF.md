@@ -9,7 +9,7 @@ Use this to start a new offline app (e.g. a personal all-in-one app) with the sa
 | `vendor/fonts/` | Poppins (400/500/600/700) + `OFL-Poppins.txt` licence. Works offline. |
 | `sw.js` | Offline cache. Cache-first, versioned. **Bump `VERSION` on every release** and list every file in `FILES`. |
 | `manifest.webmanifest`, `icons/` | Home Screen name and icon (180, 192, 512 px). |
-| `index.html` | Launcher pattern: flowing background shapes, app tiles (icon, name, one line, arrow), footer credit. |
+| `index.html` + `notes/` | Home page = Notes (v64). It loads `notes/notes.css` (not `theme/bento.css`) plus `shared/bento.js` for the bottom dock. |
 | `tools/cm_fallback.py` | Adds `rgba()` fallbacks in front of every `color-mix()` so colours work on iPhone 7. |
 
 ## 2. Theme rules (v62: iOS dark + Liquid Glass)
@@ -17,7 +17,7 @@ Use this to start a new offline app (e.g. a personal all-in-one app) with the sa
 - Apple dark-mode system colours: page `#000`, grouped blocks `#1C1C1E`, raised `#2C2C2E`, fills `rgba(118,118,128,.24)`, separators `rgba(84,84,88,.6)`, text `#FFF` / secondary `#98989F`.
 - One accent: systemGreen `#30D158` (selected tab, main buttons, ticks). systemRed `#FF453A` only for overdue / important.
 - SF system font. Large titles 34 px bold, body 17 px, labels 13 px.
-- Menus are frosted glass (`--bar`, `--glass-blur`, `--glass-edge`): the tab bar at the bottom (apps, icon + label) and the section control at the top of Work Hub and Attendance.
+- Menus are frosted glass (`--bar`, `--glass-blur`, `--glass-edge`): the tab bar at the bottom (apps, icon + label) and the section control at the top of Attendance.
 - Main buttons: green capsule, black text. Other buttons: grey fill, no border. No coloured shadows on content.
 - Every tap target at least 44 px.
 

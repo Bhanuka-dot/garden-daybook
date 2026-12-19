@@ -6,110 +6,85 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="PR Check">
+<meta name="apple-mobile-web-app-title" content="PR">
 <meta name="theme-color" content="#000000">
-<title>PR Check</title>
+<title>PR</title>
 <link rel="stylesheet" href="../theme/matte.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/icon-180.png">
 <style>
-/* PR Check v38: one screen. Is this month's PR under or over the budget, and where does the year stand. */
-:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:var(--m-lime);--hair:rgba(255,255,255,.08);--over:#ee7b73;--over-bg:rgba(255,105,97,.16);--spring:cubic-bezier(.3,1.3,.5,1);color-scheme:dark}
+/* PR v64: OXA / OSL calculator. Add items, count × price, see the total against the month budget. Plus a PR number table. */
+:root{--ink:var(--m-text);--ink2:var(--m-text-2);--ink3:var(--m-eyebrow);--acc:#30D158;--hair:rgba(84,84,88,.6);--bad:#FF453A;--spring:cubic-bezier(.3,1.3,.5,1);color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:#000000;color:var(--ink);font-family:var(--m-font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
-body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:0;background:var(--m-bg);pointer-events:none}
+html,body{margin:0;background:#000;color:var(--ink);font-family:var(--m-font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
-#app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 40px)}
-.top{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 10px}
-.top a{color:var(--acc);text-decoration:none;font-weight:600;font-size:15px}
-.eyebrow{font-size:12px;font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--ink3)}
-h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:3px 4px 14px;color:var(--m-head)}
-.seg{display:flex;background:var(--m-well);box-shadow:var(--m-well-shadow);border-radius:14px;padding:3px;gap:2px;margin:0 0 14px}
-.seg button{flex:1;border:0;background:none;min-height:44px;border-radius:11px;font-size:15px;font-weight:600;color:var(--ink2)}
-.seg button.on{background:var(--m-raised);color:var(--ink);box-shadow:var(--m-shadow-sm)}
-.seg button.on.oxa{color:var(--m-oxa)} .seg button.on.osl{color:var(--m-osl)}
-.card{background:var(--m-tile);border:var(--m-border);box-shadow:var(--m-shadow);border-radius:var(--m-r-card);margin:0 0 14px;padding:14px 16px}
+#app{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 110px)}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 4px 0}
+h1{margin:2px 4px 14px}
+.seg{display:flex;padding:3px;gap:2px;margin:0 0 14px}
+.seg button{flex:1;border:0;background:none;min-height:40px;font-size:15px;font-weight:600;color:var(--ink2)}
+.stick{position:sticky;top:0;z-index:8;margin:0 -16px 6px;padding:calc(env(safe-area-inset-top) + 6px) 16px 2px}
+.card{border-radius:26px;margin:0 0 14px;padding:16px 16px 14px}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 10px}
-.ch h2{margin:0;font-size:18px;font-weight:700;color:var(--m-head)}
+.ch h2{margin:0;font-size:17px;font-weight:600;color:#fff}
 .ch span{font-size:13px;color:var(--ink2);font-weight:500}
-.big{display:flex;align-items:baseline;gap:10px;margin:2px 0 4px}
-.big b{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.big{display:flex;align-items:baseline;gap:10px;margin:4px 0 12px}
+.big b{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1}
 .big span{font-size:15px;font-weight:600}
-.under{color:var(--acc)} .over{color:var(--over)}
-.meter{position:relative;height:12px;border-radius:7px;background:var(--m-well);box-shadow:var(--m-well-shadow);overflow:hidden;margin:10px 0 12px}
-.meter i{position:absolute;top:0;bottom:0;left:0;display:block;border-radius:7px}
-.meter i.r{background:#6b7280}.meter i.p{background:var(--acc)}.meter.over i.p{background:var(--over)}
-.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kv div{background:var(--m-well);border-radius:14px;padding:9px 10px}
+.ok{color:var(--acc)} .bad{color:var(--bad)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kv>*{display:block;text-align:left;border:0;background:rgba(118,118,128,.24);border-radius:16px;padding:10px 12px;min-height:58px}
 .kv b{display:block;font-size:17px;font-weight:700}
-.kv span{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
-.kv .r b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#6b7280;margin-right:6px;vertical-align:1px}
-.kv .p b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
-.stick{position:sticky;top:0;z-index:8;margin:0 -14px 8px;padding:calc(env(safe-area-inset-top) + 6px) 14px 6px;background:#000}
-.stick .seg{margin:0 0 6px}
-/* item search */
+.kv span{display:block;font-size:12px;color:var(--ink2);margin-top:3px}
+.kv button span::after{content:" · edit";color:var(--ink3)}
 .find{position:relative}
-.find input{width:100%;border:1.5px solid var(--acc);background:var(--m-input);border-radius:16px;padding:13px 14px;font-size:17px;outline:none;-webkit-appearance:none}
-.find input::placeholder{color:#7d818a}
-.dd{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;background:var(--m-tile-solid);border:var(--m-border);border-radius:16px;box-shadow:var(--m-sheet-shadow);overflow:hidden;max-height:330px;overflow-y:auto}
-.dd button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid var(--hair);background:none;padding:12px 14px;text-align:left;font-size:15.5px}
+.find input{width:100%;padding:13px 14px;outline:none;-webkit-appearance:none}
+.dd{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:5;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.7);overflow:hidden;max-height:330px;overflow-y:auto}
+.find .dd{background-color:#2C2C2E!important}
+.dd button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-top:1px solid var(--hair);background:none;padding:13px 14px;text-align:left;font-size:16px}
 .dd button:first-child{border-top:0}
 .dd small{color:var(--ink2);white-space:nowrap}
-.dd .new{color:var(--acc);font-weight:600}
-/* plan lines */
-.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 0;border-top:1px solid var(--hair)}
-.ln:first-of-type{border-top:0}
-.ln .n{font-size:15.5px;line-height:1.3;overflow-wrap:anywhere}
-.ln .x{border:0;background:none;color:var(--ink3);font-size:18px;padding:0 2px;width:32px;height:32px}
+.dd .new span{color:var(--acc);font-weight:600}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;padding:12px 0;border-top:1px solid var(--hair)}
+.find+.ln{border-top:0;margin-top:6px}
+.ln .n{font-size:16px;line-height:1.3;overflow-wrap:anywhere;align-self:center}
+.x{border:0;background:none;color:var(--ink3);width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
+.x svg{width:16px;height:16px}
 .ln .ctl{grid-column:1/-1;display:flex;align-items:center;gap:8px}
-.ln input{width:78px;border:var(--m-border);background:var(--m-input);border-radius:11px;padding:8px 9px;font-size:16px;text-align:right;outline:none;-webkit-appearance:none}
-.ln input:focus{border-color:var(--acc)}
+.ln input,.tb input{border-radius:11px;padding:8px 10px;font-size:16px;text-align:right;outline:none;-webkit-appearance:none}
+.ln input{width:72px}
+.ln input[data-f=price]{width:92px}
 .ln .u{font-size:13px;color:var(--ink2)}
 .ln .t{margin-left:auto;font-weight:700;font-size:16px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--hair);margin-top:4px;padding-top:12px;font-weight:700;font-size:17px}
-.empty{color:var(--ink2);font-size:14.5px;line-height:1.45;padding:10px 0 4px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:999px;margin-top:10px;font-size:16px;font-weight:600;background:var(--m-raised);box-shadow:var(--m-shadow-sm);color:var(--ink);text-decoration:none}
-.btn.primary{background:var(--acc);color:var(--m-on-lime)}
-.btn.ghost{background:none;box-shadow:none;color:var(--acc);min-height:40px}
-.btn.danger{background:var(--over-bg);color:var(--over);box-shadow:none}
-.btn:active{transform:scale(.97)}
-.btn[disabled]{opacity:.4}
+.empty{color:var(--ink2);font-size:14.5px;line-height:1.45;padding:12px 2px 4px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;border:0;border-radius:999px;margin-top:10px;font-size:16px;font-weight:600}
 .row2{display:flex;gap:10px}.row2 .btn{flex:1}
-/* year */
-.yr{display:grid;grid-template-columns:42px minmax(0,1fr) 82px;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 2px;border-top:1px solid var(--hair);text-align:left;color:var(--ink)}
-.yr:first-of-type{border-top:0}
-.yr .m{font-weight:600;font-size:14px;color:var(--ink2)}
-.yr.cur .m{color:var(--acc)}
-.yr .bar{height:9px;border-radius:5px;background:var(--m-well);position:relative;overflow:hidden}
-.yr .bar i{position:absolute;top:0;bottom:0;left:0;background:#8a8f98;border-radius:5px}
-.yr .bar i.o{background:var(--over)}
-.yr .v{text-align:right;font-size:13.5px;font-weight:600}
-.yr .v small{display:block;font-size:11px;font-weight:600}
-.yr.fut{opacity:.45}
-.note{font-size:13px;color:var(--ink2);line-height:1.45;margin:8px 2px 0}
-/* sheet, toast */
-.scrim{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(0,0,0,.62);display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 8px 8px}
-.sheet{width:100%;max-width:600px;max-height:calc(100vh - 30px);overflow:auto;background:var(--m-tile-solid);border:var(--m-border);border-radius:28px;box-shadow:var(--m-sheet-shadow);padding:16px}
+.tb{width:100%;border-collapse:collapse}
+.tb th{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:0 4px 8px}
+.tb th:nth-child(2){text-align:right}
+.tb td{padding:5px 2px;border-top:1px solid var(--hair)}
+.tb td:first-child input{text-align:left}
+.tb input{width:100%}
+.tb td:last-child{width:36px}
+.tb tfoot td{font-weight:700;padding-top:12px;font-size:16px}
+.tb tfoot td:nth-child(2){text-align:right;padding-right:10px}
+.scrim{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 10px) 8px 8px}
+.sheet{width:100%;max-width:600px;padding:18px}
 .sheet h3{margin:0 0 4px;font-size:20px;font-weight:700}
 .sheet .sub{font-size:14px;color:var(--ink2);margin:0 0 12px}
-.sheet label{display:block;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink3);margin:14px 2px 6px}
-.sheet input{width:100%;border:var(--m-border);background:var(--m-input);border-radius:14px;padding:12px 14px;font-size:17px;outline:none;-webkit-appearance:none}
-.pr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--hair);font-size:15px}
-.pr:first-of-type{border-top:0}
-.pr small{display:block;color:var(--ink2);font-size:12.5px}
-.pr .x{border:0;background:var(--over-bg);color:var(--over);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
-.toast{position:fixed;z-index:60;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:999px;background:#3a3a3c;color:var(--ink);font-size:14.5px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.8);transition:all .3s var(--spring);max-width:calc(100% - 28px)}
+.sheet input{width:100%;padding:12px 14px;outline:none;-webkit-appearance:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,14px);opacity:0;pointer-events:none;padding:12px 18px;border-radius:999px;font-size:14.5px;font-weight:600;transition:all .3s var(--spring);max-width:calc(100% - 28px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script src="../shared/motion.js"></script>
 <link rel="stylesheet" href="../theme/bento.css"><script src="../shared/bento.js"></script>
 </head>
 <body data-page>
 <div id="app">
-  <div class="top"><a href="../">‹ All apps</a><span class="eyebrow" id="today"></span></div>
-  <h1>PR check</h1>
+  <div class="top"><span class="eyebrow" id="today"></span></div>
+  <h1>PR</h1>
   <div id="view"></div>
 </div>
 <div id="ov"></div>
@@ -119,53 +94,53 @@ h1{font-size:32px;line-height:1.08;font-weight:700;letter-spacing:-.02em;margin:
 <script>
 "use strict";
 {
-/* ---------- storage (same keys as before, so saved items and raised PRs stay) ---------- */
-const KEY='oxa-osl-pr-planner-v1', BUDGET={OXA:0,OSL:0};   /* budgets live on the device, not in this public code */
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* ---------- storage: same keys as before, so saved item names and prices stay ---------- */
+const KEY='oxa-osl-pr-planner-v1', BUDGET={OXA:1760,OSL:800};
 const RES=['OXA','OSL'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-const now=new Date(),TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate()),YM=TODAY.slice(0,7);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const now=new Date(),TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
 const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:null};
 const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
-const usd=n=>'US$'+fmt(n);
 const fmt=n=>{n=n==null||!isFinite(n)?0:r2(n);return n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
+const fmt2=n=>{n=n==null||!isFinite(n)?0:r2(n);return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const usd=n=>'US$'+fmt2(n);
+const usd0=n=>'US$'+fmt(n);
 const norm=s=>String(s).toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>';
 
 let CAT=[];try{const c=JSON.parse(localStorage.getItem('pr.catalog')||'null');if(Array.isArray(c))CAT=c}catch(e){}
-let S={resort:'OXA',lines:{OXA:[],OSL:[]},hist:{},custom:[],raised:[],manual:{},actual:{},year:now.getFullYear(),budgetOver:{}};
+let S={resort:'OXA',lines:{OXA:[],OSL:[]},hist:{},custom:[],raised:[],budgetOver:{},prTable:{OXA:[],OSL:[]}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')S=Object.assign(S,j)}catch(e){}
-RES.forEach(r=>{if(!S.lines||!Array.isArray(S.lines[r])){S.lines=S.lines||{};S.lines[r]=[]}});
-S.hist=S.hist||{};S.custom=S.custom||[];S.raised=Array.isArray(S.raised)?S.raised:[];S.manual=S.manual||{};S.budgetOver=S.budgetOver||{};S.actual=S.actual||{};
-if(!S.year||S.year<2026)S.year=now.getFullYear();
+RES.forEach(r=>{S.lines=S.lines||{};if(!Array.isArray(S.lines[r]))S.lines[r]=[];S.prTable=S.prTable||{};if(!Array.isArray(S.prTable[r]))S.prTable[r]=[]});
+S.hist=S.hist||{};S.custom=S.custom||[];S.raised=Array.isArray(S.raised)?S.raised:[];S.budgetOver=S.budgetOver||{};
+if(!RES.includes(S.resort))S.resort='OXA';
+/* v64: the new budgets (OXA 1,760 · OSL 800) replace any budget set in the old PR screen, once */
+if(!S.v64){S.budgetOver={};S.v64=1}
 let saveWarned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('Storage is full. Save a backup now')}}}
 
 /* ---------- money ---------- */
 const lineTotal=l=>{const q=num(l.qty),p=num(l.price);return q!=null&&p!=null?r2(q*p):0};
-const planTotal=res=>r2(S.lines[res].reduce((s,l)=>s+lineTotal(l),0));
+const total=res=>r2(S.lines[res].reduce((s,l)=>s+lineTotal(l),0));
 const budget=res=>{const v=num(S.budgetOver[res]);return v!=null?v:BUDGET[res]};
-function manualOf(res,ym){const m=(S.manual[res]||{})[ym];if(m==null)return 0;if(typeof m==='object'){let s=0;Object.keys(m).forEach(k=>{const v=num(m[k]);if(v)s+=v});return s}return num(m)||0}
-const raisedIn=(res,ym)=>S.raised.filter(r=>r.res===res&&String(r.date).slice(0,7)===ym);
-/* a confirmed month total replaces app entries made before it; PRs raised later are added on top */
-const actualOf=(res,ym)=>(S.actual[res]||{})[ym]||null;
-const later=(r,a)=>parseInt(String(r.id).slice(1),36)>a.at;
-const sum=rs=>rs.reduce((s,r)=>s+(num(r.total)||0),0);
-const spent=(res,ym)=>{const a=actualOf(res,ym);return r2(a?a.v+sum(raisedIn(res,ym).filter(r=>later(r,a))):sum(raisedIn(res,ym))+manualOf(res,ym))};
 
-/* ---------- item suggestions: saved catalogue + items you added + past PR lines ---------- */
+/* ---------- item names: saved catalogue + items you added + past PR lines ---------- */
 function items(){
   const m=new Map();
   CAT.forEach(c=>{if(c&&c.n)m.set(c.n,{n:c.n,u:c.u||'Each',c:c.c||'',cnt:c.cnt||0,r:c.r||{},p:c.p})});
   S.custom.forEach(c=>{if(c&&c.n&&!m.has(c.n))m.set(c.n,{n:c.n,u:c.u||'Each',c:c.c||'',cnt:0,r:{},p:null})});
   S.raised.forEach(r=>(r.lines||[]).forEach(l=>{if(l.n&&!m.has(l.n))m.set(l.n,{n:l.n,u:l.u||'Each',c:l.c||'',cnt:0,r:{},p:num(l.price)})}));
+  Object.keys(S.hist).forEach(n=>{if(!m.has(n))m.set(n,{n,u:'Each',c:'',cnt:0,r:{},p:null})});
   return [...m.values()];
 }
 function lastPrice(it,res){
   const h=S.hist[it.n]||{},o=res==='OXA'?'OSL':'OXA';
-  const pick=x=>x&&num(x.price)!=null?{price:num(x.price),qty:num(x.qty)||1,unit:x.unit||it.u}:null;
-  return pick(h[res])||pick(it.r[res])||pick(h[o])||pick(it.r[o])||{price:num(it.p),qty:1,unit:it.u||'Each'};
+  const pick=x=>x&&num(x.price)!=null?{price:num(x.price),unit:x.unit||it.u}:null;
+  return pick(h[res])||pick(it.r[res])||pick(h[o])||pick(it.r[o])||{price:num(it.p),unit:it.u||'Each'};
 }
 function search(q){
   const w=norm(q).split(' ').filter(Boolean);if(!w.length)return [];
@@ -174,49 +149,43 @@ function search(q){
 }
 
 /* ---------- view ---------- */
-function bigHTML(b,left){
-  if(!(b>0))return '<span>Restore your file on the home screen, or set the budget below.</span>';
-  const c=left<0?'over':'under';return '<b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Under budget')+'</span>';
+function headHTML(res){
+  const b=budget(res),t=total(res),left=r2(b-t),c=left<0?'bad':'ok';
+  return '<div class="big" id="big"><b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Left')+'</span></div>'+
+    '<div class="kv"><button data-a="budget" aria-label="Change '+res+' budget"><b>'+usd0(b)+'</b><span>Budget</span></button><div><b id="tot1">'+usd(t)+'</b><span>Total of the list</span></div></div>';
 }
+function lineHTML(l){
+  return '<div class="ln" data-id="'+l.id+'"><div class="n">'+esc(l.n)+'</div><button class="x" data-a="rm" aria-label="Remove '+esc(l.n)+'">'+X+'</button>'+
+    '<div class="ctl"><input data-f="qty" inputmode="decimal" value="'+esc(l.qty)+'" placeholder="Count" aria-label="Count of '+esc(l.n)+'"><span class="u">× US$</span>'+
+    '<input data-f="price" inputmode="decimal" value="'+(l.price==null?'':esc(l.price))+'" placeholder="Price" aria-label="Price of '+esc(l.n)+'"><span class="t" data-t>'+fmt2(lineTotal(l))+'</span></div></div>';
+}
+function rowHTML(r){
+  return '<tr data-id="'+r.id+'"><td><input data-g="no" value="'+esc(r.no)+'" placeholder="PR number" autocomplete="off" aria-label="PR number"></td>'+
+    '<td><input data-g="amt" inputmode="decimal" value="'+(r.amt==null?'':esc(r.amt))+'" placeholder="0" aria-label="Total amount"></td>'+
+    '<td><button class="x" data-a="rmrow" aria-label="Delete row">'+X+'</button></td></tr>';
+}
+const tableSum=res=>r2(S.prTable[res].reduce((s,r)=>s+(num(r.amt)||0),0));
 function render(){
-  const res=S.resort,b=budget(res),ym=YM,sp=spent(res,ym),pl=planTotal(res),left=r2(b-sp-pl),over=b>0&&left<0;
-  const ls=S.lines[res],mName=MON[now.getMonth()]+' '+now.getFullYear();
-  const view=S.view==='spend'?'spend':'plan';
-  let h='<div class="stick"><div class="seg" role="group" aria-label="Island">'+RES.map(r=>'<button class="'+(r===res?'on ':'')+r.toLowerCase()+'" data-a="res" data-v="'+r+'">'+r+'</button>').join('')+'</div>'+
-    '<div class="seg" role="group" aria-label="Section">'+[['plan','Plan PR'],['spend','Spending']].map(x=>'<button class="'+(view===x[0]?'on':'')+'" data-a="view" data-v="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
-  if(view==='plan'){
-  /* this month */
-  const pr=b>0?Math.min(100,sp/b*100):0,pp=b>0?Math.min(100-pr,pl/b*100):0;
-  h+='<section class="card"><div class="ch"><h2>'+mName+'</h2><span>'+(b>0?'Budget '+usd(b):'No budget set')+'</span></div>'+
-    '<div class="big">'+bigHTML(b,left)+'</div>'+
-    '<div class="meter'+(over?' over':'')+'"><i class="r" style="width:'+pr+'%"></i><i class="p" style="left:'+pr+'%;width:'+(over?100-pr:pp)+'%"></i></div>'+
-    '<div class="kv"><div class="r"><b>'+usd(sp)+'</b><span>Raised this month</span></div><div class="p"><b>'+usd(pl)+'</b><span>This PR (planning)</span></div><div><b>'+usd(b)+'</b><span>Month budget</span></div></div>'+
-    '</section>';
-  /* plan */
-  h+='<section class="card"><div class="ch"><h2>Plan this PR</h2><span>'+ls.length+' item'+(ls.length===1?'':'s')+'</span></div>'+
-    '<div class="find"><input id="q" type="text" placeholder="Type an item… e.g. compost" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find or add an item"><div class="dd" id="dd" hidden></div></div>';
-  h+=ls.length?ls.map(l=>'<div class="ln" data-id="'+l.id+'"><div class="n">'+esc(l.n)+'</div><button class="x" data-a="rm" aria-label="Remove '+esc(l.n)+'">✕</button>'+
-      '<div class="ctl"><input data-f="qty" inputmode="decimal" value="'+esc(l.qty)+'" aria-label="Quantity"><span class="u">'+esc(l.u||'Each')+' × US$</span><input data-f="price" inputmode="decimal" value="'+(l.price==null?'':esc(l.price))+'" placeholder="price" aria-label="Price"><span class="t" data-t>'+fmt(lineTotal(l))+'</span></div></div>').join('')+
-      '<div class="tot"><span>Total</span><span id="tot">'+usd(pl)+'</span></div>'
-    :'<div class="empty">Type an item name above and pick it. The last price fills in, change it if needed.</div>';
-  h+='<button class="btn primary" data-a="raise"'+(ls.length?'':' disabled')+'>PR raised in system ✓</button>'+
-    (ls.length?'<div class="row2"><button class="btn ghost" data-a="copy">Copy list</button><button class="btn ghost" data-a="clear">Clear list</button></div>':'')+'</section>';
-  }else{
-  /* year */
-  const y=S.year,cy=now.getFullYear();
-  let yb=0,ys=0,rows='';
-  for(let m=0;m<12;m++){const k=y+'-'+pad(m+1),s=spent(res,k),past=k<=YM;yb+=b;ys+=s;
-    const w=b>0?Math.min(100,s/b*100):0,d=r2(b-s);
-    rows+='<button class="yr'+(k===YM?' cur':'')+(!past&&!s?' fut':'')+'" data-a="month" data-v="'+k+'"><span class="m">'+MON[m]+'</span><span class="bar"><i class="'+(b>0&&s>b?'o':'')+'" style="width:'+w+'%"></i></span><span class="v">'+(s||actualOf(res,k)?fmt(s):'–')+(b>0&&past&&s?'<small class="'+(d<0?'over':'under')+'">'+(d<0?'+'+fmt(-d)+' over':fmt(d)+' under')+'</small>':'')+'</span></button>'}
-  const yl=r2(yb-ys);
-  const years=[...new Set([2026,cy,y,cy+(now.getMonth()===11?1:0)])].filter(v=>v>=2026).sort();
-  h+='<section class="card"><div class="ch"><h2>'+y+' · '+res+'</h2><span>Year budget '+usd(yb)+'</span></div>'+
-    (years.length>1?'<div class="seg" style="margin:0 0 10px">'+years.map(v=>'<button class="'+(v===y?'on':'')+'" data-a="year" data-v="'+v+'">'+v+'</button>').join('')+'</div>':'')+
-    '<div class="kv" style="margin-bottom:10px"><div><b>'+usd(ys)+'</b><span>Spent</span></div><div><b class="'+(yb&&yl<0?'over':'under')+'">'+usd(Math.abs(yl))+'</b><span>'+(yl<0?'Over for the year':'Left for the year')+'</span></div><div><b>'+usd(yb)+'</b><span>Year budget</span></div></div>'+
-    rows+'<p class="note">Tap a month to see its PRs or add spend that isn\'t in the app.</p></section>';
-  h+='<button class="btn" data-a="backup">Save backup · all apps</button><button class="btn ghost" data-a="budget">Change monthly budget ('+res+' '+usd(b)+')</button>';
-  }
+  const res=S.resort,ls=S.lines[res],rows=S.prTable[res];
+  let h='<div class="stick"><div class="seg" role="group" aria-label="Island">'+RES.map(r=>'<button class="'+(r===res?'on':'')+'" data-a="res" data-v="'+r+'" aria-pressed="'+(r===res)+'">'+r+'</button>').join('')+'</div></div>';
+  h+='<section class="card">'+headHTML(res)+'</section>';
+  h+='<section class="card"><div class="ch"><h2>'+res+' list</h2><span>'+ls.length+' item'+(ls.length===1?'':'s')+'</span></div>'+
+    '<div class="find"><input id="q" type="text" placeholder="Type an item… e.g. compost" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Find or add an item"><div class="dd" id="dd" hidden></div></div>';
+  h+=ls.length?ls.map(lineHTML).join('')+'<div class="tot"><span>Total</span><span id="tot">'+usd(total(res))+'</span></div>'+
+      '<div class="row2"><button class="btn" data-a="copy">Copy list</button><button class="btn" data-a="clear">Clear list</button></div>'
+    :'<div class="empty">Type an item name and pick it. A saved price fills in; change it if needed, then type the count.</div>';
+  h+='</section>';
+  h+='<section class="card"><div class="ch"><h2>PR numbers · '+res+'</h2><span>'+rows.length+'</span></div>'+
+    (rows.length?'<table class="tb"><thead><tr><th>PR number</th><th>Total (US$)</th><th></th></tr></thead><tbody>'+rows.map(rowHTML).join('')+'</tbody>'+
+      '<tfoot><tr><td>Total</td><td id="tsum">'+usd(tableSum(res))+'</td><td></td></tr></tfoot></table>':'<div class="empty">No PR numbers yet.</div>')+
+    '<button class="btn" data-a="addrow">+ Add row</button></section>';
   $('view').innerHTML=h;
+}
+function refreshTotals(){
+  const res=S.resort,big=document.querySelector('.card .big');if(!big)return;
+  const b=budget(res),t=total(res),left=r2(b-t),c=left<0?'bad':'ok';
+  big.innerHTML='<b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Left')+'</span>';
+  const t1=$('tot1');if(t1)t1.textContent=usd(t);const t2=$('tot');if(t2)t2.textContent=usd(t);
 }
 
 /* ---------- actions ---------- */
@@ -224,47 +193,25 @@ let tt=0;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('o
 window.toast=toast;
 function sheet(html){$('ov').innerHTML='<div class="scrim" data-a="close"><div class="sheet" role="dialog" aria-modal="true">'+html+'</div></div>'}
 function closeSheet(){$('ov').innerHTML=''}
+function focusQty(id){const i=document.querySelector('.ln[data-id="'+id+'"] input[data-f=qty]');if(i){i.focus();i.scrollIntoView({block:'center'})}}
 function addItem(it){
-  const res=S.resort;if(S.lines[res].some(l=>l.n===it.n)){toast('Already on the list');return}
-  const lp=lastPrice(it,res);
-  S.lines[res].push({id:'l'+Date.now().toString(36),n:it.n,c:it.c||'',u:lp.unit||it.u||'Each',qty:lp.qty||1,price:lp.price});
-  save();render();const q=$('q');if(q)q.focus();
+  const res=S.resort,had=S.lines[res].find(l=>l.n===it.n);
+  if(had){toast('Already on the list');focusQty(had.id);return}
+  const lp=lastPrice(it,res),l={id:uid('l'),n:it.n,c:it.c||'',u:lp.unit||it.u||'Each',qty:'',price:lp.price};
+  S.lines[res].push(l);save();render();focusQty(l.id);
 }
 function addNew(name){
-  name=name.trim();if(!name)return;
-  if(!S.custom.some(c=>c.n===name))S.custom.push({n:name,c:'',u:'Each'});
-  addItem({n:name,u:'Each',r:{},p:null});
+  name=name.trim().replace(/\s+/g,' ');if(!name)return;
+  const hit=items().find(it=>norm(it.n)===norm(name));if(hit)return addItem(hit);
+  S.custom.push({n:name,c:'',u:'Each'});addItem({n:name,u:'Each',r:{},p:null});
 }
 function showDD(){
   const q=$('q'),dd=$('dd');if(!q||!dd)return;const v=q.value.trim();
   if(!v){dd.hidden=true;dd.innerHTML='';return}
   const hits=search(v),res=S.resort;
-  let h=hits.map((it,i)=>{const lp=lastPrice(it,res);return '<button data-a="pick" data-i="'+i+'"><span>'+esc(it.n)+'</span><small>'+(lp.price!=null?usd(lp.price)+' / '+esc(lp.unit||'Each'):'no price yet')+'</small></button>'}).join('');
+  let h=hits.map((it,i)=>{const lp=lastPrice(it,res);return '<button data-a="pick" data-i="'+i+'"><span>'+esc(it.n)+'</span><small>'+(lp.price!=null?usd0(lp.price):'no price yet')+'</small></button>'}).join('');
   if(!hits.some(it=>norm(it.n)===norm(v)))h+='<button data-a="addnew" class="new"><span>+ Add “'+esc(v)+'”</span><small>new item</small></button>';
   dd.innerHTML=h;dd.hidden=false;dd._hits=hits;
-}
-function raise(){
-  const res=S.resort,ls=S.lines[res];if(!ls.length)return;
-  sheet('<h3>PR raised in system</h3><p class="sub">'+res+' · total '+usd(planTotal(res))+' counts as spent in the month you pick.</p>'+
-    '<label for="r-no">PR number (optional)</label><input id="r-no" placeholder="e.g. i26-45120" autocomplete="off">'+
-    '<label for="r-date">Date raised</label><input id="r-date" type="date" value="'+TODAY+'">'+
-    '<button class="btn primary" data-a="raisego">Save and clear the list</button><button class="btn ghost" data-a="close">Cancel</button>');
-}
-function raiseGo(){
-  const res=S.resort,ls=S.lines[res],d=$('r-date').value||TODAY;
-  const lines=ls.map(l=>({n:l.n,c:l.c||'',u:l.u||'Each',qty:num(l.qty)||0,price:num(l.price)}));
-  S.raised.push({id:'r'+Date.now().toString(36),pr:$('r-no').value.trim(),res,date:d,lines,total:planTotal(res)});
-  lines.forEach(l=>{if(l.price!=null){S.hist[l.n]=S.hist[l.n]||{};S.hist[l.n][res]={qty:l.qty,price:l.price,unit:l.u,month:d.slice(0,7)}}});
-  S.lines[res]=[];save();closeSheet();render();toast('Saved to '+MON[+d.slice(5,7)-1]+' · '+res);
-}
-function monthSheet(ym){
-  const res=S.resort,rs=raisedIn(res,ym).sort((a,b)=>String(a.date).localeCompare(b.date)),a=actualOf(res,ym),m=a?a.v:manualOf(res,ym),b=budget(res),s=spent(res,ym);
-  sheet('<h3>'+MON[+ym.slice(5)-1]+' '+ym.slice(0,4)+' · '+res+'</h3><p class="sub">Spent '+usd(s)+(b>0?' of '+usd(b)+' · '+(s>b?usd(s-b)+' over':usd(b-s)+' under'):'')+'</p>'+
-    (a&&a.note?'<p class="sub">'+esc(a.note)+'</p>':'')+
-    (a&&rs.some(r=>!later(r,a))?'<p class="sub">PRs saved before the confirmed total are already inside it.</p>':'')+
-    (rs.length?rs.map(r=>'<div class="pr"><div><b>'+esc(r.pr||'PR')+'</b> · '+usd(r.total)+'<small>'+esc(r.date)+' · '+(r.lines||[]).length+' items</small></div><button class="x" data-a="unraise" data-v="'+esc(r.id)+'">Remove</button></div>').join(''):'<p class="sub">No PRs saved in the app for this month.</p>')+
-    '<label for="m-x">'+(a?'Confirmed month total ($)':'Other spend this month, not in the app ($)')+'</label><input id="m-x" inputmode="decimal" value="'+(m?m:'')+'" placeholder="0">'+
-    '<button class="btn primary" data-a="msave" data-v="'+ym+'">Save</button><button class="btn ghost" data-a="close">Close</button>');
 }
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-a]');
@@ -272,45 +219,45 @@ document.addEventListener('click',e=>{
   const a=el.dataset.a,v=el.dataset.v;
   if(a==='close'){if(el.classList.contains('scrim')&&e.target!==el)return;closeSheet();return}
   if(a==='res'){S.resort=v;save();render()}
-  else if(a==='view'){S.view=v;save();render();scrollTo(0,0)}
-  else if(a==='year'){S.year=+v;save();render()}
   else if(a==='pick'){const it=($('dd')._hits||[])[+el.dataset.i];if(it)addItem(it)}
   else if(a==='addnew'){addNew($('q').value)}
   else if(a==='rm'){const id=el.closest('.ln').dataset.id;S.lines[S.resort]=S.lines[S.resort].filter(l=>l.id!==id);save();render()}
-  else if(a==='raise')raise();
-  else if(a==='raisego')raiseGo();
   else if(a==='clear'){if(el.dataset.armed!=='1'){el.dataset.armed='1';el.textContent='Tap again to clear';setTimeout(()=>{el.dataset.armed='';el.textContent='Clear list'},3000);return}S.lines[S.resort]=[];save();render()}
-  else if(a==='copy'){const res=S.resort,t='PR '+res+' · '+TODAY+'\n'+S.lines[res].map(l=>'- '+l.n+' | '+(num(l.qty)||0)+' '+(l.u||'Each')+' @ '+(num(l.price)==null?'no price':fmt(num(l.price)))+' = '+fmt(lineTotal(l))).join('\n')+'\nTotal '+fmt(planTotal(res));
+  else if(a==='copy'){const res=S.resort,t=res+' list · '+TODAY+'\n'+S.lines[res].map(l=>'- '+l.n+' | '+(num(l.qty)||0)+' × '+(num(l.price)==null?'no price':fmt(num(l.price)))+' = '+fmt(lineTotal(l))).join('\n')+'\nTotal '+fmt(total(res))+' of '+fmt(budget(res));
     try{navigator.clipboard.writeText(t).then(()=>toast('Copied'),()=>toast('Copy blocked'))}catch(x){toast('Copy blocked')}}
-  else if(a==='month')monthSheet(v);
-  else if(a==='msave'){const n=num($('m-x').value),a=actualOf(S.resort,v);if(a){if((n||0)!==a.v)S.actual[S.resort][v]={v:n||0,at:Date.now(),note:a.note}}else{S.manual[S.resort]=S.manual[S.resort]||{};S.manual[S.resort][v]=n||0}save();closeSheet();render();toast('Saved')}
-  else if(a==='unraise'){if(el.dataset.armed!=='1'){el.dataset.armed='1';el.textContent='Sure?';return}const ym=(S.raised.find(r=>r.id===v)||{}).date;S.raised=S.raised.filter(r=>r.id!==v);save();render();if(ym)monthSheet(String(ym).slice(0,7))}
-  else if(a==='backup'){save();Daybook.backupAll();toast('Backup saved · all apps')}
-  else if(a==='budget'){const res=S.resort;sheet('<h3>Monthly budget · '+res+'</h3><p class="sub">It applies to every month.</p><label for="b-x">Budget per month ($)</label><input id="b-x" inputmode="decimal" value="'+budget(res)+'"><button class="btn primary" data-a="bsave">Save</button><button class="btn ghost" data-a="close">Cancel</button>')}
+  else if(a==='addrow'){const r={id:uid('p'),no:'',amt:null};S.prTable[S.resort].push(r);save();render();const i=document.querySelector('tr[data-id="'+r.id+'"] input');if(i)i.focus()}
+  else if(a==='rmrow'){const id=el.closest('tr').dataset.id,r=S.prTable[S.resort].find(x=>x.id===id);
+    if(r&&(r.no||r.amt)&&el.dataset.armed!=='1'){el.dataset.armed='1';el.style.color='#FF453A';toast('Tap ✕ again to delete');setTimeout(()=>{el.dataset.armed='';el.style.color=''},3000);return}
+    S.prTable[S.resort]=S.prTable[S.resort].filter(x=>x.id!==id);save();render()}
+  else if(a==='budget'){const res=S.resort;sheet('<h3>'+res+' budget</h3><p class="sub">Monthly budget in US$.</p><input id="b-x" inputmode="decimal" value="'+budget(res)+'" aria-label="Budget"><button class="btn primary" data-a="bsave">Save</button><button class="btn" data-a="close">Cancel</button>');setTimeout(()=>{const i=$('b-x');if(i){i.focus();i.select()}},50)}
   else if(a==='bsave'){const n=num($('b-x').value);if(n!=null&&n>=0){S.budgetOver[S.resort]=n===BUDGET[S.resort]?null:n;save()}closeSheet();render()}
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){showDD();return}
+  const g=e.target.dataset&&e.target.dataset.g;
+  if(g){const tr=e.target.closest('tr'),r=S.prTable[S.resort].find(x=>x.id===tr.dataset.id);if(!r)return;r[g]=g==='amt'?(e.target.value===''?null:e.target.value):e.target.value;save();const ts=$('tsum');if(ts)ts.textContent=usd(tableSum(S.resort));return}
   const f=e.target.dataset&&e.target.dataset.f;if(!f)return;const ln=e.target.closest('.ln');if(!ln)return;
   const l=S.lines[S.resort].find(x=>x.id===ln.dataset.id);if(!l)return;
   l[f]=e.target.value===''?(f==='price'?null:''):e.target.value;save();
-  ln.querySelector('[data-t]').textContent=fmt(lineTotal(l));
-  /* update the totals without redrawing the inputs being typed in */
-  const res=S.resort,b=budget(res),sp=spent(res,YM),pl=planTotal(res),left=r2(b-sp-pl),over=left<0;
-  $('tot').textContent=usd(pl);const big=document.querySelector('.big');
-  if(big)big.innerHTML=bigHTML(b,left);
-  const kp=document.querySelector('.kv .p b');if(kp)kp.textContent=usd(pl);
-  const m=document.querySelector('.meter');if(m){m.classList.toggle('over',over);const pr=b>0?Math.min(100,sp/b*100):0,pp=b>0?Math.min(100-pr,pl/b*100):0;const pi=m.querySelector('.p');pi.style.left=pr+'%';pi.style.width=(over?100-pr:pp)+'%'}
+  ln.querySelector('[data-t]').textContent=fmt2(lineTotal(l));
+  refreshTotals();
+});
+/* a changed price is remembered for next time (per island) */
+document.addEventListener('change',e=>{
+  if(!(e.target.dataset&&e.target.dataset.f==='price'))return;const ln=e.target.closest('.ln');if(!ln)return;
+  const res=S.resort,l=S.lines[res].find(x=>x.id===ln.dataset.id),p=l&&num(l.price);if(p==null)return;
+  S.hist[l.n]=S.hist[l.n]||{};S.hist[l.n][res]=Object.assign({},S.hist[l.n][res]||{},{price:p,unit:l.u||'Each',month:TODAY.slice(0,7)});save();
 });
 document.addEventListener('keydown',e=>{
-  if(e.target.id==='q'&&e.key==='Enter'){e.preventDefault();const dd=$('dd'),h=dd&&dd._hits;if(h&&h.length)addItem(h[0]);else addNew(e.target.value)}
+  if(e.target.id==='q'&&e.key==='Enter'){e.preventDefault();const dd=$('dd'),h=dd&&dd._hits,v=e.target.value.trim();if(h&&h.length&&!dd.hidden)addItem(h[0]);else addNew(v)}
+  if(e.target.id==='b-x'&&e.key==='Enter'){e.preventDefault();document.querySelector('[data-a=bsave]').click()}
   if(e.key==='Escape')closeSheet();
 });
-document.addEventListener('focusin',e=>{if(e.target.matches('.ln input'))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
+document.addEventListener('focusin',e=>{if(e.target.matches('.ln input,.tb input[data-g=amt]'))setTimeout(()=>{try{e.target.select()}catch(x){}},0)});
 addEventListener('pagehide',save);
 
-$('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-render();
+$('today').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'short',year:'numeric'});
+save();render();
 Daybook.persist();
 Daybook.registerSW('../sw.js',()=>toast('New version ready · reopen the app'));
 }

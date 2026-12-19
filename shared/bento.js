@@ -1,9 +1,9 @@
-/* iOS-style glass tab bar at the bottom of every page: icon + label, selected tab in green. */
+/* iOS-style glass tab bar at the bottom of every page (Notes · Attendance · PR): icon + label, selected tab in green. */
 (function(){
-  var p=location.pathname,base=p.replace(/(workhub|attendance|pr|general)\/.*$/,'').replace(/index\.html$/,'');
-  var I={home:'<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/><path d="M9.5 21v-7h5v7"/>',wh:'<rect x="3.6" y="3.6" width="7" height="7" rx="2.2"/><rect x="13.4" y="3.6" width="7" height="7" rx="2.2"/><rect x="3.6" y="13.4" width="7" height="7" rx="2.2"/><rect x="13.4" y="13.4" width="7" height="7" rx="2.2"/>',att:'<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/>',pr:'<path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/>'};
-  var L=[['home','','Home','#f5f5f7'],['wh','workhub/','Work Hub','#71cf71'],['att','attendance/','Attendance','#70b0f1'],['pr','pr/','PR','#e99e60']];
-  var act=/\/workhub\//.test(p)||/\/general\//.test(p)?'wh':/\/attendance\//.test(p)?'att':/\/pr\//.test(p)?'pr':'home';
+  var p=location.pathname,base=p.replace(/(attendance|pr)\/.*$/,'').replace(/index\.html$/,'');
+  var I={notes:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h5"/>',att:'<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v3.5M16 3v3.5M9 15.2l2.2 2.2 4-4.2"/>',pr:'<path d="M3.5 4.5h2.2l2.1 10.6a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.8"/><circle cx="10" cy="19.6" r="1.2"/><circle cx="17" cy="19.6" r="1.2"/>'};
+  var L=[['notes','','Notes'],['att','attendance/','Attendance'],['pr','pr/','PR']];
+  var act=/\/attendance\//.test(p)?'att':/\/pr\//.test(p)?'pr':'notes';
   function go(){
     if(document.querySelector('.bdock'))return;
     var n=document.createElement('nav');n.className='bdock';n.setAttribute('aria-label','Apps');
