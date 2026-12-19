@@ -95,7 +95,7 @@ h1{margin:2px 4px 14px}
 "use strict";
 {
 /* ---------- storage: same keys as before, so saved item names and prices stay ---------- */
-const KEY='oxa-osl-pr-planner-v1', BUDGET={OXA:1760,OSL:800};
+const KEY='oxa-osl-pr-planner-v1', BUDGET={OXA:0,OSL:0};   /* budgets live on the device (backup file), not in this public code */
 const RES=['OXA','OSL'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -118,8 +118,6 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='obje
 RES.forEach(r=>{S.lines=S.lines||{};if(!Array.isArray(S.lines[r]))S.lines[r]=[];S.prTable=S.prTable||{};if(!Array.isArray(S.prTable[r]))S.prTable[r]=[]});
 S.hist=S.hist||{};S.custom=S.custom||[];S.raised=Array.isArray(S.raised)?S.raised:[];S.budgetOver=S.budgetOver||{};
 if(!RES.includes(S.resort))S.resort='OXA';
-/* v64: the new budgets (OXA 1,760 · OSL 800) replace any budget set in the old PR screen, once */
-if(!S.v64){S.budgetOver={};S.v64=1}
 let saveWarned=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!saveWarned){saveWarned=true;toast('Storage is full. Save a backup now')}}}
 
@@ -151,8 +149,12 @@ function search(q){
 /* ---------- view ---------- */
 function headHTML(res){
   const b=budget(res),t=total(res),left=r2(b-t),c=left<0?'bad':'ok';
-  return '<div class="big" id="big"><b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Left')+'</span></div>'+
+  return '<div class="big" id="big">'+bigInner(b,left,c)+'</div>'+
     '<div class="kv"><button data-a="budget" aria-label="Change '+res+' budget"><b>'+usd0(b)+'</b><span>Budget</span></button><div><b id="tot1">'+usd(t)+'</b><span>Total of the list</span></div></div>';
+}
+function bigInner(b,left,c){
+  if(!(b>0))return '<span>No budget yet · tap Budget to set it, or restore your backup file.</span>';
+  return '<b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Left')+'</span>';
 }
 function lineHTML(l){
   return '<div class="ln" data-id="'+l.id+'"><div class="n">'+esc(l.n)+'</div><button class="x" data-a="rm" aria-label="Remove '+esc(l.n)+'">'+X+'</button>'+
@@ -184,7 +186,7 @@ function render(){
 function refreshTotals(){
   const res=S.resort,big=document.querySelector('.card .big');if(!big)return;
   const b=budget(res),t=total(res),left=r2(b-t),c=left<0?'bad':'ok';
-  big.innerHTML='<b class="'+c+'">'+usd(Math.abs(left))+'</b><span class="'+c+'">'+(left<0?'Over budget':'Left')+'</span>';
+  big.innerHTML=bigInner(b,left,c);
   const t1=$('tot1');if(t1)t1.textContent=usd(t);const t2=$('tot');if(t2)t2.textContent=usd(t);
 }
 

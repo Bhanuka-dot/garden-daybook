@@ -161,11 +161,15 @@
     var cur = replace ? null : get(KEYS.notes), n = 0;
     if (!cur || !cur.notes) { set(KEYS.notes, inc); return Object.keys(inc.notes).length + " notes"; }
     cur.tomb = cur.tomb || {};
-    /* a new device starts with empty fixed notes: drop an empty one when the file brings the same note */
-    var empty = function (x) { return !(x.items || []).some(function (i) { return (i.x || "").trim(); }) && !(x.months || []).some(function (m) { return (m.items || []).some(function (i) { return (i.x || "").trim(); }); }); };
+    /* the same fixed note made on another device (other id, same name and kind): add the lines it doesn't have yet */
+    var txt = function (i) { return String(i.x || "").trim().toLowerCase(); };
     Object.keys(inc.notes).forEach(function (id) {
-      var b = inc.notes[id]; if (!b || cur.notes[id]) return;
-      Object.keys(cur.notes).forEach(function (k) { var a = cur.notes[k]; if (a && !a.del && a.title === b.title && a.kind === b.kind && empty(a)) delete cur.notes[k]; });
+      var b = inc.notes[id]; if (!b || !b.kind || cur.notes[id] || b.del) return;
+      var a = null; Object.keys(cur.notes).forEach(function (k) { var x = cur.notes[k]; if (!a && x && !x.del && x.title === b.title && x.kind === b.kind) a = x; });
+      if (!a) return;
+      if (b.kind === "month") { if (!(a.months || []).some(function (m) { return (m.items || []).some(txt); })) a.months = b.months; }
+      else { var have = {}; (a.items || []).forEach(function (i) { have[txt(i)] = 1; }); (b.items || []).forEach(function (i) { if (txt(i) && !have[txt(i)]) { a.items.push(i); have[txt(i)] = 1; } }); }
+      a.up = Date.now(); delete inc.notes[id]; n++;
     });
     Object.keys(inc.tomb || {}).forEach(function (id) { var t = inc.tomb[id], a = cur.notes[id]; if (a && (a.up || 0) <= t) delete cur.notes[id]; cur.tomb[id] = Math.max(cur.tomb[id] || 0, t); });
     Object.keys(inc.notes).forEach(function (id) {
