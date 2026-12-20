@@ -1,0 +1,9 @@
+# checker output, rebuilt on each run
+*.svg
+index.html
+preview.json
+start.js
+.rounds.json
+kept/
+replies.json
+review.json
