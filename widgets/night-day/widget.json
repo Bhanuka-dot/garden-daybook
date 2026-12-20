@@ -1,1 +1,38 @@
-{"skill": "73165ebf.361b6638", "harness": "1.1", "name": "Night Day", "prompt": "Recreate the reference widget with a premium look: huge white weekday, spaced date, misty night mountains with a crescent moon, time, Male and the temperature, with round glass weather, music and chat buttons.", "look": {"level": 3, "style": "Night ridge card", "idea": "Which day it is, the time and Male's weather", "hero": "The weekday in big white capitals", "archetype": "headline", "palette": "black ground, grey-blue ridges, white ink, pale moon", "type": "default"}, "hosts": ["api.open-meteo.com"], "location": false, "settings": [], "connector": null, "updates": [{"kind": "clock", "origin": "inferred", "every": "second"}, {"kind": "clock", "origin": "inferred", "every": 1440}, {"kind": "poll", "origin": "inferred", "minutes": 30}]}
+{
+ "skill": "73165ebf.ea9e7ed4",
+ "harness": "1.1",
+ "name": "Night Day",
+ "prompt": "Recreate the reference widget with a premium look: huge white weekday, spaced date, misty night mountains with a crescent moon, time in 12-hour format, Male and the temperature, with round glass weather, music and chat buttons.",
+ "look": {
+  "level": 3,
+  "style": "Night ridge card",
+  "idea": "Which day it is, the time and Male's weather",
+  "hero": "The weekday in big white capitals",
+  "archetype": "headline",
+  "palette": "black ground, grey-blue ridges, white ink, pale moon",
+  "type": "default"
+ },
+ "hosts": [
+  "api.open-meteo.com"
+ ],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": "second"
+  },
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  },
+  {
+   "kind": "poll",
+   "origin": "inferred",
+   "minutes": 30
+  }
+ ]
+}

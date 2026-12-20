@@ -25,7 +25,10 @@ const daysFrom = (first, n) => Array.from({ length: n }, (_, i) => first + i);
 const weekOf = (day, firstWeekday = 0) => daysFrom(day - (partsOf(day).weekday - firstWeekday + 7) % 7, 7);
 const monthGrid = (year, month, firstWeekday = 0) => { const first = weekOf(dayAt(year, month, 1), firstWeekday)[0], weeks = Math.ceil((dayAt(year, month + 1, 1) - first) / 7); return Array.from({ length: weeks }, (_, w) => daysFrom(first + w * 7, 7).map(day => ({ day, n: partsOf(day).n, inMonth: partsOf(day).month === (month + 11) % 12 + 1 }))); };
 const weekdayLabels = (locale, firstWeekday = 0, width = "narrow") => daysFrom(3 + firstWeekday, 7).map(day => sayDay(day, locale, { weekday: width }));
-const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
+// A 12-hour live clock: a timer counted from a base, so it reads 12:00 to 12:59, then 1:00 to 11:59. The base moves at 1:00 and 13:00, AM/PM at 0:00 and 12:00.
+const clock12 = now => { const d = new Date(now), y = d.getFullYear(), mo = d.getMonth(), day = d.getDate(), h = d.getHours();
+  return { base: h < 1 ? new Date(y, mo, day - 1, 12).getTime() : h < 13 ? new Date(y, mo, day).getTime() : new Date(y, mo, day, 12).getTime(), pm: h >= 12 }; };
+const clockMarks = (now, n = 3) => { const d = new Date(now), out = []; for (let i = 0; i <= n; i++) for (const h of [0, 1, 12, 13]) { const at = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i, h).getTime() + 1000; if (at > now) out.push({ at, state: {} }); } return out.slice(0, 12); };
 
 const CITY = "Male";
 const INK = "#FFFFFF", GRAY = "#FFFFFFB3", MUTED = "#FFFFFF8C", HAIR = "#FFFFFF26", RED = "#FF453A", SUN = "#FFD15C", CLOUD = "#E6E8EE", RAIN = "#9AD8FF";
@@ -51,13 +54,14 @@ widget = {
     async show(ctx, args) { ctx.state.mode = args?.mode ?? "date"; if (ctx.state.mode === "weather") await widget.load(ctx); },
   },
   leftOut: { small: ["show"] },
-  timeline(ctx) { return midnights(ctx.now); },
+  timeline(ctx) { return clockMarks(ctx.now); },
   render(ctx) {
     const f = ctx.family, W = ctx.width, w = ctx.state.w, today = dayOf(ctx.now, ctx.timeZone), p = partsOf(today);
     const mode = f === "small" ? "date" : ctx.state.mode, big = f === "large" || f === "extraLarge" || f === "extraWide";
-    const n0 = new Date(ctx.now), midnight = new Date(n0.getFullYear(), n0.getMonth(), n0.getDate()).getTime();
+    const c12 = clock12(ctx.now);
     const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: INK, lineLimit: 1, ...o });
-    const clock = (font, weight = "medium", o = {}) => Text({ date: midnight, style: "timer" }, { font, weight, color: INK, monospacedDigit: true, fixedSize: true, lineLimit: 1, ...o });
+    const clock = (font, weight = "medium", o = {}) => HStack({ spacing: 4, align: "baseline" }, Text({ date: c12.base, style: "timer" }, { font, weight, color: INK, monospacedDigit: true, fixedSize: true, lineLimit: 1, ...o }),
+      Text(c12.pm ? "PM" : "AM", { font: font > 20 ? Math.round(font / 2) : font, weight, color: INK, lineLimit: 1, fixedSize: true }));
     const weekday = sayDay(today, ctx.locale, { weekday: "long" }).toUpperCase();
     const monthYear = sayDay(today, ctx.locale, f === "small" ? { month: "short", year: "numeric" } : { month: "long", year: "numeric" }).toUpperCase();
     const temp = w ? deg(w.temp, w) : "--°";
@@ -76,7 +80,9 @@ widget = {
       Icon(icon, { font: 17, weight: "semibold", style: mode === m ? "fill" : undefined, color: mode === m ? RED : INK, label: name + (mode === m ? ", shown" : ""), width: s, height: s }))));
     const root = { containerBackground: { linear: ["#000000", "#000000"] }, tint: RED, color: INK, lineGap: 3, padding: 4, ...FULL };
 
-    if (f === "small") return VStack({ ...root, spacing: 2 }, Spacer({ minLength: 0 }), face([13, 48, 0, 13], 2), Spacer({ minLength: 0 }), infoLine(13), Spacer({ minLength: 0 }));
+    // small: the temperature joins the month line, so the 12-hour clock has its own line
+    if (f === "small") return VStack({ ...root, spacing: 2 }, Spacer({ minLength: 0 }), label(weekday, 13, 2), t(p.n, 48, "bold", { accentable: true, contentTransition: "numericText" }),
+      sub(monthYear + (w ? " · " + temp : ""), 13, 0), Spacer({ minLength: 0 }), clock(13), Spacer({ minLength: 0 }));
     if (f === "medium") return HStack({ ...root, spacing: 12, align: "center" },
       VStack({ align: "leading", spacing: 2, maxWidth: "infinity", frameAlign: "leading" }, face([15, 48, 34, 15], 3), Spacer({ height: 4 }), infoLine(13)),
       VStack({ spacing: 8, margin: { trailing: -4 } }, TABS.map(([m, icon, name]) => Button({ action: "show", args: { mode: m } },
