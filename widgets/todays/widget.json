@@ -1,0 +1,26 @@
+{
+ "skill": "73165ebf.538dd6ac",
+ "harness": "1.1",
+ "name": "Today's",
+ "prompt": "A Today's date widget like the reference photo: TODAY'S, the month in big black letters, the weekday in a bold gothic font a bit lower and to the right, the day number; no time, no weather, no year progress. A Recently played pill for Apple Music, small icons for Gmail, Claude and Apple Music, and round app buttons on the black part at the bottom: Drive, Music, Claude Code, Claude projects and new chat. Scene: hiker on a cliff, yellow sun behind misty mountains and pine trees, fading into black at the bottom. Premium charcoal colours.",
+ "look": {
+  "level": 3,
+  "style": "Hiker at sunset",
+  "idea": "Today's date with quick links to apps",
+  "hero": "Month, gothic weekday and day number",
+  "archetype": "picture",
+  "palette": "charcoal grey top, black ink, yellow sun, black foot with dark round buttons",
+  "type": "default, black weight; weekday drawn in a gothic face"
+ },
+ "hosts": [],
+ "location": false,
+ "settings": [],
+ "connector": null,
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  }
+ ]
+}
